@@ -118,7 +118,17 @@ def squeeze(name):
 
 
 def attach_members(result, members, quotes, names):
-    """업종마다 시가총액 상위 종목과 상승·하락 종목 수를 붙입니다."""
+    """업종마다 시가총액 상위 종목과 상승·하락 종목 수를 붙입니다.
+    그리고 종목 → 업종 이름 전체 목록(sector_of)도 만들어요. 대시보드 '종목 조회'가 써요.
+    한 종목이 두 업종에 들어 있으면(예: 금융과 보험) 종목 수가 적은, 더 좁은 업종을 골라요."""
+    best = {}
+    for sec in result["sectors"]:
+        tickers = members.get(squeeze(sec["name"]), [])
+        for t in tickers:
+            if t not in best or len(tickers) < best[t][1]:
+                best[t] = (sec["name"], len(tickers))
+    result["sector_of"] = {t: v[0] for t, v in sorted(best.items())}
+
     for sec in result["sectors"]:
         tickers = [t for t in members.get(squeeze(sec["name"]), []) if t in quotes]
         if not tickers:

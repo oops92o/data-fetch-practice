@@ -1,0 +1,270 @@
+"""
+코스피·코스닥 전 종목을 '내 종목 트래킹'과 같은 규칙으로 분석해 lookup.json 으로 저장합니다.
+대시보드 맨 위 '종목 조회' 검색창이 이 파일을 씁니다.
+
+판정 규칙은 fetch_watch.py 의 것을 그대로 가져다 써요 (삼성전기 카드와 결과가 같아야 하니까요).
+  파는 힘 3가지: ① 외국인 5일 순매도 ② 연기금 5일 순매도 ③ 대차잔고 5일 증가
+  회복 신호 4가지: 외국인 매수 전환, 연기금 매수 전환, 대차잔고 5일 감소, 종가가 5일 평균 위
+
+그리고 매일 '파는 힘 우세(3/3)'와 '사는 힘 우세(0/3)' 종목을 signal_log.json 에 적어 두고,
+5일·10일 뒤 실제 주가가 어땠는지 계산해 lookup.json 의 validation 에 넣어요.
+("이 신호가 과거에 얼마나 맞았나"를 보려는 거예요. 기록이 쌓일수록 믿을 만해져요.)
+
+필요한 것: KRX_ID / KRX_PW (pykrx 로그인), 같은 폴더의 lending.json · signals.json · market.json
+"""
+
+import json
+import os
+import time
+from datetime import datetime, timedelta
+
+from fetch_watch import load, last_closed_day, realized_vol, move_label, streak
+
+# ── 내 입맛대로 바꾸는 설정 ─────────────────────────────────────────
+DAYS = 20               # 몇 거래일치 수급을 볼지 (트래킹 카드와 같게)
+HORIZONS = (5, 10)      # 신호가 맞았는지 볼 기간 (거래일)
+LOG_KEEP = 30           # 결과를 못 낸 날의 종목 목록을 며칠까지 들고 있을지 (결과는 계속 보관해요)
+EOK = 1e8
+MARKETS = {"KOSPI": "코스피", "KOSDAQ": "코스닥"}
+STATUS = {3: ("sell", "파는 힘 우세"), 0: ("buy", "사는 힘 우세")}
+OUT_FILE = "lookup.json"
+LOG_FILE = "signal_log.json"
+
+
+# ── 1. KRX에서 가져오기 ─────────────────────────────────────────────
+def trading_days(end_day):
+    """코스피 지수 자료로 최근 DAYS+1 거래일과 코스피 20일 변동성을 구해요.
+    (등락률을 계산하려면 하루 더 앞의 종가가 필요해서 +1 이에요)"""
+    from pykrx import stock
+    end = datetime.strptime(end_day, "%Y%m%d")
+    start = (end - timedelta(days=90)).strftime("%Y%m%d")
+    idx = stock.get_index_ohlcv_by_date(start, end_day, "1001")
+    idx = idx[idx["종가"] > 0]
+    days = [d.strftime("%Y%m%d") for d in idx.index]
+    if len(days) < DAYS + 1:
+        raise RuntimeError(f"거래일이 {len(days)}일치뿐이에요. KRX 로그인을 확인하세요.")
+    return days[-(DAYS + 1):], realized_vol([float(c) for c in idx["종가"]], 20)
+
+
+def fetch_prices(days):
+    """{날짜: {종목코드: 종가}} 와 {종목코드: 시장} 을 돌려줘요."""
+    from pykrx import stock
+    prices, market_of = {}, {}
+    for d in days:
+        prices[d] = {}
+        for m, label in MARKETS.items():
+            df = stock.get_market_ohlcv_by_ticker(d, market=m)
+            for t, r in df.iterrows():
+                if float(r["종가"]) > 0:
+                    prices[d][t] = float(r["종가"])
+                    market_of[t] = label
+            time.sleep(0.4)
+        print(f"  시세 {d}: {len(prices[d])}종목")
+    return prices, market_of
+
+
+def fetch_flows(days):
+    """외국인(외국인+기타외국인)과 연기금의 날짜별 종목 순매수(억 원), 그리고 종목명.
+    트래킹 카드도 외국인에 기타외국인을 더해서 써요."""
+    from pykrx import stock
+    flows = {"f": {}, "p": {}}
+    names = {}
+    for d in days:
+        for investor, key in (("외국인", "f"), ("기타외국인", "f"), ("연기금", "p")):
+            df = stock.get_market_net_purchases_of_equities(d, d, "ALL", investor)
+            day = flows[key].setdefault(d, {})
+            for t, r in df.iterrows():
+                day[t] = day.get(t, 0.0) + float(r["순매수거래대금"]) / EOK
+                names[t] = r["종목명"]
+            time.sleep(0.4)
+        print(f"  수급 {d}: 외국인 {len(flows['f'][d])} / 연기금 {len(flows['p'][d])}종목")
+    return flows, names
+
+
+# ── 2. 계산 (인터넷 없이도 돌아가는 순수 계산) ──────────────────────
+def analyze(t, days, prices, flows, ls, kospi_vol):
+    """한 종목을 트래킹 카드와 같은 규칙으로 분석해요. 오늘 종가가 없으면 None."""
+    closes = [prices[d].get(t) for d in days]          # DAYS+1 개 (맨 앞은 등락률 계산용)
+    if closes[-1] is None:
+        return None
+    fd = days[1:]
+    fr = [round(flows["f"].get(d, {}).get(t, 0.0), 1) for d in fd]
+    pe = [round(flows["p"].get(d, {}).get(t, 0.0), 1) for d in fd]
+
+    f5, p5 = sum(fr[-5:]), sum(pe[-5:])
+    lend_up = bool(ls and ls.get("chg5") is not None and ls["chg5"] > 0)
+    pressure = int(f5 < 0) + int(p5 < 0) + int(lend_up)
+
+    recent = [c for c in closes[-5:] if c is not None]
+    ma5 = sum(recent) / len(recent)
+    checks = [
+        fr[-1] > 0,
+        pe[-1] > 0,
+        bool(ls and ls.get("chg5") is not None and ls["chg5"] < 0),
+        closes[-1] > ma5,
+    ]
+
+    valid = [c for c in closes if c is not None]
+    chg = round((closes[-1] / closes[-2] - 1) * 100, 2) if closes[-2] else 0.0
+    vol20 = realized_vol(valid, 20)
+    ratio, label = move_label(chg, vol20)
+    first = next(c for c in closes[1:] if c is not None) if any(c is not None for c in closes[1:]) else None
+
+    row = {
+        "c": [int(c) if c is not None else None for c in closes],
+        "f": fr, "p": pe,
+        "pr": pressure,
+        "ck": "".join("1" if ok else "0" for ok in checks),
+        "fs": streak(fr), "ps": streak(pe),
+        "chg": chg,
+        "r20": round((closes[-1] / first - 1) * 100, 1) if first else None,
+    }
+    if vol20:
+        row["v"] = [vol20, ratio, label, round(vol20 / kospi_vol, 1) if kospi_vol else None]
+    if ls:
+        row["l"] = [ls["bal_eok"], ls["chg5"], ls["chg20"], ls.get("chg5_eok"), ls["signal"]]
+    return row
+
+
+def update_log(log, today, stocks):
+    """오늘의 '파는 힘 우세'·'사는 힘 우세' 종목을 기록에 적어요 (같은 날은 덮어쓰기).
+    대차 자료가 없는 종목은 파는 힘을 2가지로만 본 것이라 검증에서 빼요."""
+    days = dict(log.get("days", {}))
+    days[today] = {
+        "g3": sorted(t for t, s in stocks.items() if s["pr"] == 3 and "l" in s),
+        "g0": sorted(t for t, s in stocks.items() if s["pr"] == 0 and "l" in s),
+        "res": days.get(today, {}).get("res", {}),
+    }
+    return {"version": 1, "days": days}
+
+
+def score_log(log, days, stocks):
+    """기록된 날마다, 그날 신호가 붙은 종목들이 h 거래일 뒤 평균 몇 % 움직였는지 계산해 기록에 남겨요.
+    한 번 계산한 결과는 바뀌지 않으니 계속 보관하고, 다 계산한 날은 종목 목록을 지워 파일을 가볍게 해요.
+    비교 대상은 같은 날 대차 자료가 있는 전체 종목 평균이에요."""
+    pos = {d: i for i, d in enumerate(days)}
+    base = [t for t, s in stocks.items() if "l" in s]
+
+    def avg_ret(tickers, i, h):
+        rs = []
+        for t in tickers:
+            s = stocks.get(t)
+            if not s:
+                continue
+            a, b = s["c"][i], s["c"][i + h]
+            if a and b:
+                rs.append(b / a - 1)
+        return (round(sum(rs) / len(rs) * 100, 2), len(rs)) if rs else (None, 0)
+
+    for d, e in log["days"].items():
+        if "g3" not in e:
+            continue                          # 이미 다 계산한 날
+        i = pos.get(d)
+        for h in HORIZONS:
+            if str(h) in e["res"] or i is None or i + h >= len(days):
+                continue                      # 이미 했거나, 아직 h 일이 안 지났어요
+            g3, n3 = avg_ret(e["g3"], i, h)
+            g0, n0 = avg_ret(e["g0"], i, h)
+            al, na = avg_ret(base, i, h)
+            if al is not None:
+                e["res"][str(h)] = {"g3": g3, "n3": n3, "g0": g0, "n0": n0, "all": al, "na": na}
+        done = all(str(h) in e["res"] for h in HORIZONS)
+        too_old = i is None and sorted(log["days"]).index(d) < len(log["days"]) - LOG_KEEP
+        if done or too_old:                   # 결과만 남기고 종목 목록은 지워요
+            e.pop("g3", None)
+            e.pop("g0", None)
+    return log
+
+
+def summarize(log):
+    """쌓인 결과를 기간별로 평균 내요."""
+    out = {}
+    for h in HORIZONS:
+        rows = [dict(date=d, **e["res"][str(h)]) for d, e in sorted(log["days"].items())
+                if str(h) in e.get("res", {})]
+        if not rows:
+            continue
+        def mean(k):
+            v = [r[k] for r in rows if r[k] is not None]
+            return round(sum(v) / len(v), 2) if v else None
+        comp = [r for r in rows if r["g3"] is not None]
+        out[str(h)] = {
+            "dates": len(rows), "first": rows[0]["date"], "last": rows[-1]["date"],
+            "g3": mean("g3"), "g0": mean("g0"), "all": mean("all"),
+            # 파는 힘 우세 종목이 전체 평균보다 못했던 날의 비율
+            "g3_worse": round(sum(1 for r in comp if r["g3"] < r["all"]) / len(comp) * 100) if comp else None,
+        }
+    return out
+
+
+def build(days, prices, market_of, flows, names, lend, sig, sector_of, kospi_vol, old_log):
+    rules = {}
+    for side_name in ("up", "down"):
+        for x in sig.get(side_name, []):
+            rules[x["ticker"]] = (x["rules"], side_name)
+
+    stocks = {}
+    for t in prices[days[-1]]:
+        ls = dict(zip(lend["fields"], lend["stocks"][t])) if lend and t in lend["stocks"] else None
+        row = analyze(t, days, prices, flows, ls, kospi_vol)
+        if row is None:
+            continue
+        row["n"] = names.get(t) or (ls["name"] if ls else t)
+        row["m"] = market_of.get(t, "")
+        if t in sector_of:
+            row["sec"] = sector_of[t]
+        if t in rules:
+            row["r"], row["rs"] = rules[t]
+        stocks[t] = row
+
+    log = score_log(update_log(old_log, days[-1], stocks), days, stocks)
+    return {
+        "version": 1,
+        "date": days[-1],
+        "dates": days,
+        "lend_date": lend["date"] if lend else None,
+        "kospi_vol": kospi_vol,
+        "horizons": list(HORIZONS),
+        "log_days": len(log["days"]),
+        "validation": summarize(log),
+        "stocks": stocks,
+    }, log
+
+
+def save(path, data, compact=True):
+    """임시 파일에 다 쓴 뒤 바꿔 끼워요. 중간에 실패해도 기존 파일이 깨지지 않게요."""
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        if compact:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(path + ".tmp", path)
+
+
+# ── 3. 실행 ─────────────────────────────────────────────────────────
+def main():
+    end_day = last_closed_day()
+    print("기준:", end_day, "까지 확정된 날만 써요")
+    days, kospi_vol = trading_days(end_day)
+    print("거래일:", days[0], "~", days[-1])
+
+    prices, market_of = fetch_prices(days)
+    flows, names = fetch_flows(days[1:])
+
+    lend = load("lending.json")
+    sig = load("signals.json", {"up": [], "down": []})
+    sector_of = (load("market.json", {}) or {}).get("sector_of", {})
+    old_log = load(LOG_FILE, {"days": {}})
+
+    data, log = build(days, prices, market_of, flows, names, lend, sig, sector_of, kospi_vol, old_log)
+    save(OUT_FILE, data)
+    save(LOG_FILE, log)
+
+    n = len(data["stocks"])
+    cnt = {k: sum(1 for s in data["stocks"].values() if s["pr"] == k) for k in range(4)}
+    print(f"저장 완료: {data['date']} / {n}종목 / 파는 힘 0~3: {cnt}")
+    print(f"신호 기록 {data['log_days']}일째, 검증 가능한 기간: {list(data['validation'])}")
+
+
+if __name__ == "__main__":
+    main()

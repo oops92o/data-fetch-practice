@@ -187,6 +187,22 @@
   .w-bars{display:flex; align-items:center; gap:2px; height:44px; margin:6px 0 2px;}
   .w-bars span{flex:1; display:block; border-radius:2px;}
   .w-cap{font-size:11.5px; color:var(--sub); display:flex; justify-content:space-between;}
+  /* 종목 조회 */
+  .look-in{width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--line);
+           border-radius:10px; background:var(--card); color:var(--ink);}
+  .look-sug{background:var(--card); border:1px solid var(--line); border-radius:10px; margin-top:6px; overflow:hidden;}
+  .look-sug button{display:flex; width:100%; gap:8px; align-items:baseline; font:inherit; font-size:14px; text-align:left;
+                   padding:9px 12px; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); cursor:pointer;}
+  .look-sug button:last-child{border-bottom:0;}
+  .look-sug .cd{color:var(--sub); font-size:12px;}
+  .look-sug .st{margin-left:auto; font-size:12px; white-space:nowrap;}
+  .look-val{font-size:12.5px; color:var(--sub); margin:8px 0 2px; line-height:1.6;}
+  .look-val b{font-variant-numeric:tabular-nums;}
+  .look-extra{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px;}
+  .look-extra .row{margin:4px 0;}
+  .look-extra a{color:inherit;}
+  .look-btn{font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:999px;
+            background:var(--card); color:var(--ink); cursor:pointer; margin-top:6px;}
 
   /* 비중 계산기 */
   .calc{margin-top:10px; padding:10px; border-radius:10px; background:var(--line); font-size:13px;}
@@ -241,6 +257,23 @@
 <h1>내 수급 대시보드</h1>
 <p class="meta" id="meta">데이터 불러오는 중</p>
 <div id="alert"></div>
+
+<!-- 종목 조회: lookup.json 은 검색창을 처음 누를 때 받아요 -->
+<div id="lookArea">
+  <h2>종목 조회</h2>
+  <input id="lookInput" class="look-in" type="search" placeholder="종목명 또는 코드 (예: 대덕전자, 353200)"
+         autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div id="lookSug" class="look-sug" hidden></div>
+  <div id="lookVal" class="look-val"></div>
+  <div id="lookResult"></div>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p>코스피·코스닥 전 종목을 아래 '내 종목 트래킹'과 같은 규칙으로 매일 저녁 미리 계산해 둔 결과예요. 파는 힘 3가지(외국인 5일 순매도, 연기금 5일 순매도, 대차잔고 5일 증가)와 회복 신호 4가지를 똑같이 봐요.</p>
+    <p>대차 자료가 없는 종목(빌려 간 주식이 거의 없는 종목)은 파는 힘을 2가지로만 판단해요. 그래서 '사는 힘 우세'가 실제보다 쉽게 나올 수 있어요.</p>
+    <p><b>신호 검증</b>은 매일 '파는 힘 우세'와 '사는 힘 우세'였던 종목들이 5거래일·10거래일 뒤 실제로 평균 몇 % 움직였는지, 같은 날 전체 종목 평균과 비교한 거예요. 기록이 쌓일수록 믿을 만해지고, 20일 이상 쌓이기 전에는 참고만 해 주세요.</p>
+    <p>이 분석은 수급만 봐요. 실적, 밸류에이션, 뉴스는 들어 있지 않아서 아래 공시와 업종을 같이 봐 주세요.</p>
+  </details>
+</div>
 
 <!-- 내 종목 트래킹은 watch.json이 있을 때만 보여요 -->
 <div id="watchArea" hidden>
@@ -1210,6 +1243,192 @@ function drawWatch(x){
   });
   return card;
 }
+
+// ───────────────────────── 종목 조회 ─────────────────────────
+let LOOK = null, LOOK_P = null;
+const LOOK_KEY = "look_last";       // 마지막으로 본 종목 (이 브라우저에만 저장)
+
+function loadLook(){
+  if(!LOOK_P){
+    LOOK_P = fetch("lookup.json?t=" + Date.now())
+      .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
+      .then(d => { LOOK = d; drawLookVal(); return d; })
+      .catch(e => { LOOK_P = null; throw e; });
+  }
+  return LOOK_P;
+}
+
+// lookup.json 의 압축된 한 줄을 트래킹 카드(drawWatch)가 읽는 모양으로 펼쳐요
+function lookExpand(t, s){
+  const D = LOOK, days = [];
+  for(let i = 1; i < D.dates.length; i++){
+    if(s.c[i] === null) continue;
+    days.push({date: D.dates[i], close: s.c[i],
+               chg: s.c[i - 1] ? (s.c[i] / s.c[i - 1] - 1) * 100 : 0,
+               foreign: s.f[i - 1], pension: s.p[i - 1]});
+  }
+  const sum = (a, n) => Math.round(a.slice(-n).reduce((x, y) => x + y, 0) * 10) / 10;
+  const st = {3: ["sell", "파는 힘 우세"], 0: ["buy", "사는 힘 우세"]}[s.pr] || ["mixed", "엇갈림"];
+  const labels = ["외국인 순매수 전환", "연기금 순매수 전환", "대차잔고 5일 감소", "종가가 5일 평균 위"];
+  return {
+    ticker: t, name: s.n, note: s.m + (s.sec ? " · " + s.sec : ""),
+    close: s.c[s.c.length - 1], chg: s.chg, ret20: s.r20,
+    status: st[0], status_label: st[1], pressure: s.pr,
+    checks: labels.map((label, i) => ({label, ok: s.ck[i] === "1"})),
+    foreign: {d1: s.f[s.f.length - 1], d5: sum(s.f, 5), d20: sum(s.f, 20), streak: s.fs},
+    pension: {d1: s.p[s.p.length - 1], d5: sum(s.p, 5), d20: sum(s.p, 20), streak: s.ps},
+    lend: s.l ? {date: D.lend_date, bal_eok: s.l[0], chg5: s.l[1], chg20: s.l[2], chg5_eok: s.l[3], signal: s.l[4]} : null,
+    rules: s.r || [], rule_side: s.rs || null,
+    vol: s.v ? {v20: s.v[0], daily: Math.round(s.v[0] / 15.8 * 10) / 10, kospi20: D.kospi_vol,
+                vs_kospi: s.v[3], move_ratio: s.v[1], move_label: s.v[2]} : null,
+    days
+  };
+}
+
+// 검색: 코드로 시작하거나 이름에 들어 있는 종목을 최대 8개
+function lookSearch(q){
+  q = q.trim().toLowerCase().replace(/\s+/g, "");
+  if(!q || !LOOK) return [];
+  const hits = [];
+  for(const [t, s] of Object.entries(LOOK.stocks)){
+    const nm = s.n.toLowerCase().replace(/\s+/g, "");
+    let rank = -1;
+    if(nm === q || t === q) rank = 0;
+    else if(nm.startsWith(q) || t.startsWith(q)) rank = 1;
+    else if(nm.includes(q)) rank = 2;
+    if(rank >= 0) hits.push([rank, nm.length, t]);
+  }
+  hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return hits.slice(0, 8).map(h => h[2]);
+}
+
+function drawLookSug(list){
+  const box = document.getElementById("lookSug");
+  box.innerHTML = "";
+  box.hidden = list.length === 0;
+  list.forEach(t => {
+    const s = LOOK.stocks[t];
+    const st = {3: ["sell", "파는 힘 우세"], 0: ["buy", "사는 힘 우세"]}[s.pr] || ["", "엇갈림"];
+    const b = el("button");
+    b.type = "button";
+    b.append(el("span", "", s.n), el("span", "cd", t + " · " + s.m), el("span", "st " + st[0], st[1]));
+    b.onclick = () => showLook(t);
+    box.appendChild(b);
+  });
+}
+
+// 신호 검증 한 줄: 파는 힘 우세 / 사는 힘 우세 / 전체 평균의 이후 수익률
+function drawLookVal(){
+  const host = document.getElementById("lookVal");
+  host.innerHTML = "";
+  if(!LOOK) return;
+  const v = LOOK.validation || {};
+  const hs = (LOOK.horizons || [5, 10]).filter(h => v[h]);
+  if(hs.length === 0){
+    host.textContent = "신호 검증: 기록 " + (LOOK.log_days || 0) + "일째예요. 기록한 날로부터 " +
+      (LOOK.horizons || [5])[0] + "거래일이 지나면 결과가 나오기 시작해요.";
+    return;
+  }
+  const p = x => x === null || x === undefined ? "-" : (x > 0 ? "+" : (x < 0 ? "−" : "")) + Math.abs(x).toFixed(2) + "%";
+  host.append("신호 검증 (기록한 날 이후 평균 주가 변화)");
+  hs.forEach(h => {
+    const r = v[h];
+    const line = el("div");
+    line.append(h + "일 뒤: 파는 힘 우세 ", el("b", cls(r.g3), p(r.g3)),
+                " · 사는 힘 우세 ", el("b", cls(r.g0), p(r.g0)),
+                " · 전체 ", el("b", cls(r.all), p(r.all)),
+                " (" + r.dates + "일 표본" + (r.g3_worse !== null ? ", 파는 힘 우세가 전체보다 못한 날 " + r.g3_worse + "%" : "") + ")");
+    host.appendChild(line);
+  });
+  if(Math.max(...hs.map(h => v[h].dates)) < 20) host.appendChild(el("div", "", "아직 표본이 적어서 숫자가 크게 흔들릴 수 있어요."));
+}
+
+// 트래킹 카드 아래에 붙이는 것: 업종, 최근 공시, 대차·주가 60일
+function lookExtra(t, s){
+  const box = el("div", "look-extra");
+  const D = LOOK;
+  box.appendChild(el("div", "row", "수급·주가 기준 " + prettyDate(D.date) +
+    (D.lend_date ? " · 대차 기준 " + prettyDate(D.lend_date) : " · 대차 자료 없음") +
+    (s.l ? "" : " (이 종목은 대차 자료가 없어 파는 힘을 2가지로만 봤어요)")));
+
+  if(s.sec && MARKET){
+    const sec = MARKET.sectors.find(x => x.name === s.sec);
+    if(sec){
+      const r = el("div", "row");
+      r.append("업종 " + sec.name + ": 1일 ", el("b", cls(sec.d1), signed(sec.d1)));
+      if(sec.w1 !== undefined) r.append(" · 1주 ", el("b", cls(sec.w1), signed(sec.w1)));
+      if(sec.count) r.append(" (상승 " + sec.up + " · 하락 " + sec.down + ")");
+      box.appendChild(r);
+    }
+  }
+
+  if(DISC){
+    const ds = DISC.items.filter(x => x.code === t).slice(0, 3);
+    const r = el("div", "row");
+    if(ds.length === 0){
+      r.textContent = "최근 공시: 공시 알리미가 모으는 기간(최근 며칠)에 해당하는 공시가 없어요.";
+    } else {
+      r.append("최근 공시");
+      ds.forEach(x => {
+        const a = el("a", "", x.date.slice(4, 6) + "/" + x.date.slice(6, 8) + " " + x.title);
+        a.href = x.url; a.target = "_blank"; a.rel = "noopener";
+        const line = el("div");
+        line.append("· ", a, x.fix ? " (정정)" : "");
+        r.appendChild(line);
+      });
+    }
+    box.appendChild(r);
+  }
+
+  const btn = el("button", "look-btn", "대차잔고·주가 60일 보기");
+  btn.type = "button";
+  const hist = el("div");
+  btn.onclick = () => {
+    if(hist.firstChild){ hist.innerHTML = ""; btn.textContent = "대차잔고·주가 60일 보기"; return; }
+    btn.textContent = "닫기";
+    const inner = el("div", "lhist", "불러오는 중…");
+    hist.appendChild(inner);
+    loadLendHist().then(h => fillLendHist(inner, h, t))
+      .catch(() => { inner.textContent = "일별 대차 기록(lending_history.json)을 불러오지 못했어요."; });
+  };
+  box.append(btn, hist);
+  return box;
+}
+
+function showLook(t){
+  const s = LOOK && LOOK.stocks[t];
+  if(!s) return;
+  const input = document.getElementById("lookInput");
+  input.value = s.n;
+  document.getElementById("lookSug").hidden = true;
+  const host = document.getElementById("lookResult");
+  host.innerHTML = "";
+  const card = drawWatch(lookExpand(t, s));
+  card.appendChild(lookExtra(t, s));
+  host.appendChild(card);
+  store(LOOK_KEY, t);
+  input.blur();
+}
+
+(function setupLook(){
+  const input = document.getElementById("lookInput");
+  const fail = () => {
+    document.getElementById("lookVal").textContent =
+      "아직 조회 자료(lookup.json)가 없어요. 대차잔고 업데이트가 한 번 돌면 생겨요.";
+  };
+  input.addEventListener("focus", () => { loadLook().catch(fail); });
+  input.addEventListener("input", () => {
+    loadLook().then(() => drawLookSug(lookSearch(input.value))).catch(fail);
+  });
+  input.addEventListener("keydown", e => {
+    if(e.key !== "Enter") return;
+    e.preventDefault();
+    loadLook().then(() => { const hit = lookSearch(input.value)[0]; if(hit) showLook(hit); }).catch(fail);
+  });
+  // 지난번에 본 종목이 있으면 다시 보여 줘요
+  const last = store(LOOK_KEY);
+  if(last) loadLook().then(() => showLook(last)).catch(() => {});
+})();
 
 fetch("watch.json?t=" + Date.now())
   .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
