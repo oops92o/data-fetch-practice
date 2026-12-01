@@ -534,6 +534,99 @@ def pair_lines(bu):
     return out
 
 
+def factors(rows, bu, months):
+    """오늘 읽을거리를 코스피에 '상승 요인 / 하락 요인 / 참고'로 나눠요.
+    strong=True 는 규모가 커서 눈여겨볼 것, note 는 왜 그쪽으로 분류했는지 한 줄이에요.
+    날짜가 다른 자료(공매도 잔고는 2영업일, 대차는 1영업일 늦음)는 문장에 날짜를 붙여요."""
+    r = rows[-1]
+    up, down, info = [], [], []
+
+    def add(lst, text, strong=False, note=None):
+        item = {"text": text, "strong": bool(strong)}
+        if note:
+            item["note"] = note
+        lst.append(item)
+
+    d = md(r["date"])
+    fq, doi, sp, ev = r.get("fut_qty"), r.get("doi"), r.get("spot_foreign"), r.get("index_event")
+
+    # ① 외국인 현물
+    if sp is not None and abs(sp) >= SPOT_FLAT:
+        note = f"{ev} 반영일이라 일부는 지수 추종 매매예요" if ev else None
+        add(up if sp > 0 else down, f"외국인 현물 {eok_text(sp)} 순{'매수' if sp > 0 else '매도'} ({d})",
+            abs(sp) >= 5000, note)
+
+    # ② 외국인 선물: 미결제약정으로 '새로 생긴 것'인지 '정리'인지 나눠서
+    if fq is not None and abs(fq) >= FUT_QTY_FLAT:
+        what = f"{qty_text(fq)}(약 {eok_text(r.get('fut_eok') or 0)})"
+        big = abs(fq) >= NOTIFY_QTY
+        if r.get("expiry_day") or doi is None or abs(doi) < OI_FLAT:
+            add(info, f"외국인 선물 {what} 순{'매수' if fq > 0 else '매도'} ({d})",
+                note="만기이거나 미결제약정 변화가 작아 새 포지션인지 정리인지 가리기 어려워요")
+        elif fq > 0 and doi > 0:
+            add(up, f"외국인 선물 새 매수 {what} ({d})", big, "미결제약정이 늘어 새로 산 거예요")
+        elif fq > 0:
+            add(up, f"외국인 선물 매도분 되사기 {what} ({d})", big, "하락 쪽 포지션을 거둬들이는 거예요")
+        elif doi > 0:
+            add(down, f"외국인 선물 새 매도 {what} ({d})", big, "미결제약정이 늘어 새로 판 거예요. 하락 베팅이거나 새 헤지예요")
+        else:
+            add(down, f"외국인 선물 매수분 정리 {what} ({d})", False,
+                "미결제약정이 줄어 새 하락 베팅은 아니에요. 걱정은 작은 쪽이에요")
+
+    # ③ 쌓아 둔 선물 중 남은 양 (해석)
+    if bu and bu["built"] >= FUT_QTY_FLAT * 3 and bu["undone"] > 0:
+        left = bu["built"] - bu["undone"]
+        left_pct = 100 - (bu["undone_pct"] or 0)
+        span = f"{md(bu['start'])}~{md(bu['peak'])}"
+        if bu["kind"] == "long" and bu.get("partner") == "spot":
+            add(up, f"아직 남은 짝: {span}에 쌓은 선물 매수 중 {left:,}계약({left_pct}%)", False,
+                "짝의 상대가 현물 매도였다면, 마저 풀 때 현물을 다시 사요 (해석)")
+        elif bu["kind"] == "long" and bu.get("partner") == "short":
+            add(up, f"아직 남은 짝: {span}에 쌓은 선물 매수 중 {left:,}계약({left_pct}%)", False,
+                "짝의 상대가 공매도였다면, 마저 풀 때 숏커버(현물 되사기)가 나와요 (해석)")
+        elif bu["kind"] == "short":
+            add(down, f"아직 남은 선물 매도: {span}에 쌓은 것 중 {left:,}계약({left_pct}%)", False,
+                "하락 쪽 포지션이 아직 남아 있어요")
+
+    # ④ 공매도 잔고 (2영업일 늦게 나와요)
+    last_sb = next((x for x in reversed(rows) if x.get("d_short_bal") is not None), None)
+    if last_sb:
+        v = last_sb["d_short_bal"]
+        if abs(v) >= 100:
+            add(up if v < 0 else down, f"공매도 잔고 {eok_text(v)} {'감소' if v < 0 else '증가'} ({md(last_sb['date'])})",
+                abs(v) >= 3000, "공매도를 되사서 줄었어요" if v < 0 else "새로 공매도한 물량이 늘었어요")
+
+    # ⑤ 대차잔고 (공매도 대기 물량, 1영업일 늦게 나와요)
+    last_ld = next((x for x in reversed(rows) if x.get("d_lend") is not None), None)
+    if last_ld:
+        v = last_ld["d_lend"]
+        if abs(v) >= 100:
+            add(up if v < 0 else down, f"대차잔고 {eok_text(v)} {'감소' if v < 0 else '증가'} ({md(last_ld['date'])})",
+                abs(v) >= 3000, "공매도 대기 물량이 줄었어요" if v < 0 else "공매도 대기 물량이 늘었어요")
+
+    # ⑥ 외국인 공매도 거래대금 (평소 대비)
+    sf = r.get("short_foreign")
+    if sf is not None and bu and bu.get("short_foreign_avg"):
+        ratio = round(sf / bu["short_foreign_avg"] * 100)
+        if ratio > 105:
+            add(down, f"외국인 공매도 거래대금 {eok_text(sf)}, 평소의 {ratio}% ({d})", ratio > 130, "새 공매도가 평소보다 많아요")
+        elif ratio < 80:
+            add(up, f"외국인 공매도 거래대금 {eok_text(sf)}, 평소의 {ratio}% ({d})", ratio < 60, "새 공매도가 줄고 있어요")
+
+    # 참고: 지수 변경일, 짝 분석, 월별 합계
+    if ev:
+        add(info, f"오늘은 {ev} 반영일이에요",
+            note="장 마감 동시호가에 지수 추종 자금이 몰려 외국인 현물 숫자가 커져요")
+    if bu and bu["built"] >= FUT_QTY_FLAT * 3:
+        pl = pair_lines(bu)
+        if pl:
+            add(info, pl[0], note=" ".join(pl[1:]).lstrip("→ ").strip() or None)
+    if months:
+        add(info, "월별 외국인 선물: " + " · ".join(
+            f"{int(m['month'][4:])}월 {'+' if m['qty'] >= 0 else '−'}{qty_text(m['qty'])}" for m in months[-3:]))
+    return {"up": up, "down": down, "info": info}
+
+
 def story(rows, bu, months):
     """가장 최근 날을 사람 말로 풀어요."""
     r = rows[-1]
@@ -685,6 +778,7 @@ def build(hist):
                     "confirm_state": conf["state"] if conf else None,
                     "confirm_text": conf["text"] if conf else None},
         "story": story(rows, bu, months),
+        "factors": factors(rows, bu, months),
         "today": {
             "fut_qty": last.get("fut_qty"), "fut_eok": last.get("fut_eok"),
             "doi": last.get("doi"), "oi_total": last.get("oi_total"), "expiry_day": last["expiry_day"],

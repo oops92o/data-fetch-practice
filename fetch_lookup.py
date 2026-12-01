@@ -2,7 +2,9 @@
 코스피·코스닥 전 종목을 '내 종목 트래킹'과 같은 규칙으로 분석해 lookup.json 으로 저장합니다.
 대시보드 맨 위 '종목 조회' 검색창이 이 파일을 씁니다.
 
-판정 규칙은 fetch_watch.py 의 것을 그대로 가져다 써요 (삼성전기 카드와 결과가 같아야 하니까요).
+검색창 아래 '내 종목' 버튼 목록은 watchlist.json 에서 읽어요 (이 스크립트와는 상관없어요).
+
+판정 규칙 (예전 '내 종목 트래킹'과 같아요)
   파는 힘 3가지: ① 외국인 5일 순매도 ② 연기금 5일 순매도 ③ 대차잔고 5일 증가
   회복 신호 4가지: 외국인 매수 전환, 연기금 매수 전환, 대차잔고 5일 감소, 종가가 5일 평균 위
 
@@ -14,11 +16,10 @@
 """
 
 import json
+import math
 import os
 import time
-from datetime import datetime, timedelta
-
-from fetch_watch import load, last_closed_day, realized_vol, move_label, streak
+from datetime import datetime, timedelta, timezone
 
 # ── 내 입맛대로 바꾸는 설정 ─────────────────────────────────────────
 DAYS = 20               # 몇 거래일치 수급을 볼지 (트래킹 카드와 같게)
@@ -29,6 +30,65 @@ MARKETS = {"KOSPI": "코스피", "KOSDAQ": "코스닥"}
 STATUS = {3: ("sell", "파는 힘 우세"), 0: ("buy", "사는 힘 우세")}
 OUT_FILE = "lookup.json"
 LOG_FILE = "signal_log.json"
+
+
+# ── 0. 도우미 (예전 fetch_watch.py 에 있던 것들) ────────────────────
+def load(path, default=None):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except ValueError:      # 파일이 깨져 있으면 없는 셈 쳐요
+        print("  읽기 실패, 건너뜀:", path)
+        return default
+
+
+def last_closed_day():
+    """수급 확정치가 나오는 저녁 6시(한국시간) 전이면 오늘은 '아직 진행 중'으로 보고 빼요.
+    GitHub 예약 실행이 늦어져 장중에 돌면, 반쪽짜리 오늘 숫자가 들어가는 걸 막으려는 거예요."""
+    now = datetime.now(timezone(timedelta(hours=9)))
+    if now.hour < 18:
+        now -= timedelta(days=1)
+    return now.strftime("%Y%m%d")
+
+
+def realized_vol(closes, n):
+    """최근 n일 일간 수익률로 계산한 연간 변동성(%). VKOSPI와 같은 단위라 나란히 비교할 수 있어요."""
+    c = closes[-(n + 1):]
+    if len(c) < n + 1:
+        return None
+    rets = [math.log(c[i] / c[i - 1]) for i in range(1, len(c))]
+    mean = sum(rets) / len(rets)
+    var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
+    return round(math.sqrt(var) * math.sqrt(250) * 100, 1)
+
+
+def move_label(chg, vol20):
+    """오늘 등락이 평소 하루 폭(20일 변동성 ÷ 16)의 몇 배인지로 말해요."""
+    if not vol20:
+        return None, None
+    daily = vol20 / 15.8
+    ratio = abs(chg) / daily if daily else 0
+    label = "평소 범위" if ratio < 1 else ("큰 편" if ratio < 2 else "이례적")
+    return round(ratio, 1), label
+
+
+def side(v, flat=0):
+    return 1 if v > flat else (-1 if v < -flat else 0)
+
+
+def streak(values):
+    """맨 끝(최근)부터 같은 부호가 며칠째인지. 순매수면 +, 순매도면 −"""
+    if not values or values[-1] == 0:
+        return 0
+    s, n = side(values[-1]), 0
+    for v in reversed(values):
+        if side(v) == s:
+            n += 1
+        else:
+            break
+    return n * s
 
 
 # ── 1. KRX에서 가져오기 ─────────────────────────────────────────────

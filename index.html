@@ -169,7 +169,7 @@
   .lhist .st{margin-top:8px; line-height:1.6;}
   .lhist .st b{font-variant-numeric:tabular-nums;}
   .lhist .warn2{color:var(--sub); font-size:12px; margin-top:6px;}
-  /* 내 종목 트래킹 */
+  /* 종목 카드 (종목 조회가 써요) */
   .w-top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
   .w-top .nm{font-size:17px; font-weight:700; color:inherit; text-decoration:none;}
   .w-top .px{font-size:14px; font-variant-numeric:tabular-nums;}
@@ -196,6 +196,12 @@
   .look-sug button:last-child{border-bottom:0;}
   .look-sug .cd{color:var(--sub); font-size:12px;}
   .look-sug .st{margin-left:auto; font-size:12px; white-space:nowrap;}
+  .look-mine{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; font-size:12.5px; color:var(--sub);}
+  .look-mine button{font:inherit; font-size:13.5px; padding:5px 12px; border:1px solid var(--line); border-radius:999px;
+                    background:var(--card); color:var(--ink); cursor:pointer;}
+  .look-mine button.on{background:var(--ink); color:var(--bg); border-color:var(--ink);}
+  .look-mine .memo{color:var(--sub); font-size:12px; margin-left:3px;}
+  .look-mine button.on .memo{color:var(--bg); opacity:.75;}
   .look-val{font-size:12.5px; color:var(--sub); margin:8px 0 2px; line-height:1.6;}
   .look-val b{font-variant-numeric:tabular-nums;}
   .look-extra{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px;}
@@ -255,6 +261,24 @@
   .hg-badge{font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid currentColor; color:var(--sub);}
   .hg-badge.ok{color:var(--buy);} .hg-badge.warn{color:#d97706;}
   .hg-story{margin:8px 0; padding:8px 10px 8px 22px; background:var(--track); border-radius:8px; font-size:13px;}
+  /* 상승 요인 / 하락 요인 상자 */
+  .hg-fx{display:grid; gap:8px; margin:10px 0;}
+  .hg-fx .box{border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--card);}
+  .hg-fx .box.up{border-left:4px solid var(--buy);}
+  .hg-fx .box.down{border-left:4px solid var(--sell);}
+  .hg-fx .ttl{font-size:13.5px; font-weight:700; margin-bottom:4px;}
+  .hg-fx .box.up .ttl{color:var(--buy);} .hg-fx .box.down .ttl{color:var(--sell);}
+  .hg-fx ul{list-style:none; margin:0; padding:0;}
+  .hg-fx li{font-size:13.5px; padding:5px 0; border-top:1px solid var(--line);}
+  .hg-fx li:first-child{border-top:0;}
+  .hg-fx li.strong .t{font-weight:700;}
+  .hg-fx .lv{display:inline-block; font-size:10.5px; font-weight:700; border:1px solid currentColor; border-radius:999px;
+             padding:0 5px; margin-right:5px; vertical-align:1px; color:var(--sub);}
+  .hg-fx li.strong .lv{color:var(--ink);}
+  .hg-fx .why{display:block; font-size:12px; color:var(--sub); margin-top:1px;}
+  .hg-fx .none{font-size:13px; color:var(--sub);}
+  details.hg-more{font-size:13px; margin:2px 0 8px;}
+  details.hg-more summary{cursor:pointer; color:var(--sub); font-size:12.5px;}
   .hg-story li{margin:2px 0;}
   .hg-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0;}
   .hg-bar{height:8px; background:var(--track); border-radius:999px; overflow:hidden; margin:4px 0 2px;}
@@ -281,29 +305,20 @@
   <input id="lookInput" class="look-in" type="search" placeholder="종목명 또는 코드 (예: 대덕전자, 353200)"
          autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   <div id="lookSug" class="look-sug" hidden></div>
+  <div id="lookMine" class="look-mine" hidden></div>
   <div id="lookVal" class="look-val"></div>
   <div id="lookResult"></div>
   <details class="how">
     <summary>읽는 법</summary>
-    <p>코스피·코스닥 전 종목을 아래 '내 종목 트래킹'과 같은 규칙으로 매일 저녁 미리 계산해 둔 결과예요. 파는 힘 3가지(외국인 5일 순매도, 연기금 5일 순매도, 대차잔고 5일 증가)와 회복 신호 4가지를 똑같이 봐요.</p>
-    <p>대차 자료가 없는 종목(빌려 간 주식이 거의 없는 종목)은 파는 힘을 2가지로만 판단해요. 그래서 '사는 힘 우세'가 실제보다 쉽게 나올 수 있어요.</p>
-    <p><b>신호 검증</b>은 매일 '파는 힘 우세'와 '사는 힘 우세'였던 종목들이 5거래일·10거래일 뒤 실제로 평균 몇 % 움직였는지, 같은 날 전체 종목 평균과 비교한 거예요. 기록이 쌓일수록 믿을 만해지고, 20일 이상 쌓이기 전에는 참고만 해 주세요.</p>
-    <p>이 분석은 수급만 봐요. 실적, 밸류에이션, 뉴스는 들어 있지 않아서 아래 공시와 업종을 같이 봐 주세요.</p>
-  </details>
-</div>
-
-<!-- 내 종목 트래킹은 watch.json이 있을 때만 보여요 -->
-<div id="watchArea" hidden>
-  <h2>내 종목 트래킹</h2>
-  <div id="watchList"></div>
-  <details class="how">
-    <summary>읽는 법</summary>
-    <p><b>상태</b>는 파는 힘 세 가지로 정해요: 외국인 5일 순매도, 연기금 5일 순매도, 대차잔고 증가(공매도 대기). 셋 다면 <b class="sell">파는 힘 우세</b>, 하나도 없으면 <b class="buy">사는 힘 우세</b>, 그 사이는 <b>엇갈림</b>이에요.</p>
+    <p>코스피·코스닥 전 종목을 매일 저녁 미리 계산해 둔 결과예요. <b>내 종목</b> 버튼은 저장소의 <code>watchlist.json</code>에 적은 종목이에요. 더하거나 빼려면 그 파일을 고치면 되고, 아이폰과 PC에서 똑같이 보여요.</p>
+    <p><b>상태</b>는 파는 힘 세 가지로 정해요: 외국인 5일 순매도, 연기금 5일 순매도, 대차잔고 5일 증가(공매도 대기). 셋 다면 <b class="sell">파는 힘 우세</b>, 하나도 없으면 <b class="buy">사는 힘 우세</b>, 그 사이는 <b>엇갈림</b>이에요.</p>
     <p><b>회복 신호</b>는 파는 힘이 풀리는지 보는 체크리스트예요. 하나씩 켜지기 시작하면 압력이 약해지는 중이고, 넷 다 켜지면 흐름이 바뀌었다고 볼 만해요.</p>
     <p>막대는 최근 20거래일 외국인+연기금 순매수 합계예요. 빨강은 순매수, 파랑은 순매도예요. 대차잔고는 하루 늦게 나오는 자료라 수급보다 하루 전 기준이에요.</p>
     <p><b>변동성(20일)</b>은 최근 20거래일 하루 등락으로 계산한 연간 출렁임이에요. VKOSPI와 같은 단위라 나란히 볼 수 있어요. 16으로 나누면 하루 평소 폭이에요. 마지막 날 등락이 평소 폭의 1배 안이면 '평소 범위', 2배 넘으면 '이례적'이라 뉴스나 수급 변화를 확인해 볼 만해요.</p>
     <p>수급 확정치는 저녁 6시쯤 나와서, 그 전에 돌면 오늘은 빼고 전날까지만 보여 줘요.</p>
-    <p>종목을 더하거나 빼려면 저장소의 <code>watchlist.json</code>을 고치면 돼요.</p>
+    <p>대차 자료가 없는 종목(빌려 간 주식이 거의 없는 종목)은 파는 힘을 2가지로만 판단해요. 그래서 '사는 힘 우세'가 실제보다 쉽게 나올 수 있어요.</p>
+    <p><b>신호 검증</b>은 매일 '파는 힘 우세'와 '사는 힘 우세'였던 종목들이 5거래일·10거래일 뒤 실제로 평균 몇 % 움직였는지, 같은 날 전체 종목 평균과 비교한 거예요. 기록이 쌓일수록 믿을 만해지고, 20일 이상 쌓이기 전에는 참고만 해 주세요.</p>
+    <p>이 분석은 수급만 봐요. 실적, 밸류에이션, 뉴스는 들어 있지 않아서 아래 공시와 업종을 같이 봐 주세요.</p>
   </details>
 </div>
 
@@ -1126,7 +1141,7 @@ fetch("lending.json?t=" + Date.now())
   })
   .catch(() => { /* lending.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
 
-// ───────────────────────── 내 종목 트래킹 ─────────────────────────
+// ───────────────────── 종목 카드 (종목 조회가 써요) ─────────────────────
 function streakText(n){
   if(!n) return "";
   return " (" + Math.abs(n) + "일째 " + (n > 0 ? "순매수" : "순매도") + ")";
@@ -1290,6 +1305,7 @@ function drawWatch(x){
 // ───────────────────────── 종목 조회 ─────────────────────────
 let LOOK = null, LOOK_P = null;
 const LOOK_KEY = "look_last";       // 마지막으로 본 종목 (이 브라우저에만 저장)
+let MINE = [];                      // watchlist.json 의 내 종목 [{ticker, name, note}]
 
 function loadLook(){
   if(!LOOK_P){
@@ -1301,7 +1317,7 @@ function loadLook(){
   return LOOK_P;
 }
 
-// lookup.json 의 압축된 한 줄을 트래킹 카드(drawWatch)가 읽는 모양으로 펼쳐요
+// lookup.json 의 압축된 한 줄을 종목 카드(drawWatch)가 읽는 모양으로 펼쳐요
 function lookExpand(t, s){
   const D = LOOK, days = [];
   for(let i = 1; i < D.dates.length; i++){
@@ -1314,7 +1330,8 @@ function lookExpand(t, s){
   const st = {3: ["sell", "파는 힘 우세"], 0: ["buy", "사는 힘 우세"]}[s.pr] || ["mixed", "엇갈림"];
   const labels = ["외국인 순매수 전환", "연기금 순매수 전환", "대차잔고 5일 감소", "종가가 5일 평균 위"];
   return {
-    ticker: t, name: s.n, note: s.m + (s.sec ? " · " + s.sec : ""),
+    ticker: t, name: s.n,
+    note: [(MINE.find(m => m.ticker === t) || {}).note, s.m, s.sec].filter(Boolean).join(" · "),
     close: s.c[s.c.length - 1], chg: s.chg, ret20: s.r20,
     status: st[0], status_label: st[1], pressure: s.pr,
     checks: labels.map((label, i) => ({label, ok: s.ck[i] === "1"})),
@@ -1386,7 +1403,7 @@ function drawLookVal(){
   if(Math.max(...hs.map(h => v[h].dates)) < 20) host.appendChild(el("div", "", "아직 표본이 적어서 숫자가 크게 흔들릴 수 있어요."));
 }
 
-// 트래킹 카드 아래에 붙이는 것: 업종, 최근 공시, 대차·주가 60일
+// 종목 카드 아래에 붙이는 것: 업종, 최근 공시, 대차·주가 60일
 function lookExtra(t, s){
   const box = el("div", "look-extra");
   const D = LOOK;
@@ -1451,6 +1468,27 @@ function showLook(t){
   host.appendChild(card);
   store(LOOK_KEY, t);
   input.blur();
+  [...document.getElementById("lookMine").querySelectorAll("button")]
+    .forEach(b => b.className = (b.dataset.t === t ? "on" : ""));
+}
+
+// 검색창 아래 '내 종목' 버튼 (watchlist.json)
+function drawMine(){
+  const host = document.getElementById("lookMine");
+  host.innerHTML = "";
+  if(MINE.length === 0){ host.hidden = true; return; }
+  host.appendChild(el("span", "", "내 종목"));
+  MINE.forEach(m => {
+    const b = el("button", "", m.name);
+    b.type = "button";
+    b.dataset.t = m.ticker;
+    if(m.note) b.appendChild(el("span", "memo", m.note));
+    b.onclick = () => loadLook().then(() => showLook(m.ticker))
+      .catch(() => { document.getElementById("lookVal").textContent =
+        "아직 조회 자료(lookup.json)가 없어요. 대차잔고 업데이트가 한 번 돌면 생겨요."; });
+    host.appendChild(b);
+  });
+  host.hidden = false;
 }
 
 (function setupLook(){
@@ -1459,7 +1497,11 @@ function showLook(t){
     document.getElementById("lookVal").textContent =
       "아직 조회 자료(lookup.json)가 없어요. 대차잔고 업데이트가 한 번 돌면 생겨요.";
   };
-  input.addEventListener("focus", () => { loadLook().catch(fail); });
+  input.addEventListener("focus", () => {
+    loadLook().catch(fail);
+    // 이미 보고 있는 종목 이름이 들어 있으면 통째로 선택해서, 바로 다음 이름을 칠 수 있게
+    setTimeout(() => { try{ input.setSelectionRange(0, input.value.length); }catch(e){} }, 0);
+  });
   input.addEventListener("input", () => {
     loadLook().then(() => drawLookSug(lookSearch(input.value))).catch(fail);
   });
@@ -1468,20 +1510,18 @@ function showLook(t){
     e.preventDefault();
     loadLook().then(() => { const hit = lookSearch(input.value)[0]; if(hit) showLook(hit); }).catch(fail);
   });
-  // 지난번에 본 종목이 있으면 다시 보여 줘요
-  const last = store(LOOK_KEY);
-  if(last) loadLook().then(() => showLook(last)).catch(() => {});
+  // 첫 화면: 지난번에 본 종목, 없으면 내 종목 첫 번째를 바로 보여 줘요
+  fetch("watchlist.json?t=" + Date.now())
+    .then(res => res.ok ? res.json() : {stocks: []})
+    .catch(() => ({stocks: []}))
+    .then(w => {
+      MINE = (w.stocks || []).filter(x => x.ticker);
+      drawMine();
+      const first = store(LOOK_KEY) || (MINE[0] && MINE[0].ticker);
+      if(first) loadLook().then(() => showLook(first)).catch(() => {});
+    });
 })();
 
-fetch("watch.json?t=" + Date.now())
-  .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
-  .then(d => {
-    if(!d.stocks || d.stocks.length === 0) return;
-    const host = document.getElementById("watchList");
-    d.stocks.forEach(x => host.appendChild(drawWatch(x)));
-    document.getElementById("watchArea").hidden = false;
-  })
-  .catch(() => { /* watch.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
 
 // ───────────────────────── VKOSPI ─────────────────────────
 function vkSpark(series){
@@ -1729,10 +1769,45 @@ fetch("hedge.json?t=" + Date.now())
     card.append(head, el("div", "fut-mean", v.meaning));
     if(v.confirm_text) card.appendChild(el("div", "vk-note", v.confirm_text));
 
-    // ② 자동 해석
+    // ② 상승 요인 / 하락 요인 (없으면 예전처럼 문장 목록)
     const ul = el("ul", "hg-story");
     (h.story || []).forEach(s => ul.appendChild(el("li", "", s)));
-    card.appendChild(ul);
+    const fx = h.factors;
+    if(fx){
+      const item = x => {
+        const li = el("li", x.strong ? "strong" : "");
+        li.append(el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text));
+        if(x.note) li.appendChild(el("span", "why", x.note));
+        return li;
+      };
+      const box = (cls2, title, list) => {
+        const b = el("div", "box " + cls2);
+        const nStrong = list.filter(x => x.strong).length;
+        b.appendChild(el("div", "ttl", title + " " + list.length + (list.length ? " (강 " + nStrong + ")" : "")));
+        if(list.length === 0){ b.appendChild(el("div", "none", "없음")); return b; }
+        const u = el("ul");
+        // 강한 것부터
+        [...list].sort((a, b2) => (b2.strong ? 1 : 0) - (a.strong ? 1 : 0)).forEach(x => u.appendChild(item(x)));
+        b.appendChild(u);
+        return b;
+      };
+      const wrap = el("div", "hg-fx");
+      wrap.append(box("up", "▲ 상승 요인", fx.up || []), box("down", "▼ 하락 요인", fx.down || []));
+      card.appendChild(wrap);
+
+      const more = el("details", "hg-more");
+      more.appendChild(el("summary", "", "참고 · 자세한 설명"));
+      const ref = el("ul", "hg-story");
+      (fx.info || []).forEach(x => {
+        const li = el("li", "", x.text);
+        if(x.note){ li.appendChild(document.createElement("br")); li.appendChild(el("span", "vk-note", x.note)); }
+        ref.appendChild(li);
+      });
+      more.append(ref, el("div", "vk-note", "자동 해설 전체"), ul);
+      card.appendChild(more);
+    } else {
+      card.appendChild(ul);
+    }
 
     // ③ 숫자 네 칸
     const grid = el("div", "hg-grid");
