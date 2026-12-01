@@ -44,6 +44,8 @@ SPOT_FLAT = 300         # 외국인 현물 순매수가 ±이 금액(억) 안이
 NOTIFY_QTY = 3000       # 외국인 선물이 ±이 계약 수 이상 움직인 날만 텔레그램으로 알려요
 # 규칙으로 못 찾는 지수 변경일은 여기에 적어요. 예: {"20261218": "FTSE 정기 변경"}
 INDEX_EVENTS = {}
+IDX_FLAT = 0.3          # 코스피200 등락이 ±이 %(퍼센트) 안이면 '보합'으로 보고 힘을 따지지 않아요
+EXPIRY_WEEK = 3         # 만기일 며칠 전부터를 '만기 주간'으로 볼지 (3이면 월~목)
 PAIR_SHARE = 0.5        # 쌓은 선물 금액의 이 비율 이상을 공매도(또는 현물 매도)가 받쳐야 그쪽을 '짝'으로 봐요
 PROD = "KRDRVFUK2I"     # 코스피200 선물 (전종목 시세 화면의 상품 코드)
 DASHBOARD = "https://oops92o.github.io/data-fetch-practice/"
@@ -329,6 +331,44 @@ def classify(fq, doi, spot, expiry_day):
     return CLASSES[(fs, os_, ss)]
 
 
+QUADS = {
+    # (지수, 미결제약정): (코드, 짧은 이름, 색, 풀이)
+    (1, 1): ("new_up", "새 돈이 끌어올린 상승", "good",
+             "새 포지션이 늘면서 올랐어요. 새 돈이 들어온 상승이라 힘이 이어질 수 있어요"),
+    (1, -1): ("cover_rally", "숏커버 랠리 가능성", "",
+              "포지션을 정리하면서 올랐어요. 되살 물량이 떨어지면 힘이 빠질 수 있어요"),
+    (-1, 1): ("new_down", "새 매도가 끌어내린 하락", "bad",
+              "새 포지션이 늘면서 내렸어요. 새 돈이 하락에 걸린 거라 힘이 이어질 수 있어요"),
+    (-1, -1): ("liquidation", "정리 매도(투매) 가능성", "",
+               "포지션을 정리하면서 내렸어요. 정리가 끝나면 하락이 멈출 수 있어요"),
+}
+
+
+def oi_quad(r):
+    """지수 방향 × 미결제약정 증감으로 오늘 움직임의 '힘'을 네 칸 중 하나로 나눠요.
+    방향은 지수가, 그 방향에 새 돈이 실렸는지(판이 커졌는지)는 미결제약정이 알려 줘요.
+    미결제약정은 시장 전체 숫자라 누가 들어오고 나갔는지는 따로 봐야 해요."""
+    chg, doi = r.get("k200_chg"), r.get("doi")
+    if chg is None or doi is None:
+        return None
+    base = {"k200_chg": chg, "doi": doi, "expiry_week": bool(r.get("expiry_week"))}
+    if r.get("expiry_day"):
+        return dict(base, code="expiry", label="만기일", tone="",
+                    note="만기로 근월물 계약이 사라져 미결제약정이 크게 줄어요. 이날은 힘을 따지지 않아요")
+    is_, os_ = side(chg, IDX_FLAT), side(doi, OI_FLAT)
+    if is_ == 0:
+        return dict(base, code="idx_flat", label="지수 보합", tone="", note="지수 움직임이 작아 힘을 따질 게 없어요")
+    if os_ == 0:
+        return dict(base, code="oi_flat", label=f"{'상승' if is_ > 0 else '하락'} · 판 그대로", tone="",
+                    note="미결제약정 변화가 작아 새 돈인지 정리인지 가리기 어려워요")
+    code, label, tone, note = QUADS[(is_, os_)]
+    q = dict(base, code=code, label=label, tone=tone, note=note)
+    if r.get("expiry_week"):
+        q["caution"] = ("만기 주간이라 미결제약정이 원래 줄어드는 때예요. 감소는 만기 앞 정리일 수 있어 약하게 봐요"
+                        if os_ < 0 else "만기 주간인데도 늘었어요. 새 포지션 신호가 오히려 또렷한 편이에요")
+    return q
+
+
 def rows_from(hist):
     days = sorted(hist["days"])
     rows, prev = [], None
@@ -345,7 +385,14 @@ def rows_from(hist):
         r["d_short_bal"] = r.get("d_short")        # 주식 수 기준 변화(억)
         if r.get("front_close") is not None and r.get("spot_k200") is not None:
             r["basis"] = round(r["front_close"] - r["spot_k200"], 2)
+        r["k200_chg"] = None
+        if prev and r.get("spot_k200") and prev.get("spot_k200"):
+            r["k200_chg"] = round((r["spot_k200"] / prev["spot_k200"] - 1) * 100, 2)
+        exp_d = expiry_of(r.get("front_name"))
+        left = (exp_d - datetime.strptime(d, "%Y%m%d").date()).days if exp_d else None
+        r["expiry_week"] = left is not None and 0 <= left <= EXPIRY_WEEK
         r["cls"] = classify(r.get("fut_qty"), r["doi"], r.get("spot_foreign"), r["expiry_day"])
+        r["quad"] = oi_quad(r)
         rows.append(r)
         prev = r
     for i, r in enumerate(rows):
@@ -644,6 +691,11 @@ def story(rows, bu, months):
                      f"(약 {eok_text(r.get('fut_eok') or 0)}) 순{'매수' if fq > 0 else '매도'}했어요.")
     if r.get("expiry_day"):
         lines.append("만기·월물 교체가 있던 날이라 미결제약정 비교는 빼고 봐요.")
+    elif r.get("quad") and r["quad"]["code"] in {v[0] for v in QUADS.values()}:
+        q = r["quad"]
+        lines.append(f"같은 날 전체 미결제약정은 {qty_text(q['doi'])} {'늘었' if q['doi'] > 0 else '줄었'}고 "
+                     f"코스피200은 {q['k200_chg']:+.2f}% 움직였어요 → {q['label']}. {q['note']}."
+                     + (f" ({q['caution']}.)" if q.get("caution") else ""))
     elif r.get("doi") is not None:
         lines.append(f"같은 날 전체 미결제약정은 {qty_text(r['doi'])} {'늘었' if r['doi'] > 0 else '줄었'}어요"
                      + (" → 새 포지션이 생긴 쪽이에요." if r["doi"] > OI_FLAT else
@@ -765,6 +817,15 @@ def build(hist):
     basis = last.get("basis")
     bases = [r["basis"] for r in rows[-20:] if r.get("basis") is not None]
 
+    quad = last.get("quad")
+    if quad:
+        run = 0
+        for r in reversed(rows):
+            if (r.get("quad") or {}).get("code") != quad["code"]:
+                break
+            run += 1
+        quad = dict(quad, run=run, expiry=exp.strftime("%Y%m%d") if exp else None)
+
     table = []
     for i in range(max(0, len(rows) - 8), len(rows)):
         r = rows[i]
@@ -774,6 +835,8 @@ def build(hist):
             "spot": r.get("spot_foreign"), "d_short_bal": r.get("d_short_bal"),
             "code": r["cls"][0], "label": r["cls"][1], "tone": r["cls"][2],
             "event": r.get("index_event"),
+            "k200_chg": r.get("k200_chg"), "quad": (r.get("quad") or {}).get("code"),
+            "expiry_week": bool(r.get("expiry_week")),
             "confirm": c["state"] if c else None,
         })
 
@@ -794,12 +857,14 @@ def build(hist):
             "front_name": last.get("front_name"),
             "expiry": exp.strftime("%Y%m%d") if exp else None,
             "index_event": last.get("index_event"),
+            "quad": quad,
         },
         "buildup": bu,
         "months": months,
         "days": table,
         "settings": {"fut_qty_flat": FUT_QTY_FLAT, "oi_flat": OI_FLAT, "spot_flat": SPOT_FLAT,
-                     "notify_qty": NOTIFY_QTY, "window": BUILD_WINDOW},
+                     "notify_qty": NOTIFY_QTY, "window": BUILD_WINDOW,
+                     "idx_flat": IDX_FLAT, "expiry_week": EXPIRY_WEEK},
         "updated": datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
     }
     return out, rows
