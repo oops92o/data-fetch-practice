@@ -1,0 +1,373 @@
+{
+ "version": 1,
+ "date": "20261130",
+ "verdict": {
+  "label": "짝 풀기(헤지 정리) · 잠정",
+  "tone": "good",
+  "meaning": "선물 매수분을 정리하면서 현물은 샀어요. 공매도+선물 매수 짝을 함께 푸는 모양이에요",
+  "code": "unwind_pair",
+  "confirm_state": "pending",
+  "confirm_text": "공매도 잔고는 보통 2영업일 뒤 확정돼요. 그때 다시 확인해요"
+ },
+ "story": [
+  "11/30 외국인은 코스피200 선물 6,671계약(약 1.3조) 순매도했어요.",
+  "같은 날 전체 미결제약정은 7,968계약 줄었어요 → 있던 포지션을 정리한 쪽이에요.",
+  "현물은 3.0조 순매수했어요.",
+  "10/8~11/26에 선물 순매수 48,072계약을 쌓았고, 그 뒤 12,473계약(26%)을 덜어냈어요.",
+  "쌓는 동안 코스피 공매도 잔고는 5,865억 늘었어요 → '공매도+선물 매수' 짝이었다는 해석과 맞아요.",
+  "10월 외국인 선물 순매수 합계는 12,533계약이에요(20거래일).",
+  "11월 외국인 선물 순매수 합계는 19,078계약이에요(21거래일).",
+  "외국인 공매도 거래대금은 1.0조 원(최근 40거래일 평균의 117%)이에요.",
+  "공매도 잔고 최신치(11/26)는 전날보다 722억 늘었어요.",
+  "대차잔고(추적 종목 합계) 최신치(11/30)는 전날보다 342억 늘었어요."
+ ],
+ "today": {
+  "fut_qty": -6671,
+  "fut_eok": -13386.1,
+  "doi": -7968,
+  "oi_total": 188774,
+  "expiry_day": false,
+  "spot_foreign": 29595.7,
+  "short_foreign": 10089.2,
+  "basis": -1.81,
+  "basis_avg20": -1.81,
+  "front_name": "코스피200 F 202612 (주간)",
+  "expiry": "20261210"
+ },
+ "buildup": {
+  "kind": "long",
+  "start": "20261008",
+  "peak": "20261126",
+  "built": 48072,
+  "undone": 12473,
+  "undone_pct": 26,
+  "short_bal_build": 5865.4,
+  "short_bal_after": null,
+  "short_bal_after_to": "20261126",
+  "short_foreign_build_avg": 8668.4,
+  "short_foreign_avg": 8653.9,
+  "series": [
+   {
+    "date": "20261002",
+    "cum": 3071,
+    "short_bal": 194044.4
+   },
+   {
+    "date": "20261006",
+    "cum": 2143,
+    "short_bal": 195909.3
+   },
+   {
+    "date": "20261007",
+    "cum": 1090,
+    "short_bal": 189968.5
+   },
+   {
+    "date": "20261008",
+    "cum": -3560,
+    "short_bal": 185350.7
+   },
+   {
+    "date": "20261012",
+    "cum": -551,
+    "short_bal": 176272.9
+   },
+   {
+    "date": "20261013",
+    "cum": 1119,
+    "short_bal": 172134.6
+   },
+   {
+    "date": "20261014",
+    "cum": 4676,
+    "short_bal": 173057.5
+   },
+   {
+    "date": "20261015",
+    "cum": 10220,
+    "short_bal": 160860.5
+   },
+   {
+    "date": "20261016",
+    "cum": 6020,
+    "short_bal": 165181.6
+   },
+   {
+    "date": "20261019",
+    "cum": 5675,
+    "short_bal": 169269.3
+   },
+   {
+    "date": "20261020",
+    "cum": 4131,
+    "short_bal": 161920.1
+   },
+   {
+    "date": "20261021",
+    "cum": 499,
+    "short_bal": 165734.6
+   },
+   {
+    "date": "20261022",
+    "cum": 2051,
+    "short_bal": 161078.5
+   },
+   {
+    "date": "20261023",
+    "cum": 4228,
+    "short_bal": 159548.0
+   },
+   {
+    "date": "20261026",
+    "cum": 7679,
+    "short_bal": 155304.1
+   },
+   {
+    "date": "20261027",
+    "cum": 8349,
+    "short_bal": 158245.9
+   },
+   {
+    "date": "20261028",
+    "cum": 6873,
+    "short_bal": 163895.8
+   },
+   {
+    "date": "20261029",
+    "cum": 6959,
+    "short_bal": 160118.6
+   },
+   {
+    "date": "20261030",
+    "cum": 12961,
+    "short_bal": 156956.1
+   },
+   {
+    "date": "20261102",
+    "cum": 14496,
+    "short_bal": 159343.6
+   },
+   {
+    "date": "20261103",
+    "cum": 12944,
+    "short_bal": 158419.2
+   },
+   {
+    "date": "20261104",
+    "cum": 11286,
+    "short_bal": 164897.2
+   },
+   {
+    "date": "20261105",
+    "cum": 18116,
+    "short_bal": 160678.0
+   },
+   {
+    "date": "20261106",
+    "cum": 25287,
+    "short_bal": 154603.2
+   },
+   {
+    "date": "20261109",
+    "cum": 29477,
+    "short_bal": 149715.8
+   },
+   {
+    "date": "20261110",
+    "cum": 29332,
+    "short_bal": 156603.1
+   },
+   {
+    "date": "20261111",
+    "cum": 25527,
+    "short_bal": 159352.6
+   },
+   {
+    "date": "20261112",
+    "cum": 25995,
+    "short_bal": 158499.8
+   },
+   {
+    "date": "20261113",
+    "cum": 28724,
+    "short_bal": 157028.1
+   },
+   {
+    "date": "20261116",
+    "cum": 30715,
+    "short_bal": 155777.6
+   },
+   {
+    "date": "20261117",
+    "cum": 33704,
+    "short_bal": 151649.2
+   },
+   {
+    "date": "20261118",
+    "cum": 33472,
+    "short_bal": 154398.8
+   },
+   {
+    "date": "20261119",
+    "cum": 32042,
+    "short_bal": 155251.8
+   },
+   {
+    "date": "20261120",
+    "cum": 31728,
+    "short_bal": 149705.4
+   },
+   {
+    "date": "20261123",
+    "cum": 34939,
+    "short_bal": 142915.3
+   },
+   {
+    "date": "20261124",
+    "cum": 38389,
+    "short_bal": 150020.4
+   },
+   {
+    "date": "20261125",
+    "cum": 42634,
+    "short_bal": 142145.0
+   },
+   {
+    "date": "20261126",
+    "cum": 44512,
+    "short_bal": 142282.6
+   },
+   {
+    "date": "20261127",
+    "cum": 38710,
+    "short_bal": null
+   },
+   {
+    "date": "20261130",
+    "cum": 32039,
+    "short_bal": null
+   }
+  ]
+ },
+ "months": [
+  {
+   "month": "202609",
+   "qty": 8773,
+   "days": 19,
+   "first": "20260902",
+   "partial": false
+  },
+  {
+   "month": "202610",
+   "qty": 12533,
+   "days": 20,
+   "first": "20261001",
+   "partial": false
+  },
+  {
+   "month": "202611",
+   "qty": 19078,
+   "days": 21,
+   "first": "20261102",
+   "partial": false
+  }
+ ],
+ "days": [
+  {
+   "date": "20261119",
+   "fut_qty": -1430,
+   "doi": 631,
+   "spot": -4085.6,
+   "d_short_bal": -471.7,
+   "code": "unclear",
+   "label": "선물 매도(판별 보류)",
+   "tone": "",
+   "confirm": null
+  },
+  {
+   "date": "20261120",
+   "fut_qty": -314,
+   "doi": 2520,
+   "spot": -10956.0,
+   "d_short_bal": 1725.0,
+   "code": "flat",
+   "label": "선물 중립",
+   "tone": "",
+   "confirm": null
+  },
+  {
+   "date": "20261123",
+   "fut_qty": 3211,
+   "doi": 4322,
+   "spot": -2564.6,
+   "d_short_bal": -1629.8,
+   "code": "build_pair",
+   "label": "짝 쌓기(공매도+선물 매수)",
+   "tone": "",
+   "confirm": "warn"
+  },
+  {
+   "date": "20261124",
+   "fut_qty": 3450,
+   "doi": 1700,
+   "spot": 8046.0,
+   "d_short_bal": -2328.4,
+   "code": "bull",
+   "label": "새 상승 베팅",
+   "tone": "good",
+   "confirm": null
+  },
+  {
+   "date": "20261125",
+   "fut_qty": 4245,
+   "doi": 4325,
+   "spot": -18192.6,
+   "d_short_bal": -3634.2,
+   "code": "build_pair",
+   "label": "짝 쌓기(공매도+선물 매수)",
+   "tone": "",
+   "confirm": "warn"
+  },
+  {
+   "date": "20261126",
+   "fut_qty": 1878,
+   "doi": 2897,
+   "spot": -885.6,
+   "d_short_bal": 722.3,
+   "code": "build_pair",
+   "label": "짝 쌓기(공매도+선물 매수)",
+   "tone": "",
+   "confirm": "ok"
+  },
+  {
+   "date": "20261127",
+   "fut_qty": -5802,
+   "doi": -1236,
+   "spot": 11624.6,
+   "d_short_bal": null,
+   "code": "unclear",
+   "label": "선물 매도(판별 보류)",
+   "tone": "",
+   "confirm": null
+  },
+  {
+   "date": "20261130",
+   "fut_qty": -6671,
+   "doi": -7968,
+   "spot": 29595.7,
+   "d_short_bal": null,
+   "code": "unwind_pair",
+   "label": "짝 풀기(헤지 정리)",
+   "tone": "good",
+   "confirm": "pending"
+  }
+ ],
+ "settings": {
+  "fut_qty_flat": 1000,
+  "oi_flat": 1500,
+  "spot_flat": 300,
+  "notify_qty": 3000,
+  "window": 40
+ },
+ "updated": "2026-12-01T00:38Z"
+}
