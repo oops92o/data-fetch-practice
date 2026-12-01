@@ -249,6 +249,23 @@
   details.how p{margin-top:5px;}
 
   .note{font-size:12.5px; color:var(--sub); margin-top:6px;}
+  /* 외국인 선물 판별 카드 */
+  .hg-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0 2px;}
+  .hg-head b{font-size:16px;}
+  .hg-badge{font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid currentColor; color:var(--sub);}
+  .hg-badge.ok{color:var(--buy);} .hg-badge.warn{color:#d97706;}
+  .hg-story{margin:8px 0; padding:8px 10px 8px 22px; background:var(--track); border-radius:8px; font-size:13px;}
+  .hg-story li{margin:2px 0;}
+  .hg-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0;}
+  .hg-bar{height:8px; background:var(--track); border-radius:999px; overflow:hidden; margin:4px 0 2px;}
+  .hg-bar div{height:100%; background:var(--sub);}
+  .hg-spark{width:100%; height:64px; display:block; margin:6px 0 2px;}
+  .hg-row{display:grid; grid-template-columns:38px 1fr 1fr 1fr 78px; gap:6px; font-size:12px;
+          padding:5px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; align-items:center;}
+  .hg-row.head{color:var(--sub); font-size:11px;}
+  .hg-row div:nth-child(2), .hg-row div:nth-child(3), .hg-row div:nth-child(4){text-align:right;}
+  .hg-row div{white-space:nowrap;}
+  .hg-row div:last-child{text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   footer{color:var(--sub); font-size:12px; margin:22px 0 8px;}
 </style>
 </head>
@@ -296,6 +313,30 @@
   <div class="card" id="vkCard" hidden></div>
   <h2>외국인 현물·선물</h2>
   <div class="card" id="futCard"></div>
+  <div id="hedgeArea" hidden>
+    <h3>외국인 선물, 새 베팅인가 헤지 정리인가</h3>
+    <div class="card" id="hedgeCard"></div>
+    <details class="how">
+      <summary>해설 · 선물 매도가 왜 '헤지 정리'일 수 있나</summary>
+      <p><b>짝 포지션</b>: 외국인은 주식을 공매도하면서 코스피200 선물을 같이 사 두는 경우가 많아요. 공매도는 주가가 오르면 손해, 선물 매수는 지수가 오르면 이익이라, 둘을 같이 들고 있으면 시장이 어느 쪽으로 가도 손익이 거의 상쇄돼요. 100억 공매도 + 100억 선물 매수에서 시장이 6% 오르면 공매도에서 −6억, 선물에서 +6억이에요.</p>
+      <p><b>왜 이렇게 하나</b>: ① <b>롱숏</b> — "이 종목이 지수보다 약할 것"에만 걸고 시장 전체 방향은 지워요. ② <b>매도차익거래</b> — 선물이 현물보다 싸게 거래될 때 비싼 현물은 팔고(공매도·대차) 싼 선물은 사서, 만기에 둘 값이 같아질 때 차이만큼 벌어요.</p>
+      <p><b>짝을 풀 때</b>: 공매도한 주식은 되사고(숏커버 → 외국인 현물 순매수), 선물 매수분은 팔아요(→ 외국인 선물 순매도). 그래서 '외국인 선물 매도'가 나와도 하락 베팅이 아니라 짝을 푸는 것일 수 있어요. 시장이 크게 오른 날은 선물 쪽에 이익이 쌓여 있어서 '차익실현'이라고도 불러요.</p>
+      <p><b>어떻게 가려내나</b></p>
+      <p>① <b>미결제약정</b>(아직 청산 안 된 선물 계약 수): 선물 매도가 나왔는데 미결제약정이 <b>줄었으면</b> 있던 매수를 정리한 것, <b>늘었으면</b> 새 매도 포지션이 생긴 거예요. 시장 전체 숫자라 외국인 몫만 따로 알 수는 없어서, 외국인 순매도와 겹쳐 읽는 정황 증거예요. 만기·월물 교체 날은 숫자가 크게 출렁여서 판별에서 빼요.</p>
+      <p>② <b>외국인 현물</b>: 숏커버라면 현물 매수가 같이 나와요.</p>
+      <p>③ <b>공매도 잔고</b>(코스피): 짝을 풀었다면 줄어야 해요. 보통 2영업일 뒤에 확정돼서, 그 전에는 판별 옆에 <b>잠정</b>, 확정 후 줄었으면 <b>확인됨</b>, 오히려 늘었으면 <b>엇갈림</b>이 붙어요. 엇갈림은 "선물 보험만 벗기고 공매도는 그대로"라 하락에 더 노출된 상태예요. 잔고 변화는 주가 변화를 빼고 <b>주식 수 변화 × 전날 주가</b>로 재요(주가가 6% 오른 날 잔고 금액도 6% 느는 착시를 막으려고요).</p>
+      <p>④ <b>쌓은 양 대비 덜어낸 비율</b>: 최근 40거래일 외국인 선물 누적 순매수에서 가장 많이 쌓은 구간(바닥→꼭대기)을 찾아, 그 뒤 얼마나 덜어냈는지 보여 줘요. 막대가 차오를수록 쌓아 둔 매수분이 많이 풀린 거예요. 쌓는 동안 공매도 잔고도 같이 늘었다면 '공매도+선물 매수 짝'이었다는 해석에 힘이 실려요.</p>
+      <p>⑤ <b>베이시스</b>(근월물 선물 − 코스피200): 선물이 현물보다 비싼 정도예요. 만기에 0으로 모이고, 평소보다 많이 낮으면(선물이 싸면) 매도차익거래가 쌓이기 좋은 환경이에요. 판별에는 쓰지 않고 참고만 해요.</p>
+      <p><b>판별 표</b> (선물 ±1,000계약, 미결제약정 ±1,500계약, 현물 ±300억 안쪽은 중립)</p>
+      <p>선물 매도 + 미결제 감소 + 현물 매수 → <b class="buy">짝 풀기(헤지 정리)</b><br>
+         선물 매도 + 미결제 감소 + 현물 매도 → <b class="sell">상승 베팅 철수</b><br>
+         선물 매도 + 미결제 증가 + 현물 매수 → 새 헤지(종목은 사고 지수만 막음)<br>
+         선물 매도 + 미결제 증가 + 현물 매도 → <b class="sell">새 하락 베팅</b><br>
+         선물 매수 + 미결제 증가 + 현물 매도 → 짝 쌓기(공매도+선물 매수)<br>
+         선물 매수 + 미결제 감소 → <b class="buy">선물 숏커버</b></p>
+      <p>외국인 선물이 ±3,000계약 넘게 움직인 날은 텔레그램으로 잠정 판별을 보내고, 공매도 잔고로 확정되면 한 줄 더 보내요. 숫자 기준은 저장소의 <code>fetch_hedge.py</code> 맨 위에서 바꿀 수 있어요.</p>
+    </details>
+  </div>
   <h3>외국인 수급 ↔ 코스피, 얼마나 같이 움직이나</h3>
   <div class="card" id="corrCard" hidden></div>
   <details class="how">
@@ -1623,6 +1664,132 @@ fetch("futures.json?t=" + Date.now())
     document.getElementById("futArea").hidden = false;
   })
   .catch(() => { /* futures.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
+
+// ───────────────────────── 외국인 선물 판별 ─────────────────────────
+const HG_TONE = {good:"buy", bad:"sell", "":""};
+const HG_SHORT = {unwind_pair:"짝 풀기", unwind_long:"매수 정리", exit_long:"상승 철수", new_hedge:"새 헤지",
+  new_short:"새 매도", bear:"하락 베팅", build_pair:"짝 쌓기", new_long:"새 매수", bull:"상승 베팅",
+  cover_short:"숏커버", flat:"중립", expiry:"만기 영향", unclear:"판별 보류"};
+// 표에 들어갈 짧은 금액: 1조 이상은 "1.2조", 그 아래는 "886억"
+function eokShort(v){
+  if(v === null || v === undefined) return "-";
+  const sign = v > 0 ? "+" : (v < 0 ? "−" : ""), a = Math.abs(v);
+  return sign + (a >= 10000 ? (a / 10000).toFixed(1) + "조" : Math.round(a).toLocaleString("ko-KR") + "억");
+}
+const HG_BADGE = {ok:["확인됨","ok"], warn:["엇갈림","warn"], pending:["잠정",""]};
+function qtyFmt(q){
+  if(q === null || q === undefined) return "-";
+  return (q > 0 ? "+" : (q < 0 ? "−" : "")) + Math.abs(q).toLocaleString("ko-KR");
+}
+function mdText(d){ return (+d.slice(4,6)) + "/" + (+d.slice(6,8)); }
+
+// 외국인 선물 누적 선을 그리고, 쌓은 구간(바닥→꼭대기)을 굵게 칠해요.
+function hedgeSpark(bu){
+  const pts = bu.series, W = 320, H = 64, pad = 4;
+  const vals = pts.map(p => p.cum);
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
+  const x = i => pad + i * (W - pad * 2) / Math.max(1, pts.length - 1);
+  const y = v => H - pad - (v - lo) / span * (H - pad * 2);
+  const path = idx => idx.map((i, k) => (k ? "L" : "M") + x(i).toFixed(1) + "," + y(vals[i]).toFixed(1)).join(" ");
+  const all = pts.map((_, i) => i);
+  const s = pts.findIndex(p => p.date === bu.start), e = pts.findIndex(p => p.date === bu.peak);
+  const seg = all.filter(i => i >= s && i <= e);
+  const color = bu.kind === "long" ? "var(--buy)" : "var(--sell)";
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("class", "hg-spark");
+  const mk = (d, stroke, w) => { const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", stroke);
+    p.setAttribute("stroke-width", w); p.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(p); };
+  mk(path(all), "var(--sub)", 1.2);
+  if(seg.length > 1) mk(path(seg), color, 2.6);
+  const dot = document.createElementNS(ns, "circle");
+  dot.setAttribute("cx", x(pts.length - 1)); dot.setAttribute("cy", y(vals[vals.length - 1]));
+  dot.setAttribute("r", 3); dot.setAttribute("fill", "var(--ink)"); svg.appendChild(dot);
+  return svg;
+}
+
+fetch("hedge.json?t=" + Date.now())
+  .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
+  .then(h => {
+    const card = document.getElementById("hedgeCard");
+    const v = h.verdict, t = h.today;
+
+    // ① 판별 한 줄 + 잠정/확인됨/엇갈림
+    const head = el("div", "hg-head");
+    head.appendChild(el("b", HG_TONE[v.tone] || "", v.label.split(" · ")[0]));
+    if(v.confirm_state && HG_BADGE[v.confirm_state]){
+      const [txt, c] = HG_BADGE[v.confirm_state];
+      head.appendChild(el("span", "hg-badge " + c, txt));
+    }
+    card.append(head, el("div", "fut-mean", v.meaning));
+    if(v.confirm_text) card.appendChild(el("div", "vk-note", v.confirm_text));
+
+    // ② 자동 해석
+    const ul = el("ul", "hg-story");
+    (h.story || []).forEach(s => ul.appendChild(el("li", "", s)));
+    card.appendChild(ul);
+
+    // ③ 숫자 네 칸
+    const grid = el("div", "hg-grid");
+    const dte = t.expiry ? Math.round((new Date(prettyDate(t.expiry)) - new Date(prettyDate(h.date))) / 864e5) : null;
+    [["외국인 선물(계약)", qtyFmt(t.fut_qty), cls(t.fut_qty || 0)],
+     ["미결제약정 변화", t.expiry_day ? "만기 영향" : qtyFmt(t.doi), ""],
+     ["외국인 현물", t.spot_foreign === null || t.spot_foreign === undefined ? "-" : fmt(t.spot_foreign), cls(t.spot_foreign || 0)],
+     ["베이시스" + (dte !== null ? " · 만기 " + dte + "일 전" : ""),
+      t.basis === null || t.basis === undefined ? "-" : (t.basis > 0 ? "+" : "") + t.basis.toFixed(2) + "pt", ""]
+    ].forEach(([k, val, c]) => {
+      const box = el("div", "idx");
+      box.append(el("div", "k", k), el("div", "v " + c, val));
+      grid.appendChild(box);
+    });
+    card.appendChild(grid);
+    if(t.basis_avg20 !== null && t.basis_avg20 !== undefined)
+      card.appendChild(el("p", "note", "베이시스 최근 20일 평균 " + t.basis_avg20.toFixed(2) + "pt · " + (t.front_name || "")));
+
+    // ④ 쌓은 양 대비 덜어낸 비율 + 누적 선
+    const bu = h.buildup;
+    if(bu && bu.built > 0){
+      const word = bu.kind === "long" ? "순매수" : "순매도";
+      const pct = Math.max(0, Math.min(100, bu.undone_pct || 0));
+      card.appendChild(el("div", "fut-line",
+        mdText(bu.start) + "~" + mdText(bu.peak) + " 쌓은 선물 " + word + " " + bu.built.toLocaleString("ko-KR") +
+        "계약 → 그 뒤 " + Math.max(0, bu.undone).toLocaleString("ko-KR") + "계약(" + pct + "%) 덜어냄"));
+      const bar = el("div", "hg-bar"), fill = el("div");
+      fill.style.width = pct + "%";
+      fill.style.background = bu.kind === "long" ? "var(--sell)" : "var(--buy)";
+      bar.appendChild(fill);
+      card.append(bar, hedgeSpark(bu));
+      card.appendChild(el("p", "note", "최근 " + bu.series.length + "거래일 외국인 선물 누적(계약). 굵은 구간이 쌓은 구간, 점이 오늘이에요."));
+    }
+
+    // ⑤ 월별 합계 (블로그의 '11월 3만 계약' 같은 말을 직접 확인)
+    if(h.months && h.months.length){
+      card.appendChild(el("div", "fut-line", "월별 외국인 선물 순매수: " +
+        h.months.map(m => (+m.month.slice(4)) + "월" + (m.partial ? "(일부)" : "") + " " + qtyFmt(m.qty)).join(" · ")));
+    }
+
+    // ⑥ 최근 날짜별 판별
+    const hr = el("div", "hg-row head");
+    hr.append(el("div", "", "날짜"), el("div", "", "선물(계약)"), el("div", "", "미결제"),
+              el("div", "", "현물"), el("div", "", "판별"));
+    card.appendChild(hr);
+    h.days.slice(-6).reverse().forEach(r => {
+      const row = el("div", "hg-row");
+      const mark = r.confirm === "ok" ? " ✓" : (r.confirm === "warn" ? " !" : (r.confirm === "pending" ? " ?" : ""));
+      row.append(el("div", "", mdText(r.date)),
+                 el("div", cls(r.fut_qty || 0), qtyFmt(r.fut_qty)),
+                 el("div", "", r.doi === null || r.doi === undefined ? "-" : qtyFmt(r.doi)),
+                 el("div", cls(r.spot || 0), eokShort(r.spot)),
+                 el("div", HG_TONE[r.tone] || "", (HG_SHORT[r.code] || r.label) + mark));
+      card.appendChild(row);
+    });
+    card.appendChild(el("p", "note", "✓ 공매도 잔고로 확인 · ! 공매도 잔고와 엇갈림 · ? 공매도 잔고 확정 대기(2영업일). 기준일 " + prettyDate(h.date)));
+    document.getElementById("hedgeArea").hidden = false;
+  })
+  .catch(() => { /* hedge.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
 
 // ───────────────────────── 수급 포착 ─────────────────────────
 function drawSignals(hostId, items, side, empty){
