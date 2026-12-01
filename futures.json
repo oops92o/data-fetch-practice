@@ -12,7 +12,7 @@
   "meaning": "한쪽이 중립 범위 안이라 방향을 말하기 어려워요",
   "fut_streak": 1,
   "fut_5d": -12878.6,
-  "spot_5d": 31746.4,
+  "spot_5d": 31712.7,
   "follow": null
  },
  "days": [
@@ -148,9 +148,9 @@
    "fut_foreign_qty": 171,
    "fut_inst": -4490.5,
    "fut_indiv": 4004.9,
-   "spot_foreign": 9604.3,
-   "spot_inst": -4415.2,
-   "spot_indiv": -13886.1,
+   "spot_foreign": 9570.6,
+   "spot_inst": -4365.9,
+   "spot_indiv": -13920.7,
    "quad": "mixed",
    "label": "뚜렷하지 않음",
    "vkospi": 51.02,

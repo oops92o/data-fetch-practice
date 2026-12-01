@@ -11,21 +11,21 @@
  },
  "story": [
   "12/1 외국인은 코스피200 선물 171계약(약 411억) 순매수했어요.",
-  "같은 날 전체 미결제약정은 4,625계약 줄었어요 → 있던 포지션을 정리한 쪽이에요.",
-  "현물은 9,604억 순매수했어요.",
+  "같은 날 전체 미결제약정은 4,625계약 줄었고 코스피200은 +1.30% 움직였어요 → 숏커버 랠리 가능성. 포지션을 정리하면서 올랐어요. 되살 물량이 떨어지면 힘이 빠질 수 있어요.",
+  "현물은 9,571억 순매수했어요.",
   "10/8~11/26에 선물 순매수 48,072계약을 쌓았고, 그 뒤 12,302계약(26%)을 덜어냈어요.",
   "쌓는 동안 선물 +9.8조 · 외국인 현물 −28.0조 · 공매도 잔고 +5,865억(주식 수 기준).",
   "→ 공매도 증가는 선물 금액의 6%뿐이고, 현물 순매도는 선물 금액의 2.9배예요. '공매도' 짝보다 '현물 매도+선물 매수' 짝(현물 대신 선물로 들고 있기)에 가까워요.",
   "11월 외국인 선물 순매수 합계는 19,078계약이에요(21거래일).",
   "12월 외국인 선물 순매수 합계는 171계약이에요(1거래일).",
-  "외국인 공매도 거래대금은 5,680억 원(최근 40거래일 평균의 66%)이에요 → 새 공매도는 줄어드는 중.",
-  "공매도 잔고 최신치(11/26)는 전날보다 722억 늘었어요.",
+  "외국인 공매도 거래대금은 5,798억 원(최근 40거래일 평균의 67%)이에요 → 새 공매도는 줄어드는 중.",
+  "공매도 잔고 최신치(11/27)는 전날보다 2,908억 줄었어요.",
   "대차잔고(추적 종목 합계) 최신치(11/30)는 전날보다 342억 늘었어요."
  ],
  "factors": {
   "up": [
    {
-    "text": "외국인 현물 9,604억 순매수 (12/1)",
+    "text": "외국인 현물 9,571억 순매수 (12/1)",
     "strong": true,
     "h": "day"
    },
@@ -37,19 +37,19 @@
     "span": "34거래일"
    },
    {
-    "text": "외국인 공매도 거래대금 5,680억, 평소의 66% (12/1)",
+    "text": "공매도 잔고 2,908억 감소 (11/27)",
+    "strong": false,
+    "h": "day",
+    "note": "공매도를 되사서 줄었어요"
+   },
+   {
+    "text": "외국인 공매도 거래대금 5,798억, 평소의 67% (12/1)",
     "strong": false,
     "h": "day",
     "note": "새 공매도가 줄고 있어요"
    }
   ],
   "down": [
-   {
-    "text": "공매도 잔고 722억 증가 (11/26)",
-    "strong": false,
-    "h": "day",
-    "note": "새로 공매도한 물량이 늘었어요"
-   },
    {
     "text": "대차잔고 342억 증가 (11/30)",
     "strong": false,
@@ -77,13 +77,24 @@
   "doi": -4625,
   "oi_total": 184149,
   "expiry_day": false,
-  "spot_foreign": 9604.1,
-  "short_foreign": 5679.7,
+  "spot_foreign": 9570.6,
+  "short_foreign": 5798.5,
   "basis": -0.06,
   "basis_avg20": -1.79,
   "front_name": "코스피200 F 202612 (주간)",
   "expiry": "20261210",
-  "index_event": null
+  "index_event": null,
+  "quad": {
+   "k200_chg": 1.3,
+   "doi": -4625,
+   "expiry_week": false,
+   "code": "cover_rally",
+   "label": "숏커버 랠리 가능성",
+   "tone": "",
+   "note": "포지션을 정리하면서 올랐어요. 되살 물량이 떨어지면 힘이 빠질 수 있어요",
+   "run": 2,
+   "expiry": "20261210"
+  }
  },
  "buildup": {
   "kind": "long",
@@ -98,10 +109,10 @@
   "partner": "spot",
   "short_pct": 6,
   "spot_pct": 286,
-  "short_bal_after": null,
-  "short_bal_after_to": "20261126",
+  "short_bal_after": -2907.8,
+  "short_bal_after_to": "20261127",
   "short_foreign_build_avg": 8668.4,
-  "short_foreign_avg": 8612.5,
+  "short_foreign_avg": 8615.5,
   "series": [
    {
     "date": "20261006",
@@ -291,7 +302,7 @@
    {
     "date": "20261127",
     "cum": 35639,
-    "short_bal": null
+    "short_bal": 146204.3
    },
    {
     "date": "20261130",
@@ -339,6 +350,9 @@
    "label": "선물 중립",
    "tone": "",
    "event": null,
+   "k200_chg": -5.53,
+   "quad": "new_down",
+   "expiry_week": false,
    "confirm": null
   },
   {
@@ -351,6 +365,9 @@
    "label": "짝 쌓기(현물 매도+선물 매수)",
    "tone": "",
    "event": null,
+   "k200_chg": -3.24,
+   "quad": "new_down",
+   "expiry_week": false,
    "confirm": "note"
   },
   {
@@ -363,6 +380,9 @@
    "label": "새 상승 베팅",
    "tone": "good",
    "event": null,
+   "k200_chg": 6.55,
+   "quad": "new_up",
+   "expiry_week": false,
    "confirm": null
   },
   {
@@ -375,6 +395,9 @@
    "label": "짝 쌓기(현물 매도+선물 매수)",
    "tone": "",
    "event": null,
+   "k200_chg": -7.05,
+   "quad": "new_down",
+   "expiry_week": false,
    "confirm": "note"
   },
   {
@@ -387,6 +410,9 @@
    "label": "짝 쌓기(현물 매도+선물 매수)",
    "tone": "",
    "event": null,
+   "k200_chg": 0.45,
+   "quad": "new_up",
+   "expiry_week": false,
    "confirm": "ok"
   },
   {
@@ -394,11 +420,14 @@
    "fut_qty": -5802,
    "doi": -1236,
    "spot": 11624.6,
-   "d_short_bal": null,
+   "d_short_bal": -2907.8,
    "code": "unclear",
    "label": "선물 매도(판별 보류)",
    "tone": "",
    "event": null,
+   "k200_chg": 4.32,
+   "quad": "oi_flat",
+   "expiry_week": false,
    "confirm": null
   },
   {
@@ -411,18 +440,24 @@
    "label": "짝 풀기(헤지 정리)",
    "tone": "good",
    "event": "MSCI 정기 변경",
+   "k200_chg": 6.79,
+   "quad": "cover_rally",
+   "expiry_week": false,
    "confirm": "pending"
   },
   {
    "date": "20261201",
    "fut_qty": 171,
    "doi": -4625,
-   "spot": 9604.1,
+   "spot": 9570.6,
    "d_short_bal": null,
    "code": "flat",
    "label": "선물 중립",
    "tone": "",
    "event": null,
+   "k200_chg": 1.3,
+   "quad": "cover_rally",
+   "expiry_week": false,
    "confirm": null
   }
  ],
@@ -431,7 +466,9 @@
   "oi_flat": 1500,
   "spot_flat": 300,
   "notify_qty": 3000,
-  "window": 40
+  "window": 40,
+  "idx_flat": 0.3,
+  "expiry_week": 3
  },
- "updated": "2026-12-01T10:17Z"
+ "updated": "2026-12-01T13:19Z"
 }
