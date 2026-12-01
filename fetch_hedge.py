@@ -42,6 +42,9 @@ FUT_QTY_FLAT = 1000     # 외국인 선물 순매수가 ±이 계약 수 안이�
 OI_FLAT = 1500          # 미결제약정 변화가 ±이 계약 수 안이면 '변화 작음'
 SPOT_FLAT = 300         # 외국인 현물 순매수가 ±이 금액(억) 안이면 '중립'
 NOTIFY_QTY = 3000       # 외국인 선물이 ±이 계약 수 이상 움직인 날만 텔레그램으로 알려요
+# 규칙으로 못 찾는 지수 변경일은 여기에 적어요. 예: {"20261218": "FTSE 정기 변경"}
+INDEX_EVENTS = {}
+PAIR_SHARE = 0.5        # 쌓은 선물 금액의 이 비율 이상을 공매도(또는 현물 매도)가 받쳐야 그쪽을 '짝'으로 봐요
 PROD = "KRDRVFUK2I"     # 코스피200 선물 (전종목 시세 화면의 상품 코드)
 DASHBOARD = "https://oops92o.github.io/data-fetch-practice/"
 EOK = 1e8
@@ -247,6 +250,30 @@ def expiry_of(front_name):
         return None
 
 
+def index_event(d, next_day=None):
+    """그날이 지수 정기 변경 반영일이면 이름을 돌려줘요. 이런 날은 장 마감 동시호가에 지수 추종(패시브) 자금이
+    몰려서 외국인 현물 숫자가 크게 튀어요.
+      · MSCI: 2·5·8·11월 마지막 거래일 장 마감 기준으로 반영
+      · 코스피200·코스닥150 정기 변경: 6·12월 선물·옵션 동시 만기일 장 마감 기준으로 반영
+    next_day 는 기록상 다음 거래일이에요. 없으면(오늘이 마지막 기록이면) 달력상 남은 평일로 판단해요."""
+    if d in INDEX_EVENTS:
+        return INDEX_EVENTS[d]
+    day = datetime.strptime(d, "%Y%m%d").date()
+    if day.month in (6, 12) and day == second_thursday(day.year, day.month):
+        return "코스피200 정기 변경"
+    if day.month in (2, 5, 8, 11):
+        if next_day is not None:
+            last = next_day[:6] != d[:6]
+        else:
+            nxt = day + timedelta(days=1)
+            while nxt.weekday() >= 5:
+                nxt += timedelta(days=1)
+            last = nxt.month != day.month
+        if last:
+            return "MSCI 정기 변경"
+    return None
+
+
 def qty_text(q):
     return f"{abs(int(q)):,}계약"
 
@@ -274,7 +301,7 @@ CLASSES = {
                  "새 매도 포지션이 생겼어요. 하락 베팅이거나 다른 곳의 헤지예요"),
     (-1, 1, -1): ("bear", "새 하락 베팅", "bad",
                   "현물을 팔면서 선물도 새로 팔았어요. 하락 쪽 확신이 커 보여요"),
-    (1, 1, -1): ("build_pair", "짝 쌓기(공매도+선물 매수)", "",
+    (1, 1, -1): ("build_pair", "짝 쌓기(현물 매도+선물 매수)", "",
                  "현물은 팔고 선물은 새로 샀어요. 롱숏·매도차익처럼 짝을 쌓는 모양이에요"),
     (1, 1, 0): ("new_long", "새 선물 매수", "good", "새 매수 포지션이 생겼어요. 반등 베팅이거나 헤지 쌓기예요"),
     (1, 1, 1): ("bull", "새 상승 베팅", "good", "현물·선물 모두 새로 샀어요. 상승 쪽 확신이 커 보여요"),
@@ -321,6 +348,8 @@ def rows_from(hist):
         r["cls"] = classify(r.get("fut_qty"), r["doi"], r.get("spot_foreign"), r["expiry_day"])
         rows.append(r)
         prev = r
+    for i, r in enumerate(rows):
+        r["index_event"] = index_event(r["date"], rows[i + 1]["date"] if i + 1 < len(rows) else None)
     return rows
 
 
@@ -351,6 +380,15 @@ def buildup(rows):
         vals = [w[k].get("d_short") for k in range(i + 1, j + 1)]
         return round(sum(vals), 1) if vals and all(v is not None for v in vals) else None
 
+    # 쌓는 동안 선물 금액, 외국인 현물, 공매도 잔고를 같은 기간으로 더해 '짝의 상대'를 가려요.
+    def total(key):
+        vals = [w[k].get(key) for k in range(s + 1, e + 1) if w[k].get(key) is not None]
+        return round(sum(vals), 1) if vals else None
+    fut_eok = total("fut_eok")
+    spot_build = total("spot_foreign")
+    sb_build = change(s, e)
+    partner, short_pct, spot_pct = pair_partner(kind, fut_eok, spot_build, sb_build)
+
     # 쌓는 동안·덜어내는 동안 공매도 잔고는 어떻게 움직였나 (최신 공매도 잔고가 있는 날까지)
     last_sb = max((i for i, r in enumerate(w) if r.get("d_short") is not None), default=None)
     sf = [r.get("short_foreign") for r in w if r.get("short_foreign") is not None]
@@ -360,13 +398,52 @@ def buildup(rows):
         "start": w[s]["date"], "peak": w[e]["date"],
         "built": int(built), "undone": int(undone),
         "undone_pct": round(undone / built * 100) if built else None,
-        "short_bal_build": change(s, e),
+        "short_bal_build": sb_build,
+        "fut_eok_build": fut_eok,          # 쌓은 선물의 금액(억). 1계약 ≈ 코스피200 × 25만 원
+        "spot_build": spot_build,          # 같은 기간 외국인 현물 순매수 합계(억)
+        "partner": partner,                # short(공매도) · spot(현물) · none(짝 없음, 선물 자체 베팅)
+        "short_pct": short_pct,            # 공매도 잔고 증가가 선물 금액의 몇 %인지
+        "spot_pct": spot_pct,              # 현물 순매도(매수)가 선물 금액의 몇 %인지
         "short_bal_after": change(e, last_sb) if last_sb is not None and last_sb > e else None,
         "short_bal_after_to": w[last_sb]["date"] if last_sb is not None else None,
         "short_foreign_build_avg": round(sum(sf_build) / len(sf_build), 1) if sf_build else None,
         "short_foreign_avg": round(sum(sf) / len(sf), 1) if sf else None,
         "series": [{"date": r["date"], "cum": c, "short_bal": r.get("short_bal")} for r, c in zip(w, cum)],
     }
+
+
+def pair_partner(kind, fut_eok, spot, sb):
+    """쌓은 선물 금액을 무엇이 받쳐 줬는지 규모로 가려요.
+    선물 매수를 쌓았다면: 같은 기간 새 공매도(공매도 잔고 증가)나 현물 순매도가 그 짝이에요.
+    선물 매도를 쌓았다면: 같은 기간 현물 순매수가 그 짝이에요(종목은 담고 지수 하락만 막기).
+    선물 금액의 PAIR_SHARE 이상이 되는 쪽을 짝으로 보고, 둘 다 크면 더 큰 쪽이에요."""
+    if not fut_eok:
+        return None, None, None
+    size = abs(fut_eok)
+    pct = lambda v: round(v / size * 100) if v is not None else None
+    if kind == "long":
+        short_pct = pct(max(sb, 0)) if sb is not None else None
+        spot_pct = pct(max(-spot, 0)) if spot is not None else None
+    else:
+        short_pct = None                        # 선물 매도의 짝으로 공매도는 맞지 않아요
+        spot_pct = pct(max(spot, 0)) if spot is not None else None
+    cands = [(v, name) for v, name in ((short_pct, "short"), (spot_pct, "spot")) if v is not None]
+    if not cands:
+        return None, short_pct, spot_pct
+    best_v, best = max(cands)
+    return (best if best_v >= PAIR_SHARE * 100 else "none"), short_pct, spot_pct
+
+
+# 짝의 상대별로 '짝 풀기'와 '짝 쌓기'를 풀어 말해요
+PAIR_MEANING = {
+    ("unwind_pair", "short"): "선물 매수분을 정리하면서 현물은 샀어요. 공매도+선물 매수 짝을 함께 푸는 모양이에요",
+    ("unwind_pair", "spot"): "선물 매수분을 정리하면서 현물은 샀어요. 그동안 판 현물을 선물로 대신 들고 있다가, "
+                             "선물을 팔고 현물을 되사는 모양이에요(현물 매도+선물 매수 짝 되돌리기)",
+    ("unwind_pair", "none"): "선물 매수분을 정리하면서 현물은 샀어요. 다만 쌓을 때 짝이 될 만한 공매도·현물 매도가 작아서, "
+                             "선물 상승 베팅을 현물로 갈아타는 쪽에 가까워요",
+    ("build_pair", "short"): "현물은 팔고 선물은 새로 샀어요. 쌓는 동안 공매도도 크게 늘어 공매도+선물 매수 짝으로 보여요",
+    ("build_pair", "spot"): "현물은 팔고 선물은 새로 샀어요. 현물 대신 선물로 들고 있거나 매도차익처럼 짝을 쌓는 모양이에요",
+}
 
 
 def monthly(rows):
@@ -388,15 +465,25 @@ def monthly(rows):
     return res
 
 
-def confirm(rows, i):
-    """i번째 날의 판별을 공매도 잔고(2영업일 뒤 확정)로 확인해요."""
+def confirm(rows, i, partner=None):
+    """i번째 날의 판별을 공매도 잔고(2영업일 뒤 확정)로 확인해요.
+    쌓을 때 짝의 상대가 공매도가 아니었다면(partner 가 spot/none), 공매도 잔고는 판별을 뒤집을 근거가 못 돼서
+    늘었어도 '엇갈림' 대신 참고(note)로만 적어요."""
     r = rows[i]
     code = r["cls"][0]
     d_sb = r.get("d_short_bal")
     if code not in ("unwind_pair", "unwind_long", "exit_long", "build_pair", "new_hedge"):
         return None
     if d_sb is None:
+        if partner in ("spot", "none") and code in ("unwind_pair", "build_pair"):
+            return {"state": "pending", "text": "짝의 상대가 주로 현물이라 같은 날 현물 매매가 핵심 근거예요. "
+                                                "공매도 잔고는 2영업일 뒤 참고로 확인해요"}
         return {"state": "pending", "text": "공매도 잔고는 보통 2영업일 뒤 확정돼요. 그때 다시 확인해요"}
+    if partner in ("spot", "none") and code in ("unwind_pair", "build_pair"):
+        if (code == "unwind_pair" and d_sb < 0) or (code == "build_pair" and d_sb > 0):
+            return {"state": "ok", "text": f"공매도 잔고도 {eok_text(d_sb)} {'줄어' if d_sb < 0 else '늘어'} 같은 방향이에요"}
+        return {"state": "note", "text": f"공매도 잔고는 {eok_text(d_sb)} {'늘었' if d_sb > 0 else '줄었'}지만, "
+                                         "이번 짝의 상대는 주로 현물이라 판별을 바꿀 정도는 아니에요"}
     if code in ("unwind_pair", "unwind_long", "exit_long"):
         if d_sb < 0:
             return {"state": "ok", "text": f"같은 날 공매도 잔고도 {eok_text(d_sb)} 줄어 짝 청산이 확인돼요"}
@@ -407,6 +494,44 @@ def confirm(rows, i):
             return {"state": "ok", "text": f"같은 날 공매도 잔고도 {eok_text(d_sb)} 늘어 짝 쌓기가 확인돼요"}
         return {"state": "warn", "text": f"공매도 잔고는 {eok_text(d_sb)} 줄었어요. 공매도 짝이 아닌 다른 헤지일 수 있어요"}
     return None
+
+
+def share_text(pct):
+    """선물 금액 대비 비율을 사람 말로: 150% 안쪽은 %, 넘으면 '2.9배'처럼."""
+    if pct is None:
+        return "-"
+    return f"{pct}%" if pct < 150 else f"{pct / 100:.1f}배"
+
+
+def pair_lines(bu):
+    """쌓은 선물을 무엇이 받쳐 줬는지 숫자 세 개를 나란히 보여 주고 결론을 붙여요."""
+    fe, sp, sb = bu.get("fut_eok_build"), bu.get("spot_build"), bu.get("short_bal_build")
+    if fe is None:
+        return []
+    sgn = lambda v: "+" if v > 0 else "−"
+    parts = [f"선물 {sgn(fe)}{eok_text(fe)}"]
+    if sp is not None:
+        parts.append(f"외국인 현물 {sgn(sp)}{eok_text(sp)}")
+    if sb is not None:
+        parts.append(f"공매도 잔고 {sgn(sb)}{eok_text(sb)}(주식 수 기준)")
+    out = ["쌓는 동안 " + " · ".join(parts) + "."]
+    p, sp_pct, sh_pct = bu.get("partner"), bu.get("spot_pct"), bu.get("short_pct")
+    if bu["kind"] == "long":
+        if p == "short":
+            out.append(f"→ 새 공매도가 선물 금액의 {share_text(sh_pct)}라 '공매도+선물 매수' 짝으로 볼 만해요.")
+        elif p == "spot":
+            out.append(f"→ 공매도 증가는 선물 금액의 {share_text(sh_pct)}뿐이고, 현물 순매도는 선물 금액의 {share_text(sp_pct)}예요. "
+                       "'공매도' 짝보다 '현물 매도+선물 매수' 짝(현물 대신 선물로 들고 있기)에 가까워요.")
+        elif p == "none":
+            out.append("→ 짝이 될 만한 공매도·현물 매도가 선물 금액보다 훨씬 작아요. 선물 자체로 상승에 건 쪽에 가까워요.")
+        if sb is None:
+            out.append("(쌓은 기간 중 공매도 잔고가 빠진 날이 있어 공매도 쪽 비교는 빼고 봤어요.)")
+    else:
+        if p == "spot":
+            out.append(f"→ 같은 기간 현물 순매수가 선물 금액의 {share_text(sp_pct)}예요. 종목은 담고 지수 하락만 막아 둔 짝에 가까워요.")
+        elif p == "none":
+            out.append("→ 짝이 될 만한 현물 매수가 작아요. 선물 자체로 하락에 건 쪽에 가까워요.")
+    return out
 
 
 def story(rows, bu, months):
@@ -427,6 +552,9 @@ def story(rows, bu, months):
     if r.get("spot_foreign") is not None:
         s = r["spot_foreign"]
         lines.append(f"현물은 {eok_text(s)} 순{'매수' if s > 0 else '매도'}했어요.")
+    if r.get("index_event"):
+        lines.append(f"오늘은 {r['index_event']} 반영일이에요. 장 마감 동시호가에 지수 추종 자금이 몰리는 날이라, "
+                     "외국인 현물 숫자 중 일부는 방향 베팅이 아닌 기계적 매매예요.")
     if bu and bu["built"] >= FUT_QTY_FLAT * 3:
         word = "순매수" if bu["kind"] == "long" else "순매도"
         txt = f"{md(bu['start'])}~{md(bu['peak'])}에 선물 {word} {bu['built']:,}계약을 쌓았고, 그 뒤 "
@@ -435,11 +563,7 @@ def story(rows, bu, months):
         else:
             txt += "아직 덜어내지 않았어요(꼭대기가 오늘이에요)." if bu["peak"] == r["date"] else "더 쌓았어요."
         lines.append(txt)
-        if bu["short_bal_build"] is not None:
-            sb = bu["short_bal_build"]
-            lines.append(f"쌓는 동안 코스피 공매도 잔고는 {eok_text(sb)} {'늘었' if sb > 0 else '줄었'}어요"
-                         + (" → '공매도+선물 매수' 짝이었다는 해석과 맞아요." if bu["kind"] == "long" and sb > 0 else
-                            " → 공매도 짝이라기보다 순수한 선물 베팅에 가까워요." if bu["kind"] == "long" else "."))
+        lines.extend(pair_lines(bu))
     for m in months[-2:]:
         q = m["qty"]
         lines.append(f"{int(m['month'][4:])}월{'(기록 시작 이후)' if m['partial'] else ''} 외국인 선물 순{'매수' if q >= 0 else '매도'} "
@@ -495,9 +619,10 @@ def notify(hist, rows, out):
         if send(text):
             sent[last["date"]] = "final" if out["verdict"].get("confirm_state") in ("ok", "warn") else "prelim"
     # ② 잠정으로 보냈던 날이 공매도 잔고로 확정되면 한 줄 더
+    partner = (out.get("buildup") or {}).get("partner")
     for i, r in enumerate(rows):
         if sent.get(r["date"]) == "prelim":
-            c = confirm(rows, i)
+            c = confirm(rows, i, partner)
             if c and c["state"] in ("ok", "warn"):
                 mark = "✅ 확인" if c["state"] == "ok" else "⚠️ 엇갈림"
                 if send(f"<b>{md(r['date'])} 외국인 선물 판별 {mark}</b>\n{r['cls'][1]} → {c['text']}"):
@@ -507,15 +632,35 @@ def notify(hist, rows, out):
 # ── 4. 실행 ────────────────────────────────────────────────────────
 def main():
     hist = update_history()
+    out, rows = build(hist)
+
+    try:
+        notify(hist, rows, out)
+    except Exception as e:
+        print("  텔레그램 알림 실패(저장은 계속):", e)
+
+    with open(HIST_FILE, "w", encoding="utf-8") as f:
+        json.dump(hist, f, ensure_ascii=False)
+    with open(OUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print("저장 완료:", out["date"], out["verdict"]["label"])
+    for s in out["story"]:
+        print("  ·", s)
+
+
+def build(hist):
+    """쌓아 둔 기록(hist)만으로 hedge.json 내용을 만들어요. 인터넷이 필요 없어요."""
     rows = rows_from(hist)
     rows = [r for r in rows if r.get("fut_qty") is not None or r.get("oi_total") is not None]
     if not rows:
         raise RuntimeError("선물 자료를 하나도 받지 못했어요.")
 
     bu = buildup(rows)
+    partner = bu.get("partner") if bu else None
     months = monthly(rows)
-    conf = confirm(rows, len(rows) - 1)
+    conf = confirm(rows, len(rows) - 1, partner)
     label, tone, meaning = verdict(rows, conf)
+    meaning = PAIR_MEANING.get((rows[-1]["cls"][0], partner), meaning)
     last = rows[-1]
     exp = expiry_of(last.get("front_name"))
     basis = last.get("basis")
@@ -524,11 +669,12 @@ def main():
     table = []
     for i in range(max(0, len(rows) - 8), len(rows)):
         r = rows[i]
-        c = confirm(rows, i)
+        c = confirm(rows, i, partner)
         table.append({
             "date": r["date"], "fut_qty": r.get("fut_qty"), "doi": None if r["expiry_day"] else r.get("doi"),
             "spot": r.get("spot_foreign"), "d_short_bal": r.get("d_short_bal"),
             "code": r["cls"][0], "label": r["cls"][1], "tone": r["cls"][2],
+            "event": r.get("index_event"),
             "confirm": c["state"] if c else None,
         })
 
@@ -547,6 +693,7 @@ def main():
             "basis": basis, "basis_avg20": round(sum(bases) / len(bases), 2) if bases else None,
             "front_name": last.get("front_name"),
             "expiry": exp.strftime("%Y%m%d") if exp else None,
+            "index_event": last.get("index_event"),
         },
         "buildup": bu,
         "months": months,
@@ -555,19 +702,7 @@ def main():
                      "notify_qty": NOTIFY_QTY, "window": BUILD_WINDOW},
         "updated": datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
     }
-
-    try:
-        notify(hist, rows, out)
-    except Exception as e:
-        print("  텔레그램 알림 실패(저장은 계속):", e)
-
-    with open(HIST_FILE, "w", encoding="utf-8") as f:
-        json.dump(hist, f, ensure_ascii=False)
-    with open(OUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
-    print("저장 완료:", out["date"], label)
-    for s in out["story"]:
-        print("  ·", s)
+    return out, rows
 
 
 if __name__ == "__main__":
