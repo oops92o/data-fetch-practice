@@ -278,6 +278,11 @@
   .hg-fx .why{display:block; font-size:12px; color:var(--sub); margin-top:1px;}
   .hg-fx .none{font-size:13px; color:var(--sub);}
   details.hg-more{font-size:13px; margin:2px 0 8px;}
+  /* 오늘 한눈에 */
+  .sum-line{font-size:13.5px; margin:2px 0 6px;}
+  .sum-lean{font-size:13px; color:var(--sub); margin-bottom:2px;}
+  .hg-fx .src{display:inline-block; font-size:10.5px; color:var(--sub); background:var(--track);
+              border-radius:4px; padding:0 5px; margin-left:4px; vertical-align:1px;}
   details.hg-more summary{cursor:pointer; color:var(--sub); font-size:12.5px;}
   .hg-story li{margin:2px 0;}
   .hg-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0;}
@@ -298,6 +303,18 @@
 <h1>내 수급 대시보드</h1>
 <p class="meta" id="meta">데이터 불러오는 중</p>
 <div id="alert"></div>
+
+<!-- 오늘 한눈에: 다른 구역들의 자료를 모아 상승 요인 / 하락 요인으로 나눠요 -->
+<div id="sumArea" hidden>
+  <h2>오늘 한눈에</h2>
+  <div class="card" id="sumCard"></div>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p>대시보드 여러 구역의 숫자를 코스피 기준 <b class="buy">▲ 상승 요인</b>과 <b class="sell">▼ 하락 요인</b>으로 나눠 모은 거예요. 항목마다 <b>강/약</b>이 붙는데, 규모가 커서 눈여겨볼 것만 '강'이에요. 회색 작은 글씨는 왜 그쪽으로 나눴는지, 옆의 작은 꼬리표는 어느 구역 자료인지예요.</p>
+    <p>나누는 기준: 공포·탐욕 구성요소는 70점 이상이면 상승, 30점 이하면 하락(85·15를 넘으면 강). 업종은 오른 업종이 75% 이상이면 상승, 25% 이하면 하락이고, 지수는 1% 넘게 올랐는데 오른 업종이 절반도 안 되면 '소수 대형주 쏠림'으로 하락 쪽에 넣어요. 기관 현물은 3천억 원 이상(1조 이상이면 강), VKOSPI는 하루 5% 이상(10% 이상이면 강) 움직였을 때만 넣어요. 외국인 선물·공매도·대차는 아래 '외국인 선물' 카드의 판단을 그대로 가져와요.</p>
+    <p>개수는 참고일 뿐이에요. '강'이 몇 개인지, 그리고 서로 엇갈리는 항목이 무엇인지를 같이 보세요. 자료마다 나오는 날이 달라서(공매도 잔고는 2영업일, 대차는 1영업일 늦음) 기준일이 다른 항목은 날짜를 붙였어요.</p>
+  </details>
+</div>
 
 <!-- 종목 조회: lookup.json 은 검색창을 처음 누를 때 받아요 -->
 <div id="lookArea">
@@ -1871,6 +1888,132 @@ fetch("hedge.json?t=" + Date.now())
     document.getElementById("hedgeArea").hidden = false;
   })
   .catch(() => { /* hedge.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
+
+// ───────────────────────── 오늘 한눈에 ─────────────────────────
+function getJSON(name){
+  return fetch(name + "?t=" + Date.now()).then(res => { if(!res.ok) throw new Error(res.status); return res.json(); });
+}
+
+function buildSummary([fg, mk, fut, hg, sg]){
+  const up = [], down = [];
+  const add = (side, src, text, strong, why) => (side > 0 ? up : down).push({src, text, strong: !!strong, why});
+  const base = (fg && fg.date) || (mk && mk.date) || (hg && hg.date);
+  const when = d => d && d !== base ? " (" + mdText(d) + ")" : "";
+
+  // ① 공포·탐욕 구성요소: 70↑ 상승, 30↓ 하락
+  if(fg){
+    fg.components.forEach(c => {
+      if(c.score >= 70) add(1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score >= 85, c.detail);
+      else if(c.score <= 30) add(-1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score <= 15, c.detail);
+    });
+  }
+
+  // ② 업종 폭과 쏠림
+  if(mk && mk.sectors && mk.sectors.length){
+    const n = mk.sectors.length, nUp = mk.sectors.filter(x => x.d1 > 0).length, r = nUp / n;
+    const kospi = (mk.indices || []).find(x => x.name === "코스피");
+    if(kospi && kospi.d1 > 1 && r < 0.5)
+      add(-1, "업종", "지수는 " + signed(kospi.d1) + "인데 오른 업종은 " + n + "개 중 " + nUp + "개" + when(mk.date), true,
+          "소수 대형주만 끌어올린 날이에요. 체감 상승은 작아요");
+    else if(r >= 0.75) add(1, "업종", n + "개 업종 중 " + nUp + "개 상승" + when(mk.date), r >= 0.9, "고르게 오른 날이에요");
+    else if(r <= 0.25) add(-1, "업종", n + "개 업종 중 " + (n - nUp) + "개 하락" + when(mk.date), r <= 0.1, "고르게 내린 날이에요");
+  }
+
+  // ③ 기관 현물, ④ VKOSPI (외국인 선물·현물 숫자에서)
+  if(fut && fut.days && fut.days.length){
+    const t = fut.days[fut.days.length - 1];
+    const v = t.spot_inst;
+    if(v !== undefined && v !== null && Math.abs(v) >= 3000)
+      add(v > 0 ? 1 : -1, "수급", "기관 현물 " + fmt(v) + when(t.date), Math.abs(v) >= 10000,
+          v > 0 ? "기관이 크게 샀어요" : "기관이 크게 팔았어요 (차익거래·리밸런싱일 수도 있어요)");
+    const vk = fut.vkospi;
+    if(vk && vk.chg1 !== undefined && Math.abs(vk.chg1) >= 5){
+      const why = (vk.chg1 < 0 ? "공포가 줄어드는 쪽이에요" : "공포가 커지는 쪽이에요") +
+                  " · 지금 " + vk.value + (vk.zone_label ? "(" + vk.zone_label + ")" : "");
+      add(vk.chg1 < 0 ? 1 : -1, "VKOSPI", "VKOSPI " + (vk.chg1 > 0 ? "+" : "−") + Math.abs(vk.chg1).toFixed(1) + "%" + when(vk.date),
+          Math.abs(vk.chg1) >= 10, why);
+    }
+  }
+
+  // ⑤ 수급 포착 신호 수
+  if(sg && sg.up && sg.down){
+    const u = sg.up.length, d = sg.down.length;
+    if(d >= 5 && d >= u * 2) add(-1, "수급 포착", "하락 쪽 신호 " + d + "종목 · 상승 쪽 " + u + "종목" + when(sg.date), false,
+                                 "대차가 늘면서 연기금·외국인이 파는 종목이 많아요");
+    else if(u >= 5 && u >= d * 2) add(1, "수급 포착", "상승 쪽 신호 " + u + "종목 · 하락 쪽 " + d + "종목" + when(sg.date), false,
+                                      "상환이 늘면서 연기금·외국인이 사는 종목이 많아요");
+  }
+
+  // ⑥ 외국인 선물·공매도·대차: 선물 카드의 요인을 그대로 (날짜는 이미 문장에 있어요)
+  if(hg && hg.factors){
+    (hg.factors.up || []).forEach(x => add(1, "선물·공매도", x.text, x.strong, x.note));
+    (hg.factors.down || []).forEach(x => add(-1, "선물·공매도", x.text, x.strong, x.note));
+  }
+  return {up, down, base, fg, mk};
+}
+
+function drawSummary(sum){
+  const card = document.getElementById("sumCard");
+  card.innerHTML = "";
+  const {up, down, base, fg, mk} = sum;
+
+  // 맨 윗줄: 기준일 · 코스피 · 공포·탐욕
+  const line = el("div", "sum-line");
+  line.append("기준 " + (base ? mdText(base) : "-"));
+  const kospi = mk && (mk.indices || []).find(x => x.name === "코스피");
+  if(kospi){ line.append(" · 코스피 "); line.appendChild(el("b", cls(kospi.d1), signed(kospi.d1))); }
+  if(fg){
+    const h = fg.history || [], prev = h.length > 1 ? h[h.length - 2].score : null;
+    line.append(" · 공포·탐욕 " + fg.score + "(" + fg.label + (prev !== null ? ", 전날 " + prev : "") + ")");
+  }
+  card.appendChild(line);
+
+  const sU = up.filter(x => x.strong).length, sD = down.filter(x => x.strong).length;
+  card.appendChild(el("div", "sum-lean",
+    sU === sD ? "강한 요인은 상승 " + sU + " · 하락 " + sD + "로 비슷해요. 엇갈리는 항목을 같이 보세요."
+              : "강한 요인만 보면 " + (sU > sD ? "상승" : "하락") + " 쪽이 많아요 (" + Math.max(sU, sD) + " 대 " + Math.min(sU, sD) + ")."));
+
+  const item = x => {
+    const li = el("li", x.strong ? "strong" : "");
+    li.append(el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text), el("span", "src", x.src));
+    if(x.why) li.appendChild(el("span", "why", x.why));
+    return li;
+  };
+  const box = (c, title, list) => {
+    const b = el("div", "box " + c);
+    const nS = list.filter(x => x.strong).length;
+    b.appendChild(el("div", "ttl", title + " " + list.length + (list.length ? " (강 " + nS + ")" : "")));
+    if(!list.length){ b.appendChild(el("div", "none", "없음")); return b; }
+    // 강한 것은 다 보여 주고, 약한 것은 2개까지만 보여 준 뒤 나머지는 접어 둬요 (휴대폰에서 너무 길어지지 않게)
+    const sorted = [...list].sort((a, b2) => (b2.strong ? 1 : 0) - (a.strong ? 1 : 0));
+    const shown = sorted.filter(x => x.strong).concat(sorted.filter(x => !x.strong).slice(0, 2));
+    const rest = sorted.filter(x => !shown.includes(x));
+    const u = el("ul");
+    shown.forEach(x => u.appendChild(item(x)));
+    b.appendChild(u);
+    if(rest.length){
+      const more = el("details", "hg-more");
+      more.appendChild(el("summary", "", "약한 요인 " + rest.length + "개 더 보기"));
+      const u2 = el("ul");
+      rest.forEach(x => u2.appendChild(item(x)));
+      more.appendChild(u2);
+      b.appendChild(more);
+    }
+    return b;
+  };
+  const wrap = el("div", "hg-fx");
+  wrap.append(box("up", "▲ 상승 요인", up), box("down", "▼ 하락 요인", down));
+  card.appendChild(wrap);
+  document.getElementById("sumArea").hidden = false;
+}
+
+// 다섯 파일 중 하나가 없어도 나머지로 만들어요
+Promise.all(["fear_greed.json", "market.json", "futures.json", "hedge.json", "signals.json"]
+  .map(n => getJSON(n).catch(() => null)))
+  .then(list => {
+    if(list.every(x => !x)) return;
+    drawSummary(buildSummary(list));
+  });
 
 // ───────────────────────── 수급 포착 ─────────────────────────
 function drawSignals(hostId, items, side, empty){
