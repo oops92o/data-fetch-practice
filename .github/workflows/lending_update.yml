@@ -55,6 +55,23 @@ jobs:
           done
           exit 1
 
+      - name: 외국인 선물 판별 (새 베팅인가, 헤지 정리인가)
+        if: always()
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PYTHONUNBUFFERED: "1"
+        timeout-minutes: 15
+        run: |
+          for i in 1 2 3; do
+            python fetch_hedge.py && exit 0
+            echo "실패 ($i/3), 2분 뒤 재시도"
+            sleep 120
+          done
+          exit 1
+
       - name: 수급 포착 (대차 + 연기금·외국인 겹쳐 보기)
         if: always()
         run: python signals.py
@@ -94,7 +111,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          for f in lending.json lending_history.json signals.json futures.json watch.json lookup.json signal_log.json; do
+          for f in lending.json lending_history.json signals.json futures.json hedge.json hedge_history.json watch.json lookup.json signal_log.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git commit -m "대차잔고 업데이트" || echo "변경 없음"
