@@ -1,6 +1,6 @@
 {
  "version": 1,
- "date": "20261127",
+ "date": "20261130",
  "product": "코스피200 선물 (정규+야간)",
  "settings": {
   "fut_flat": 500,
@@ -10,29 +10,12 @@
   "quad": "hedge",
   "label": "현물 매수 · 선물 매도",
   "meaning": "종목은 사면서 지수 하락은 막아 두는 모양이에요",
-  "fut_streak": -1,
-  "fut_5d": 12839.1,
-  "spot_5d": -1972.2,
-  "follow": {
-   "prev_date": "20261126",
-   "result": "followed"
-  }
+  "fut_streak": -2,
+  "fut_5d": -6404.8,
+  "spot_5d": 30188.1,
+  "follow": null
  },
  "days": [
-  {
-   "date": "20261116",
-   "fut_foreign": 3978.8,
-   "fut_foreign_qty": 1991,
-   "fut_inst": -4185.5,
-   "fut_indiv": 269.8,
-   "spot_foreign": -13299.5,
-   "spot_inst": -4635.2,
-   "spot_indiv": 12989.8,
-   "quad": "fut_only",
-   "label": "현물 매도 · 선물 매수",
-   "vkospi": 52.64,
-   "kospi_chg": -3.59
-  },
   {
    "date": "20261117",
    "fut_foreign": 5799.6,
@@ -158,44 +141,54 @@
    "label": "현물 매수 · 선물 매도",
    "vkospi": 59.7,
    "kospi_chg": 4.34
+  },
+  {
+   "date": "20261130",
+   "fut_foreign": -13386.1,
+   "fut_foreign_qty": -6671,
+   "fut_inst": 15445.5,
+   "fut_indiv": -2009.9,
+   "spot_foreign": 29595.7,
+   "spot_inst": -10236.8,
+   "spot_indiv": -27871.7,
+   "quad": "hedge",
+   "label": "현물 매수 · 선물 매도",
+   "vkospi": 53.06,
+   "kospi_chg": 6.21
   }
  ],
  "vkospi": {
-  "date": "20261127",
-  "value": 59.7,
+  "date": "20261130",
+  "value": 53.06,
   "zone": "extreme",
   "zone_label": "금융위기급",
-  "chg1": 1.3,
-  "chg5": 6.52,
-  "chg20": 7.38,
+  "chg1": -6.64,
+  "chg5": -2.77,
+  "chg20": -0.28,
   "high52": 96.94,
   "low52": 25.05,
-  "pct_rank": 65,
-  "daily_range": 3.78,
-  "month_range": 17.3,
-  "kospi_chg": 4.34,
+  "pct_rank": 48,
+  "daily_range": 3.36,
+  "month_range": 15.3,
+  "kospi_chg": 6.21,
   "kospi_in_range": false,
-  "cap_vs20": 0.34,
-  "cap_if30": 1.99,
+  "cap_vs20": 0.38,
+  "cap_if30": 1.77,
   "note": [
-   "bad",
-   "변동성↑ → 한도 축소 → 매도의 악순환 구간이에요"
+   "good",
+   "변동성이 내려가며 외국인이 사는 중 → 한도가 열리는 매수라 이어질 가능성↑"
   ],
   "turn": {
    "peak": 65.17,
    "peak_date": "20261106",
-   "drop": -8.4,
-   "days_since": 15,
-   "code": "flat",
-   "label": "고점 아래서 머무는 중 (아직 꺾였다고 보기 일러요)",
+   "drop": -18.6,
+   "days_since": 16,
+   "code": "turn",
+   "label": "꺾임 확인 (고점 대비 10% 이상 하락)",
    "crosses": [],
    "next_line": 50
   },
   "series": [
-   {
-    "date": "20260901",
-    "v": 44.03
-   },
    {
     "date": "20260902",
     "v": 43.37
@@ -431,31 +424,34 @@
    {
     "date": "20261127",
     "v": 59.7
+   },
+   {
+    "date": "20261130",
+    "v": 53.06
    }
   ]
  },
  "corr": {
   "since": "20261001",
-  "end": "20261127",
+  "end": "20261130",
   "level": 0.97,
   "daily20": {
-   "r": 0.77,
-   "hit": 70,
+   "r": 0.81,
+   "hit": 75,
    "n": 20
   },
   "daily60": {
-   "r": 0.71,
-   "hit": 75,
+   "r": 0.73,
+   "hit": 77,
    "n": 60
   },
   "lead": {
-   "r": 0.16,
-   "hit": 60,
+   "r": 0.2,
+   "hit": 62,
    "n": 60
   },
   "notes": [
-   "하루 단위로도 외국인이 시장을 끌고 가는 장이에요",
-   "오늘 외국인 수급으로 내일 코스피를 맞히기는 어려워요"
+   "하루 단위로도 외국인이 시장을 끌고 가는 장이에요"
   ]
  }
 }
