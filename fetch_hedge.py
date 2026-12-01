@@ -537,14 +537,18 @@ def pair_lines(bu):
 def factors(rows, bu, months):
     """오늘 읽을거리를 코스피에 '상승 요인 / 하락 요인 / 참고'로 나눠요.
     strong=True 는 규모가 커서 눈여겨볼 것, note 는 왜 그쪽으로 분류했는지 한 줄이에요.
+    h 는 그 항목이 보는 기간이에요: day(오늘 하루의 변화) · weeks(몇 주에 걸친 흐름) · trend(몇 달 추세).
+    대시보드 '오늘 한눈에'가 기간별로 나눠 보여 줄 때 써요.
     날짜가 다른 자료(공매도 잔고는 2영업일, 대차는 1영업일 늦음)는 문장에 날짜를 붙여요."""
     r = rows[-1]
     up, down, info = [], [], []
 
-    def add(lst, text, strong=False, note=None):
-        item = {"text": text, "strong": bool(strong)}
+    def add(lst, text, strong=False, note=None, h="day", span=None):
+        item = {"text": text, "strong": bool(strong), "h": h}
         if note:
             item["note"] = note
+        if span:
+            item["span"] = span
         lst.append(item)
 
     d = md(r["date"])
@@ -577,16 +581,18 @@ def factors(rows, bu, months):
     if bu and bu["built"] >= FUT_QTY_FLAT * 3 and bu["undone"] > 0:
         left = bu["built"] - bu["undone"]
         left_pct = 100 - (bu["undone_pct"] or 0)
+        dates = [x["date"] for x in bu["series"]]
+        n_days = dates.index(bu["peak"]) - dates.index(bu["start"]) if bu["peak"] in dates and bu["start"] in dates else BUILD_WINDOW
         span = f"{md(bu['start'])}~{md(bu['peak'])}"
         if bu["kind"] == "long" and bu.get("partner") == "spot":
             add(up, f"아직 남은 짝: {span}에 쌓은 선물 매수 중 {left:,}계약({left_pct}%)", False,
-                "짝의 상대가 현물 매도였다면, 마저 풀 때 현물을 다시 사요 (해석)")
+                "짝의 상대가 현물 매도였다면, 마저 풀 때 현물을 다시 사요 (해석)", h="weeks", span=f"{n_days}거래일")
         elif bu["kind"] == "long" and bu.get("partner") == "short":
             add(up, f"아직 남은 짝: {span}에 쌓은 선물 매수 중 {left:,}계약({left_pct}%)", False,
-                "짝의 상대가 공매도였다면, 마저 풀 때 숏커버(현물 되사기)가 나와요 (해석)")
+                "짝의 상대가 공매도였다면, 마저 풀 때 숏커버(현물 되사기)가 나와요 (해석)", h="weeks", span=f"{n_days}거래일")
         elif bu["kind"] == "short":
             add(down, f"아직 남은 선물 매도: {span}에 쌓은 것 중 {left:,}계약({left_pct}%)", False,
-                "하락 쪽 포지션이 아직 남아 있어요")
+                "하락 쪽 포지션이 아직 남아 있어요", h="weeks", span=f"{n_days}거래일")
 
     # ④ 공매도 잔고 (2영업일 늦게 나와요)
     last_sb = next((x for x in reversed(rows) if x.get("d_short_bal") is not None), None)

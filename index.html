@@ -281,6 +281,12 @@
   /* 오늘 한눈에 */
   .sum-line{font-size:13.5px; margin:2px 0 6px;}
   .sum-lean{font-size:13px; color:var(--sub); margin-bottom:2px;}
+  .sum-hz{display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:6px 0 2px;}
+  .sum-hz .idx{padding:7px 8px;}
+  .sum-hz .k{font-size:11.5px;}
+  .sum-hz .v{font-size:14px; font-weight:700;}
+  .hg-fx .hz{display:inline-block; font-size:10.5px; font-weight:700; color:var(--ink); border:1px solid var(--line);
+             border-radius:4px; padding:0 5px; margin-right:5px; vertical-align:1px;}
   .hg-fx .src{display:inline-block; font-size:10.5px; color:var(--sub); background:var(--track);
               border-radius:4px; padding:0 5px; margin-left:4px; vertical-align:1px;}
   details.hg-more summary{cursor:pointer; color:var(--sub); font-size:12.5px;}
@@ -312,7 +318,9 @@
     <summary>읽는 법</summary>
     <p>대시보드 여러 구역의 숫자를 코스피 기준 <b class="buy">▲ 상승 요인</b>과 <b class="sell">▼ 하락 요인</b>으로 나눠 모은 거예요. 항목마다 <b>강/약</b>이 붙는데, 규모가 커서 눈여겨볼 것만 '강'이에요. 회색 작은 글씨는 왜 그쪽으로 나눴는지, 옆의 작은 꼬리표는 어느 구역 자료인지예요.</p>
     <p>나누는 기준: 공포·탐욕 구성요소는 70점 이상이면 상승, 30점 이하면 하락(85·15를 넘으면 강). 업종은 오른 업종이 75% 이상이면 상승, 25% 이하면 하락이고, 지수는 1% 넘게 올랐는데 오른 업종이 절반도 안 되면 '소수 대형주 쏠림'으로 하락 쪽에 넣어요. 기관 현물은 3천억 원 이상(1조 이상이면 강), VKOSPI는 하루 5% 이상(10% 이상이면 강) 움직였을 때만 넣어요. 외국인 선물·공매도·대차는 아래 '외국인 선물' 카드의 판단을 그대로 가져와요.</p>
-    <p>개수는 참고일 뿐이에요. '강'이 몇 개인지, 그리고 서로 엇갈리는 항목이 무엇인지를 같이 보세요. 자료마다 나오는 날이 달라서(공매도 잔고는 2영업일, 대차는 1영업일 늦음) 기준일이 다른 항목은 날짜를 붙였어요.</p>
+    <p><b>기간</b>: 항목마다 보는 기간이 달라서 꼬리표를 붙였어요. <b>오늘</b>은 하루 변화(현물·선물 매매, VKOSPI, 업종, 공매도·대차 증감), <b>몇 주</b>는 5~60일 흐름(매수 거래대금·외국인 수급 5일, 시장 폭 10일, 변동성 20일, 신고가 60일, 수급 포착 1주, 쌓아 둔 선물), <b>추세</b>는 몇 달 흐름(모멘텀 125일)이에요.</p>
+    <p>맨 위 세 칸은 <b>같은 기간끼리만</b> 견준 결과예요(강 2점, 약 1점, 한쪽이 두 배 이상이면 우세). 단기는 상승인데 추세는 하락처럼 기간마다 답이 다를 수 있고, 그게 정상이에요. 서로 반박하는 게 아니라 다른 질문에 대한 답이에요.</p>
+    <p>자료마다 나오는 날이 달라서(공매도 잔고는 2영업일, 대차는 1영업일 늦음) 기준일이 다른 항목은 날짜를 붙였어요.</p>
   </details>
 </div>
 
@@ -1894,17 +1902,26 @@ function getJSON(name){
   return fetch(name + "?t=" + Date.now()).then(res => { if(!res.ok) throw new Error(res.status); return res.json(); });
 }
 
+// 기간: day(오늘 하루의 변화) · weeks(몇 주에 걸친 흐름) · trend(몇 달 추세)
+const HZ = {day: "오늘", weeks: "몇 주", trend: "추세"};
+const HZ_ORDER = ["day", "weeks", "trend"];
+// 공포·탐욕 구성요소가 보는 기간 (fetch_feargreed.py 의 설정값과 같게)
+const FG_HZ = {momentum: ["trend", "125일"], breadth: ["weeks", "10일"], highlow: ["weeks", "60일"],
+               volatility: ["weeks", "20일"], money: ["weeks", "5일"], foreign: ["weeks", "5일"]};
+
 function buildSummary([fg, mk, fut, hg, sg]){
   const up = [], down = [];
-  const add = (side, src, text, strong, why) => (side > 0 ? up : down).push({src, text, strong: !!strong, why});
+  const add = (side, src, text, strong, why, h, span) =>
+    (side > 0 ? up : down).push({src, text, strong: !!strong, why, h: h || "day", span});
   const base = (fg && fg.date) || (mk && mk.date) || (hg && hg.date);
   const when = d => d && d !== base ? " (" + mdText(d) + ")" : "";
 
   // ① 공포·탐욕 구성요소: 70↑ 상승, 30↓ 하락
   if(fg){
     fg.components.forEach(c => {
-      if(c.score >= 70) add(1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score >= 85, c.detail);
-      else if(c.score <= 30) add(-1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score <= 15, c.detail);
+      const [h, span] = FG_HZ[c.key] || ["weeks", null];
+      if(c.score >= 70) add(1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score >= 85, c.detail, h, span);
+      else if(c.score <= 30) add(-1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score <= 15, c.detail, h, span);
     });
   }
 
@@ -1939,15 +1956,15 @@ function buildSummary([fg, mk, fut, hg, sg]){
   if(sg && sg.up && sg.down){
     const u = sg.up.length, d = sg.down.length;
     if(d >= 5 && d >= u * 2) add(-1, "수급 포착", "하락 쪽 신호 " + d + "종목 · 상승 쪽 " + u + "종목" + when(sg.date), false,
-                                 "대차가 늘면서 연기금·외국인이 파는 종목이 많아요");
+                                 "대차가 늘면서 연기금·외국인이 파는 종목이 많아요", "weeks", "1주");
     else if(u >= 5 && u >= d * 2) add(1, "수급 포착", "상승 쪽 신호 " + u + "종목 · 하락 쪽 " + d + "종목" + when(sg.date), false,
-                                      "상환이 늘면서 연기금·외국인이 사는 종목이 많아요");
+                                      "상환이 늘면서 연기금·외국인이 사는 종목이 많아요", "weeks", "1주");
   }
 
   // ⑥ 외국인 선물·공매도·대차: 선물 카드의 요인을 그대로 (날짜는 이미 문장에 있어요)
   if(hg && hg.factors){
-    (hg.factors.up || []).forEach(x => add(1, "선물·공매도", x.text, x.strong, x.note));
-    (hg.factors.down || []).forEach(x => add(-1, "선물·공매도", x.text, x.strong, x.note));
+    (hg.factors.up || []).forEach(x => add(1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span));
+    (hg.factors.down || []).forEach(x => add(-1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span));
   }
   return {up, down, base, fg, mk};
 }
@@ -1968,14 +1985,30 @@ function drawSummary(sum){
   }
   card.appendChild(line);
 
-  const sU = up.filter(x => x.strong).length, sD = down.filter(x => x.strong).length;
-  card.appendChild(el("div", "sum-lean",
-    sU === sD ? "강한 요인은 상승 " + sU + " · 하락 " + sD + "로 비슷해요. 엇갈리는 항목을 같이 보세요."
-              : "강한 요인만 보면 " + (sU > sD ? "상승" : "하락") + " 쪽이 많아요 (" + Math.max(sU, sD) + " 대 " + Math.min(sU, sD) + ")."));
+  // 기간별 한 줄: 같은 기간끼리만 견줘요 (강 = 2점, 약 = 1점)
+  const hz = el("div", "sum-hz");
+  HZ_ORDER.forEach(h => {
+    const pt = list => list.filter(x => x.h === h).reduce((a, x) => a + (x.strong ? 2 : 1), 0);
+    const u = pt(up), d = pt(down);
+    let word = "자료 없음", c = "";
+    if(u || d){
+      if(u >= d * 2 && u >= 2){ word = "상승 우세"; c = "buy"; }
+      else if(d >= u * 2 && d >= 2){ word = "하락 우세"; c = "sell"; }
+      else if(!d){ word = "상승 쪽(약)"; c = "buy"; }
+      else if(!u){ word = "하락 쪽(약)"; c = "sell"; }
+      else word = "엇갈림";
+    }
+    const box = el("div", "idx");
+    box.append(el("div", "k", HZ[h]), el("div", "v " + c, word));
+    hz.appendChild(box);
+  });
+  card.appendChild(hz);
+  card.appendChild(el("div", "sum-lean", "같은 기간끼리만 견줘요. 오늘은 엇갈려도 추세는 한쪽일 수 있어요."));
 
   const item = x => {
     const li = el("li", x.strong ? "strong" : "");
-    li.append(el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text), el("span", "src", x.src));
+    li.append(el("span", "hz", HZ[x.h] + (x.span ? " · " + x.span : "")),
+              el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text), el("span", "src", x.src));
     if(x.why) li.appendChild(el("span", "why", x.why));
     return li;
   };
@@ -1985,9 +2018,12 @@ function drawSummary(sum){
     b.appendChild(el("div", "ttl", title + " " + list.length + (list.length ? " (강 " + nS + ")" : "")));
     if(!list.length){ b.appendChild(el("div", "none", "없음")); return b; }
     // 강한 것은 다 보여 주고, 약한 것은 2개까지만 보여 준 뒤 나머지는 접어 둬요 (휴대폰에서 너무 길어지지 않게)
-    const sorted = [...list].sort((a, b2) => (b2.strong ? 1 : 0) - (a.strong ? 1 : 0));
-    const shown = sorted.filter(x => x.strong).concat(sorted.filter(x => !x.strong).slice(0, 2));
-    const rest = sorted.filter(x => !shown.includes(x));
+    // 기간 순(오늘 → 몇 주 → 추세), 같은 기간에서는 강한 것 먼저
+    const sorted = [...list].sort((a, b2) =>
+      HZ_ORDER.indexOf(a.h) - HZ_ORDER.indexOf(b2.h) || (b2.strong ? 1 : 0) - (a.strong ? 1 : 0));
+    const keep = new Set(sorted.filter(x => x.strong).concat(sorted.filter(x => !x.strong).slice(0, 2)));
+    const shown = sorted.filter(x => keep.has(x));
+    const rest = sorted.filter(x => !keep.has(x));
     const u = el("ul");
     shown.forEach(x => u.appendChild(item(x)));
     b.appendChild(u);
