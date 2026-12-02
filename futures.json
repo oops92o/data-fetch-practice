@@ -1,35 +1,21 @@
 {
  "version": 1,
- "date": "20261201",
+ "date": "20261202",
  "product": "코스피200 선물 (정규+야간)",
  "settings": {
   "fut_flat": 500,
   "spot_flat": 300
  },
  "summary": {
-  "quad": "mixed",
-  "label": "뚜렷하지 않음",
-  "meaning": "한쪽이 중립 범위 안이라 방향을 말하기 어려워요",
-  "fut_streak": 1,
-  "fut_5d": -12878.6,
-  "spot_5d": 31712.7,
+  "quad": "both_buy",
+  "label": "현물·선물 동시 매수",
+  "meaning": "상승 쪽 확신이 커요",
+  "fut_streak": 2,
+  "fut_5d": -19856.4,
+  "spot_5d": 59552.0,
   "follow": null
  },
  "days": [
-  {
-   "date": "20261118",
-   "fut_foreign": -504.5,
-   "fut_foreign_qty": -232,
-   "fut_inst": 2771.4,
-   "fut_indiv": -2267.6,
-   "spot_foreign": -2643.6,
-   "spot_inst": 4164.7,
-   "spot_indiv": -6168.8,
-   "quad": "both_sell",
-   "label": "현물·선물 동시 매도",
-   "vkospi": 55.29,
-   "kospi_chg": 1.99
-  },
   {
    "date": "20261119",
    "fut_foreign": -2824.3,
@@ -155,25 +141,39 @@
    "label": "뚜렷하지 않음",
    "vkospi": 51.02,
    "kospi_chg": 1.21
+  },
+  {
+   "date": "20261202",
+   "fut_foreign": 645.2,
+   "fut_foreign_qty": 339,
+   "fut_inst": 152.5,
+   "fut_indiv": -887.4,
+   "spot_foreign": 9646.7,
+   "spot_inst": -9844.8,
+   "spot_indiv": -8658.0,
+   "quad": "both_buy",
+   "label": "현물·선물 동시 매수",
+   "vkospi": 47.83,
+   "kospi_chg": 1.22
   }
  ],
  "vkospi": {
-  "date": "20261201",
-  "value": 51.02,
-  "zone": "extreme",
-  "zone_label": "금융위기급",
-  "chg1": -2.04,
-  "chg5": -7.43,
-  "chg20": -3.06,
+  "date": "20261202",
+  "value": 47.83,
+  "zone": "high",
+  "zone_label": "높음",
+  "chg1": -3.19,
+  "chg5": -10.69,
+  "chg20": -8.21,
   "high52": 96.94,
   "low52": 25.05,
-  "pct_rank": 41,
-  "daily_range": 3.23,
-  "month_range": 14.7,
-  "kospi_chg": 1.21,
+  "pct_rank": 33,
+  "daily_range": 3.03,
+  "month_range": 13.8,
+  "kospi_chg": 1.22,
   "kospi_in_range": true,
-  "cap_vs20": 0.39,
-  "cap_if30": 1.7,
+  "cap_vs20": 0.42,
+  "cap_if30": 1.59,
   "note": [
    "good",
    "변동성이 내려가며 외국인이 사는 중 → 한도가 열리는 매수라 이어질 가능성↑"
@@ -181,18 +181,20 @@
   "turn": {
    "peak": 65.17,
    "peak_date": "20261106",
-   "drop": -21.7,
-   "days_since": 17,
+   "drop": -26.6,
+   "days_since": 18,
    "code": "calm",
    "label": "뚜렷한 진정 (고점 대비 20% 이상 하락)",
-   "crosses": [],
-   "next_line": 50
+   "crosses": [
+    {
+     "date": "20261202",
+     "line": 50,
+     "dir": "down"
+    }
+   ],
+   "next_line": 40
   },
   "series": [
-   {
-    "date": "20260903",
-    "v": 42.42
-   },
    {
     "date": "20260904",
     "v": 39.33
@@ -428,16 +430,20 @@
    {
     "date": "20261201",
     "v": 51.02
+   },
+   {
+    "date": "20261202",
+    "v": 47.83
    }
   ]
  },
  "corr": {
   "since": "20261001",
-  "end": "20261201",
+  "end": "20261202",
   "level": 0.97,
   "daily20": {
-   "r": 0.8,
-   "hit": 75,
+   "r": 0.86,
+   "hit": 80,
    "n": 20
   },
   "daily60": {
@@ -446,8 +452,8 @@
    "n": 60
   },
   "lead": {
-   "r": 0.22,
-   "hit": 62,
+   "r": 0.23,
+   "hit": 63,
    "n": 60
   },
   "notes": [
