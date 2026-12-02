@@ -99,14 +99,14 @@
       "amount_eok": -97.4
     },
     {
-      "ticker": "003230",
-      "name": "삼양식품",
+      "ticker": "066970",
+      "name": "엘앤에프",
       "amount_eok": -97.4
     },
     {
-      "ticker": "066970",
-      "name": "엘앤에프",
-      "amount_eok": -97.2
+      "ticker": "003230",
+      "name": "삼양식품",
+      "amount_eok": -97.4
     },
     {
       "ticker": "005830",
@@ -119,61 +119,61 @@
       "ticker": "005930",
       "name": "삼성전자",
       "pension_eok": 1118.4,
-      "foreign_eok": 2424.2
+      "foreign_eok": 2521.7
     },
     {
       "ticker": "402340",
       "name": "SK스퀘어",
       "pension_eok": 152.0,
-      "foreign_eok": 572.4
+      "foreign_eok": 598.7
     },
     {
       "ticker": "298040",
       "name": "효성중공업",
       "pension_eok": 114.4,
-      "foreign_eok": 191.5
-    },
-    {
-      "ticker": "017670",
-      "name": "SK텔레콤",
-      "pension_eok": 128.9,
-      "foreign_eok": 98.8
+      "foreign_eok": 214.2
     },
     {
       "ticker": "036930",
       "name": "주성엔지니어링",
       "pension_eok": 2.2,
-      "foreign_eok": 203.6
+      "foreign_eok": 233.7
+    },
+    {
+      "ticker": "017670",
+      "name": "SK텔레콤",
+      "pension_eok": 128.9,
+      "foreign_eok": 101.8
     },
     {
       "ticker": "079550",
       "name": "LIG디펜스앤에어로스페이스",
       "pension_eok": 86.0,
-      "foreign_eok": 73.1
+      "foreign_eok": 73.2
     },
     {
       "ticker": "222800",
       "name": "심텍",
       "pension_eok": 38.0,
-      "foreign_eok": 102.4
+      "foreign_eok": 104.3
     },
     {
       "ticker": "007660",
       "name": "이수페타시스",
       "pension_eok": 3.9,
-      "foreign_eok": 115.7
+      "foreign_eok": 119.9
     },
     {
       "ticker": "278470",
       "name": "에이피알",
       "pension_eok": 99.4,
-      "foreign_eok": 19.3
+      "foreign_eok": 17.8
     },
     {
       "ticker": "011200",
       "name": "HMM",
       "pension_eok": 2.2,
-      "foreign_eok": 109.4
+      "foreign_eok": 110.0
     }
   ]
 }
