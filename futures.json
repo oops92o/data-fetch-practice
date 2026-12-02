@@ -12,7 +12,7 @@
   "meaning": "상승 쪽 확신이 커요",
   "fut_streak": 2,
   "fut_5d": -19856.4,
-  "spot_5d": 59552.0,
+  "spot_5d": 60101.8,
   "follow": null
  },
  "days": [
@@ -148,9 +148,9 @@
    "fut_foreign_qty": 339,
    "fut_inst": 152.5,
    "fut_indiv": -887.4,
-   "spot_foreign": 9646.7,
-   "spot_inst": -9844.8,
-   "spot_indiv": -8658.0,
+   "spot_foreign": 10196.5,
+   "spot_inst": -9737.0,
+   "spot_indiv": -9320.2,
    "quad": "both_buy",
    "label": "현물·선물 동시 매수",
    "vkospi": 47.83,
