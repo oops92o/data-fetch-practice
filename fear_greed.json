@@ -18,8 +18,8 @@
   {
    "key": "highlow",
    "name": "신고가·신저가",
-   "score": 49,
-   "detail": "신고가 19종목, 신저가 20종목"
+   "score": 47,
+   "detail": "신고가 17종목, 신저가 19종목"
   },
   {
    "key": "volatility",
@@ -37,7 +37,7 @@
    "key": "foreign",
    "name": "외국인 수급",
    "score": 99,
-   "detail": "최근 5일 순매수 +59,638억"
+   "detail": "최근 5일 순매수 +60,102억"
   }
  ],
  "kospi": {
