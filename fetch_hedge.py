@@ -590,8 +590,12 @@ def factors(rows, bu, months):
     r = rows[-1]
     up, down, info = [], [], []
 
-    def add(lst, text, strong=False, note=None, h="day", span=None):
-        item = {"text": text, "strong": bool(strong), "h": h}
+    # kind: 출처 꼬리표. data = KRX·공공기관 숫자 그대로, calc = 우리 규칙으로 낸 계산,
+    #       read = 원인·속내 해석(틀릴 수 있어요). venue="KRX" 는 넥스트레이드(NXT)가 빠진 KRX 기준 숫자.
+    def add(lst, text, strong=False, note=None, h="day", span=None, kind="data", venue=None):
+        item = {"text": text, "strong": bool(strong), "h": h, "kind": kind}
+        if venue:
+            item["venue"] = venue
         if note:
             item["note"] = note
         if span:
@@ -605,7 +609,7 @@ def factors(rows, bu, months):
     if sp is not None and abs(sp) >= SPOT_FLAT:
         note = f"{ev} 반영일이라 일부는 지수 추종 매매예요" if ev else None
         add(up if sp > 0 else down, f"외국인 현물 {eok_text(sp)} 순{'매수' if sp > 0 else '매도'} ({d})",
-            abs(sp) >= 5000, note)
+            abs(sp) >= 5000, note, venue="KRX")
 
     # ② 외국인 선물: 미결제약정으로 '새로 생긴 것'인지 '정리'인지 나눠서
     if fq is not None and abs(fq) >= FUT_QTY_FLAT:
@@ -615,14 +619,14 @@ def factors(rows, bu, months):
             add(info, f"외국인 선물 {what} 순{'매수' if fq > 0 else '매도'} ({d})",
                 note="만기이거나 미결제약정 변화가 작아 새 포지션인지 정리인지 가리기 어려워요")
         elif fq > 0 and doi > 0:
-            add(up, f"외국인 선물 새 매수 {what} ({d})", big, "미결제약정이 늘어 새로 산 거예요")
+            add(up, f"외국인 선물 새 매수 {what} ({d})", big, "미결제약정이 늘어 새로 산 거예요", kind="read")
         elif fq > 0:
-            add(up, f"외국인 선물 매도분 되사기 {what} ({d})", big, "하락 쪽 포지션을 거둬들이는 거예요")
+            add(up, f"외국인 선물 매도분 되사기 {what} ({d})", big, "하락 쪽 포지션을 거둬들이는 거예요", kind="read")
         elif doi > 0:
-            add(down, f"외국인 선물 새 매도 {what} ({d})", big, "미결제약정이 늘어 새로 판 거예요. 하락 베팅이거나 새 헤지예요")
+            add(down, f"외국인 선물 새 매도 {what} ({d})", big, "미결제약정이 늘어 새로 판 거예요. 하락 베팅이거나 새 헤지예요", kind="read")
         else:
             add(down, f"외국인 선물 매수분 정리 {what} ({d})", False,
-                "미결제약정이 줄어 새 하락 베팅은 아니에요. 걱정은 작은 쪽이에요")
+                "미결제약정이 줄어 새 하락 베팅은 아니에요. 걱정은 작은 쪽이에요", kind="read")
 
     # ③ 쌓아 둔 선물 중 남은 양 (해석)
     if bu and bu["built"] >= FUT_QTY_FLAT * 3 and bu["undone"] > 0:
@@ -633,13 +637,13 @@ def factors(rows, bu, months):
         span = f"{md(bu['start'])}~{md(bu['peak'])}"
         if bu["kind"] == "long" and bu.get("partner") == "spot":
             add(up, f"아직 남은 짝: {span}에 쌓은 선물 매수 중 {left:,}계약({left_pct}%)", False,
-                "짝의 상대가 현물 매도였다면, 마저 풀 때 현물을 다시 사요 (해석)", h="weeks", span=f"{n_days}거래일")
+                "짝의 상대가 현물 매도였다면, 마저 풀 때 현물을 다시 사요", h="weeks", span=f"{n_days}거래일", kind="read")
         elif bu["kind"] == "long" and bu.get("partner") == "short":
             add(up, f"아직 남은 짝: {span}에 쌓은 선물 매수 중 {left:,}계약({left_pct}%)", False,
-                "짝의 상대가 공매도였다면, 마저 풀 때 숏커버(현물 되사기)가 나와요 (해석)", h="weeks", span=f"{n_days}거래일")
+                "짝의 상대가 공매도였다면, 마저 풀 때 숏커버(현물 되사기)가 나와요", h="weeks", span=f"{n_days}거래일", kind="read")
         elif bu["kind"] == "short":
             add(down, f"아직 남은 선물 매도: {span}에 쌓은 것 중 {left:,}계약({left_pct}%)", False,
-                "하락 쪽 포지션이 아직 남아 있어요", h="weeks", span=f"{n_days}거래일")
+                "하락 쪽 포지션이 아직 남아 있어요", h="weeks", span=f"{n_days}거래일", kind="calc")
 
     # ④ 공매도 잔고 (2영업일 늦게 나와요)
     last_sb = next((x for x in reversed(rows) if x.get("d_short_bal") is not None), None)

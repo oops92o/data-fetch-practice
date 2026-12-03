@@ -105,6 +105,14 @@
   .mem a{color:inherit; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .mem .cap{color:var(--sub); font-size:12px; text-align:right; white-space:nowrap;}
 
+  /* 테마 묶음: 이름 아래 작은 줄에 고점·반납 */
+  .sec .sub{display:block; font-size:11px; color:var(--sub); font-weight:400; margin-top:1px; white-space:nowrap;}
+  .sec.th{grid-template-columns:136px 1fr 62px;}
+  .fw{color:#d97706 !important; font-weight:600;}
+  .th-idx{font-size:13px; margin:2px 0 8px; line-height:1.7;}
+  .mem .hl{color:var(--sub); font-size:12px; text-align:right; white-space:nowrap;}
+  .mem.th{grid-template-columns:minmax(0,1fr) 92px 62px;}
+
   /* 일정 한 줄: 날짜 | 제목 | 며칠 남았나 */
   .evt{display:grid; grid-template-columns:74px minmax(0,1fr) auto; gap:10px; align-items:baseline;
        padding:9px 0; border-bottom:1px solid var(--line); font-size:14px;}
@@ -281,6 +289,20 @@
   /* 오늘 한눈에 */
   .sum-line{font-size:13.5px; margin:2px 0 6px;}
   .sum-lean{font-size:13px; color:var(--sub); margin-bottom:2px;}
+  /* 출처 꼬리표: 자료(그대로) · 계산(우리 규칙) · 해석(원인 추정) */
+  .tg{display:inline-block; font-size:10.5px; font-weight:700; border-radius:5px; padding:0 5px; margin-left:5px;
+      border:1px solid; vertical-align:1px; white-space:nowrap;}
+  .tg-data{color:#15803d; border-color:#86efac; background:#f0fdf4;}
+  .tg-calc{color:#b45309; border-color:#fcd34d; background:#fffbeb;}
+  .tg-read{color:#7c3aed; border-color:#c4b5fd; background:#f5f3ff;}
+  @media (prefers-color-scheme: dark){
+    .tg-data{color:#86efac; border-color:#166534; background:transparent;}
+    .tg-calc{color:#fcd34d; border-color:#92400e; background:transparent;}
+    .tg-read{color:#c4b5fd; border-color:#5b21b6; background:transparent;}
+  }
+  .venue{display:inline-block; font-size:11px; font-weight:600; color:var(--sub); border:1px solid var(--line);
+         border-radius:5px; padding:0 6px; margin-left:6px; vertical-align:3px;}
+  .sum-legend{font-size:11.5px; color:var(--sub); margin:8px 0 0; line-height:1.7;}
   .sum-hz{display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:6px 0 2px;}
   .sum-hz .idx{padding:7px 8px;}
   .sum-hz .k{font-size:11.5px;}
@@ -367,7 +389,7 @@
 
 <!-- 종목 조회: lookup.json 은 검색창을 처음 누를 때 받아요 -->
 <div id="lookArea">
-  <h2>종목 조회</h2>
+  <h2>종목 조회<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <input id="lookInput" class="look-in" type="search" placeholder="종목명 또는 코드 (예: 대덕전자, 353200)"
          autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   <div id="lookSug" class="look-sug" hidden></div>
@@ -393,7 +415,7 @@
 <div id="futArea" hidden>
   <h2>변동성 · VKOSPI</h2>
   <div class="card" id="vkCard" hidden></div>
-  <h2>외국인 현물·선물</h2>
+  <h2>외국인 현물·선물<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <div class="card" id="futCard"></div>
   <div id="hedgeArea" hidden>
     <h3>외국인 선물, 새 베팅인가 헤지 정리인가</h3>
@@ -457,7 +479,7 @@
 
 <!-- 수급 포착은 signals.json이 있을 때만 보여요 -->
 <div id="sigArea" hidden>
-  <h2>오늘의 수급 포착</h2>
+  <h2>오늘의 수급 포착<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <h3 class="buy">상승 쪽 · 사는 힘과 갚는 힘이 같은 방향</h3>
   <div class="card" id="sigUp"></div>
   <h3 class="sell">주의 · 파는 힘이 더 무거움</h3>
@@ -485,6 +507,22 @@
   <p class="note" id="fgNote"></p>
 </div>
 
+<div id="thArea" hidden>
+  <h2>테마 묶음 등락</h2>
+  <div class="tabs" id="thTabs"></div>
+  <div class="card">
+    <div class="th-idx" id="thIdx"></div>
+    <div id="thList"></div>
+  </div>
+  <p class="note" id="thNote"></p>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p><b>테마 묶음</b>은 KRX 공식 업종 대신 직접 고른 종목 묶음이에요. '전기전자' 업종에는 반도체·전력기기·부품이 섞여 있어서 전력기기만 크게 오른 날을 못 잡거든요. 묶음 목록은 저장소의 <code>theme_list.json</code>에서 이름과 종목 코드만 고치면 바뀌어요.</p>
+    <p>등락은 묶음 안 종목들의 <b>중앙값</b>이에요. 한가운데 종목의 등락이라 한 종목만 튀어도 끌려가지 않아요. 종목이 둘뿐인 묶음(메모리)은 두 종목 평균과 같아요.</p>
+    <p><b>고점 대비 반납</b> = 장중 고점 등락 − 종가 등락이에요. 고점 +25.6% → 종가 +20.1%면 5.5%p 반납이에요. 많이 내줄수록 장 막판까지 사는 힘이 약했다는 뜻이에요. 묶음은 반납이 2%p 넘고 고점 상승분의 40% 넘으면, 지수는 1%p 넘으면 <span class="fw">반납 큼</span>으로 표시해요. 며칠 이어지면 주도 테마의 힘이 빠지는 신호로 봐요.</p>
+  </details>
+</div>
+
 <div id="secArea" hidden>
   <h2>코스피 업종 등락</h2>
   <div class="tabs" id="secTabs"></div>
@@ -502,14 +540,14 @@
 <div class="tabs who" id="whoTabs"></div>
 
 <div id="main" hidden>
-  <h2><span class="who-name"></span> 순매수 상위 10</h2>
+  <h2><span class="who-name"></span> 순매수 상위 10<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <div class="card" id="topBuy"></div>
 
-  <h2><span class="who-name"></span> 순매도 상위 10</h2>
+  <h2><span class="who-name"></span> 순매도 상위 10<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <div class="card" id="topSell"></div>
   <p class="note">이름 옆 숫자는 같은 방향이 며칠째 이어지는지예요.</p>
 
-  <h2><span class="who-name"></span> 기간 누적</h2>
+  <h2><span class="who-name"></span> 기간 누적<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <div class="tabs" id="cumTabs"></div>
   <h3>순매수</h3>
   <div class="card" id="cumBuy"></div>
@@ -517,14 +555,14 @@
   <div class="card" id="cumSell"></div>
   <p class="note" id="cumNote"></p>
 
-  <h2><span class="who-name"></span> 방향 전환</h2>
+  <h2><span class="who-name"></span> 방향 전환<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <h3>매수로 전환</h3>
   <div class="card" id="turnBuy"></div>
   <h3>매도로 전환</h3>
   <div class="card" id="turnSell"></div>
   <p class="note" id="turnNote"></p>
 
-  <h2>연기금·외국인 동시 매수</h2>
+  <h2>연기금·외국인 동시 매수<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
   <div class="card" id="twinBuy"></div>
   <p class="note">같은 날 둘 다 순매수한 종목이에요. 두 금액을 합친 순서로 정렬했어요.</p>
 </div>
@@ -836,6 +874,87 @@ function renderSectors(){
     }
   });
 }
+
+// ───────────────────────── 테마 묶음 ─────────────────────────
+let THEMES = null, thKey = "d1";
+const openTh = new Set();
+const pp = v => v.toFixed(1) + "%p";
+const s1 = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);   // 소수 한 자리, % 없이
+
+function themeMembers(x){
+  const box = el("div", "members");
+  box.appendChild(el("div", "info", x.n + "종목 중 상승 " + x.up + " · 하락 " + x.down +
+    ". 가운데 칸은 장중 고점 → 종가 (전날 종가 대비 %)."));
+  x.members.forEach(m => {
+    const row = el("div", "mem th");
+    const link = el("a", "", m.name);
+    link.href = "https://finance.naver.com/item/main.naver?code=" + m.ticker;
+    link.target = "_blank"; link.rel = "noopener";
+    const v = m[thKey];
+    row.append(link, el("div", "hl", s1(m.high) + " → " + s1(m.d1)),
+               v === undefined ? el("div", "amt", "-") : el("div", "amt " + cls(v), signed(v)));
+    box.appendChild(row);
+  });
+  return box;
+}
+
+function renderThemes(){
+  const host = document.getElementById("thList");
+  host.innerHTML = "";
+  [...document.getElementById("thTabs").children].forEach(b => b.className = (b.dataset.key === thKey ? "on" : ""));
+  const rows = THEMES.themes.filter(x => x[thKey] !== null && x[thKey] !== undefined)
+                            .sort((a, b) => b[thKey] - a[thKey]);
+  const max = Math.max(...rows.map(x => Math.abs(x[thKey])), 0.01);
+  rows.forEach(x => {
+    const v = x[thKey], isOpen = openTh.has(x.name);
+    const row = el("div", "sec th click" + (isOpen ? " open" : ""));
+    const both = el("div", "both");
+    const left = el("div", "half left"), right = el("div", "half right"), bar = el("div");
+    bar.style.width = Math.abs(v) / max * 100 + "%";
+    bar.style.background = v >= 0 ? "var(--buy)" : "var(--sell)";
+    (v >= 0 ? right : left).appendChild(bar);
+    both.append(left, right);
+    const name = el("div", "name", x.name);
+    name.appendChild(el("span", "arrow", "▶"));
+    if(thKey === "d1"){
+      const big = x.fade_big;
+      const sub = x.high > 0
+        ? "고점 " + s1(x.high) + "% · 반납 " + pp(x.fade) + (big ? (x.fade_run > 1 ? " · " + x.fade_run + "일째" : " 큼") : "")
+        : "고점도 마이너스";
+      name.appendChild(el("span", "sub" + (big ? " fw" : ""), sub));
+    } else if(x.streak && Math.abs(x.streak) >= 2){
+      name.appendChild(el("span", "sub", Math.abs(x.streak) + "일 연속 " + (x.streak > 0 ? "상승" : "하락")));
+    }
+    row.append(name, both, el("div", "amt " + cls(v), signed(v)));
+    row.onclick = () => { if(openTh.has(x.name)) openTh.delete(x.name); else openTh.add(x.name); renderThemes(); };
+    host.appendChild(row);
+    if(isOpen) host.appendChild(themeMembers(x));
+  });
+}
+
+function indexFadeText(i){
+  return i.name + " 고점 " + signed(i.high) + " → 종가 " + signed(i.d1) + (i.fade >= 0.05 ? " (" + pp(i.fade) + " 반납)" : " (고점 마감)");
+}
+
+fetch("themes.json?t=" + Date.now())
+  .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
+  .then(t => {
+    if(!t.themes || !t.themes.length) return;
+    THEMES = t;
+    const ih = document.getElementById("thIdx");
+    (t.indices || []).forEach((i, k) => {
+      if(k) ih.appendChild(el("br"));
+      ih.appendChild(el("span", i.fade_big ? "fw" : "", indexFadeText(i)));
+    });
+    ih.appendChild(tagEl("data"));
+    makeTabs("thTabs", [{key:"d1", label:"1일"}, {key:"w1", label:"1주"}], key => { thKey = key; renderThemes(); });
+    renderThemes();
+    document.getElementById("thNote").textContent = "기준일 " + prettyDate(t.date) +
+      ". 묶음 안 종목 등락의 중앙값이에요. 묶음을 누르면 종목별 고점 → 종가가 펼쳐져요." +
+      (t.missing && t.missing.length ? " 시세가 없는 종목: " + t.missing.join(", ") : "");
+    document.getElementById("thArea").hidden = false;
+  })
+  .catch(() => { /* themes.json이 아직 없으면 숨겨 둬요 */ });
 
 fetch("market.json?t=" + Date.now())
   .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
@@ -1848,6 +1967,7 @@ function quadBox(q, days){
   b.appendChild(el("div", "qt", "오늘 움직임의 힘 · 코스피200 " + signed(q.k200_chg) + " · 미결제약정 " + qtyFmt(q.doi)));
   const hd = el("div", "qh");
   hd.appendChild(el("b", HG_TONE[q.tone] || "", q.label));
+  hd.appendChild(tagEl(["idx_flat", "oi_flat", "expiry"].includes(q.code) ? "calc" : "read"));
   if(q.run > 1) hd.appendChild(el("span", "hg-badge", q.run + "일째"));
   if(q.expiry_week) hd.appendChild(el("span", "hg-badge warn", "만기 주간" + (q.expiry ? " · " + mdText(q.expiry) + " 만기" : "")));
   b.append(hd, el("div", "qn", q.note));
@@ -1878,6 +1998,8 @@ fetch("hedge.json?t=" + Date.now())
     // ① 판별 한 줄 + 잠정/확인됨/엇갈림
     const head = el("div", "hg-head");
     head.appendChild(el("b", HG_TONE[v.tone] || "", v.label.split(" · ")[0]));
+    // '중립·보류'는 기준선에 못 미쳐 판별을 안 한 것이라 계산, 그 밖의 판별은 속내 짐작이라 해석
+    head.appendChild(tagEl(/중립|보류/.test(v.label) ? "calc" : "read"));
     if(v.confirm_state && HG_BADGE[v.confirm_state]){
       const [txt, c] = HG_BADGE[v.confirm_state];
       head.appendChild(el("span", "hg-badge " + c, txt));
@@ -1893,7 +2015,7 @@ fetch("hedge.json?t=" + Date.now())
     if(fx){
       const item = x => {
         const li = el("li", x.strong ? "strong" : "");
-        li.append(el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text));
+        li.append(el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text), tagEl(x.kind, x.venue));
         if(x.note) li.appendChild(el("span", "why", x.note));
         return li;
       };
@@ -2037,7 +2159,7 @@ function drawMacro(d){
   const p = d.pressure;
   const top = el("div", "mc-top");
   top.append(el("span", "big", p.score), el("span", "of", "/ " + p.max + "점"),
-             el("span", "mc-lv " + p.code, "역풍 " + p.label));
+             el("span", "mc-lv " + p.code, "역풍 " + p.label), tagEl("calc"));
   top.appendChild(el("span", "of", "역풍 " + p.head + " · 주의 " + p.caution + " · 순풍 " + p.tail));
   card.appendChild(top);
 
@@ -2062,7 +2184,7 @@ function drawMacro(d){
     }
   }
   if(d.flow){
-    card.appendChild(el("div", "fut-line", "외국인 코스피 순매수 (" + mdText(d.flow.date) + " 기준): 오늘 " +
+    card.appendChild(el("div", "fut-line", "외국인 코스피 순매수 (KRX 기준, " + mdText(d.flow.date) + "): 오늘 " +
       fmt(d.flow.today) + " · 5일 " + fmt(d.flow.sum5) + " · 20일 " + fmt(d.flow.sum20)));
   }
 
@@ -2131,10 +2253,11 @@ const HZ_ORDER = ["day", "weeks", "trend"];
 const FG_HZ = {momentum: ["trend", "125일"], breadth: ["weeks", "10일"], highlow: ["weeks", "60일"],
                volatility: ["weeks", "20일"], money: ["weeks", "5일"], foreign: ["weeks", "5일"]};
 
-function buildSummary([fg, mk, fut, hg, sg, mc]){
+function buildSummary([fg, mk, fut, hg, sg, mc, th]){
   const up = [], down = [];
-  const add = (side, src, text, strong, why, h, span) =>
-    (side > 0 ? up : down).push({src, text, strong: !!strong, why, h: h || "day", span});
+  // kind: data(자료) · calc(계산) · read(해석) 꼬리표. venue "KRX" = 넥스트레이드가 빠진 KRX 기준 숫자
+  const add = (side, src, text, strong, why, h, span, kind, venue) =>
+    (side > 0 ? up : down).push({src, text, strong: !!strong, why, h: h || "day", span, kind: kind || "data", venue});
   const base = (fg && fg.date) || (mk && mk.date) || (hg && hg.date);
   const when = d => d && d !== base ? " (" + mdText(d) + ")" : "";
 
@@ -2142,8 +2265,8 @@ function buildSummary([fg, mk, fut, hg, sg, mc]){
   if(fg){
     fg.components.forEach(c => {
       const [h, span] = FG_HZ[c.key] || ["weeks", null];
-      if(c.score >= 70) add(1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score >= 85, c.detail, h, span);
-      else if(c.score <= 30) add(-1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score <= 15, c.detail, h, span);
+      if(c.score >= 70) add(1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score >= 85, c.detail, h, span, "calc");
+      else if(c.score <= 30) add(-1, "공포·탐욕", c.name + " " + c.score + "점" + when(fg.date), c.score <= 15, c.detail, h, span, "calc");
     });
   }
 
@@ -2164,7 +2287,7 @@ function buildSummary([fg, mk, fut, hg, sg, mc]){
     const v = t.spot_inst;
     if(v !== undefined && v !== null && Math.abs(v) >= 3000)
       add(v > 0 ? 1 : -1, "수급", "기관 현물 " + fmt(v) + when(t.date), Math.abs(v) >= 10000,
-          v > 0 ? "기관이 크게 샀어요" : "기관이 크게 팔았어요 (차익거래·리밸런싱일 수도 있어요)");
+          v > 0 ? "기관이 크게 샀어요" : "기관이 크게 팔았어요 (차익거래·리밸런싱일 수도 있어요)", "day", null, "data", "KRX");
     const vk = fut.vkospi;
     if(vk && vk.chg1 !== undefined && Math.abs(vk.chg1) >= 5){
       const why = (vk.chg1 < 0 ? "공포가 줄어드는 쪽이에요" : "공포가 커지는 쪽이에요") +
@@ -2178,15 +2301,15 @@ function buildSummary([fg, mk, fut, hg, sg, mc]){
   if(sg && sg.up && sg.down){
     const u = sg.up.length, d = sg.down.length;
     if(d >= 5 && d >= u * 2) add(-1, "수급 포착", "하락 쪽 신호 " + d + "종목 · 상승 쪽 " + u + "종목" + when(sg.date), false,
-                                 "대차가 늘면서 연기금·외국인이 파는 종목이 많아요", "weeks", "1주");
+                                 "대차가 늘면서 연기금·외국인이 파는 종목이 많아요", "weeks", "1주", "calc", "KRX");
     else if(u >= 5 && u >= d * 2) add(1, "수급 포착", "상승 쪽 신호 " + u + "종목 · 하락 쪽 " + d + "종목" + when(sg.date), false,
-                                      "상환이 늘면서 연기금·외국인이 사는 종목이 많아요", "weeks", "1주");
+                                      "상환이 늘면서 연기금·외국인이 사는 종목이 많아요", "weeks", "1주", "calc", "KRX");
   }
 
   // ⑥ 외국인 선물·공매도·대차: 선물 카드의 요인을 그대로 (날짜는 이미 문장에 있어요)
   if(hg && hg.factors){
-    (hg.factors.up || []).forEach(x => add(1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span));
-    (hg.factors.down || []).forEach(x => add(-1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span));
+    (hg.factors.up || []).forEach(x => add(1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span, x.kind, x.venue));
+    (hg.factors.down || []).forEach(x => add(-1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span, x.kind, x.venue));
   }
   // ⑦ 외국인 매크로 역풍: 금리·달러·엔은 '강달러' 한 이야기라 칸마다 따로 세면 같은 걸 여러 번 세게 돼요.
   //    그래서 점수 하나로 묶어 한 줄만 넣어요. 높음(6+) 또는 원/달러 역풍이면 강, 중간이면 약,
@@ -2202,14 +2325,36 @@ function buildSummary([fg, mk, fut, hg, sg, mc]){
       add(-1, "매크로", text + (names("head") ? " (역풍: " + names("head") + ")" : ""), (p.code === "high" && !krwTail) || krwHead,
           krwHead ? "원화가 실제로 약해지는 중이라 환차손 논리가 작동해요"
                   : "바깥 변수가 외국인 매수를 누르는 쪽이에요" + (krw ? " · 원/달러는 " + krw.label : ""),
-          "weeks", "20일");
+          "weeks", "20일", "calc");
     if(krwTail && p.code !== "low")
       add(1, "매크로", "원/달러 " + mcValue(krw) + " · 원화 강세", false,
-          krw.why + " — 바깥 역풍을 상쇄하는 쪽이에요", "weeks", "20일");
+          krw.why + " — 바깥 역풍을 상쇄하는 쪽이에요", "weeks", "20일", "data");
     else if(p.tail >= 2)
-      add(1, "매크로", text + " (순풍: " + names("tail") + ")", false, "바깥 변수가 외국인 매수를 돕는 쪽이에요", "weeks", "20일");
+      add(1, "매크로", text + " (순풍: " + names("tail") + ")", false, "바깥 변수가 외국인 매수를 돕는 쪽이에요", "weeks", "20일", "calc");
+  }
+  // ⑧ 고점 대비 반납: 코스피가 장중 고점에서 크게 밀렸나, 맨 앞 테마가 크게 내줬나
+  if(th && th.indices){
+    const k = th.indices.find(i => i.name === "코스피");
+    if(k && k.fade_big)
+      add(-1, "고점 반납", indexFadeText(k) + when(k.date), false, "장 막판으로 갈수록 파는 힘이 셌어요");
+    else if(k && k.d1 >= 1 && k.fade < 0.3)
+      add(1, "고점 반납", indexFadeText(k) + when(k.date), false, "고점 부근에서 끝났어요. 끝까지 사는 힘이 버텼어요");
+    const lead = (th.themes || [])[0];
+    if(lead && lead.d1 >= 3 && lead.fade_big)
+      add(-1, "테마", lead.name + " 고점 " + signed(lead.high) + " → " + signed(lead.d1) + " (중앙값)" + when(th.date), false,
+          "오늘 가장 강한 테마가 고점에서 " + pp(lead.fade) + " 내줬어요" + (lead.fade_run > 1 ? " · " + lead.fade_run + "일째" : ""), "day", null, "calc");
   }
   return {up, down, base, fg, mk, quad: hg && hg.today ? hg.today.quad : null};
+}
+
+const TAG = {data: "자료", calc: "계산", read: "해석"};
+const TAG_TIP = {data: "KRX·공공기관이 낸 숫자 그대로", calc: "우리 규칙으로 계산한 점수·분류",
+                 read: "원인이나 속내를 짐작한 것 — 틀릴 수 있어요"};
+function tagEl(kind, venue){
+  const k = TAG[kind] ? kind : "data";
+  const t = el("span", "tg tg-" + k, TAG[k] + (venue ? " · " + venue : ""));
+  t.title = TAG_TIP[k] + (venue === "KRX" ? " · 넥스트레이드(NXT) 거래는 빠져 있어요" : "");
+  return t;
 }
 
 function drawSummary(sum){
@@ -2259,7 +2404,7 @@ function drawSummary(sum){
   const item = x => {
     const li = el("li", x.strong ? "strong" : "");
     li.append(el("span", "hz", HZ[x.h] + (x.span ? " · " + x.span : "")),
-              el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text), el("span", "src", x.src));
+              el("span", "lv", x.strong ? "강" : "약"), el("span", "t", x.text), tagEl(x.kind, x.venue), el("span", "src", x.src));
     if(x.why) li.appendChild(el("span", "why", x.why));
     return li;
   };
@@ -2291,11 +2436,15 @@ function drawSummary(sum){
   const wrap = el("div", "hg-fx");
   wrap.append(box("up", "▲ 상승 요인", up), box("down", "▼ 하락 요인", down));
   card.appendChild(wrap);
+  const lg = el("div", "sum-legend");
+  lg.append("꼬리표 ", tagEl("data"), " 숫자 그대로 ", tagEl("calc"), " 우리 규칙으로 낸 점수 ", tagEl("read"),
+            " 원인 짐작(틀릴 수 있음). 수급은 KRX 기준이라 넥스트레이드(NXT) 거래가 빠져 있어요. 외국인 전체와는 수천억 차이가 날 수 있어요.");
+  card.appendChild(lg);
   document.getElementById("sumArea").hidden = false;
 }
 
-// 여섯 파일 중 하나가 없어도 나머지로 만들어요
-Promise.all(["fear_greed.json", "market.json", "futures.json", "hedge.json", "signals.json", "macro.json"]
+// 일곱 파일 중 하나가 없어도 나머지로 만들어요
+Promise.all(["fear_greed.json", "market.json", "futures.json", "hedge.json", "signals.json", "macro.json", "themes.json"]
   .map(n => getJSON(n).catch(() => null)))
   .then(list => {
     if(list.every(x => !x)) return;
