@@ -1,0 +1,51 @@
+name: 외국인 매크로 역풍 업데이트
+
+on:
+  schedule:
+    # 아침 실행: 밤사이 끝난 미국 장(금리·달러·유가)을 한국 장 열기 전에 반영해요.
+    # 저녁 실행: 그날 외국인 수급 확정치(저녁 6시쯤)를 붙여요. (시각은 UTC 기준)
+    - cron: "10 23 * * 0-4"   # 한국시간 평일 08:10
+    - cron: "50 11 * * 1-5"   # 한국시간 20:50
+    - cron: "41 13 * * 1-5"   # 한국시간 22:41 (예비)
+  workflow_dispatch: {}        # Actions 탭에서 손으로 실행할 수 있게
+
+jobs:
+  macro:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 라이브러리 설치
+        run: pip install pykrx
+
+      - name: 매크로 5개 + 외국인 수급 + 2년 채점
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+        run: |
+          for i in 1 2 3; do
+            python fetch_macro.py && exit 0
+            echo "실패 ($i/3), 5분 뒤 재시도"
+            sleep 300
+          done
+          exit 1
+
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add macro.json
+          git commit -m "외국인 매크로 역풍 업데이트" || { echo "변경 없음"; exit 0; }
+          # 다른 워크플로가 비슷한 시각에 커밋하면 push 가 거절될 수 있어서, 받아서 다시 올리기를 3번까지 해요
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            echo "push 실패 ($i/3), 20초 뒤 다시"
+            sleep 20
+          done
+          exit 1
