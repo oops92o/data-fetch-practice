@@ -1,6 +1,6 @@
 {
  "date": "20261203",
- "score": 65,
+ "score": 66,
  "label": "탐욕",
  "components": [
   {
@@ -18,8 +18,8 @@
   {
    "key": "highlow",
    "name": "신고가·신저가",
-   "score": 81,
-   "detail": "신고가 34종목, 신저가 8종목"
+   "score": 85,
+   "detail": "신고가 35종목, 신저가 6종목"
   },
   {
    "key": "volatility",
@@ -36,8 +36,8 @@
   {
    "key": "foreign",
    "name": "외국인 수급",
-   "score": 100,
-   "detail": "최근 5일 순매수 +68,390억"
+   "score": 99,
+   "detail": "최근 5일 순매수 +67,477억"
   }
  ],
  "kospi": {
@@ -103,7 +103,7 @@
   },
   {
    "date": "20261203",
-   "score": 65
+   "score": 66
   }
  ]
 }
