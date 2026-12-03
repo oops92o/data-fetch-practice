@@ -315,6 +315,28 @@
   .hg-row div{white-space:nowrap;}
   .hg-row div:last-child{text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   footer{color:var(--sub); font-size:12px; margin:22px 0 8px;}
+  /* 외국인 매크로 역풍 카드 */
+  .mc-top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; padding-top:6px;}
+  .mc-top .big{font-size:26px; font-weight:800; font-variant-numeric:tabular-nums;}
+  .mc-top .of{font-size:13px; color:var(--sub);}
+  .mc-lv{font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; border:1px solid currentColor;}
+  .mc-lv.low{color:var(--buy);} .mc-lv.mid{color:#d97706;} .mc-lv.high{color:var(--sell);}
+  .mc-row{display:grid; grid-template-columns:minmax(0,1fr) 74px 62px 44px; gap:6px; align-items:center;
+          padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
+  .mc-row.head{color:var(--sub); font-size:11.5px; padding:6px 0;}
+  .mc-row > div:nth-child(2), .mc-row > div:nth-child(3){text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .mc-row > div:nth-child(4){text-align:right;}
+  .mc-row > .mc-why{grid-column:1 / -1; font-size:12px; color:var(--sub); margin-top:-2px; text-align:left;}
+  .mc-dot{font-size:11px; font-weight:700; padding:1px 6px; border-radius:999px; white-space:nowrap; border:1px solid currentColor;}
+  .mc-dot.head{color:var(--sell);} .mc-dot.caution{color:#d97706;} .mc-dot.tail{color:var(--buy);} .mc-dot.neutral{color:var(--sub); opacity:.8;}
+  .mc-verdict{font-size:13.5px; padding:9px 11px; border-radius:8px; background:var(--track); margin:10px 0 6px;}
+  .mc-verdict b{display:block; margin-bottom:2px;}
+  .mc-spark{width:100%; height:74px; display:block; margin:8px 0 2px;}
+  .mc-bt{display:grid; grid-template-columns:minmax(0,1fr) 40px 58px 50px 64px; gap:6px; font-size:12.5px;
+         padding:6px 0; border-bottom:1px solid var(--line); align-items:center;}
+  .mc-bt.head{color:var(--sub); font-size:11px;}
+  .mc-bt > div:not(:first-child){text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .mc-bt.base{color:var(--sub);}
 </style>
 </head>
 <body>
@@ -359,6 +381,7 @@
     <p>이 분석은 수급만 봐요. 실적, 밸류에이션, 뉴스는 들어 있지 않아서 아래 공시와 업종을 같이 봐 주세요.</p>
   </details>
 </div>
+
 
 <!-- 외국인 현물·선물 카드는 futures.json이 있을 때만 보여요 -->
 <div id="futArea" hidden>
@@ -406,6 +429,22 @@
     <p><b>외국인 한도</b>: 큰 외국인 자금은 '손실 한도 ÷ 변동성'만큼만 담아요(변동성 타깃팅). 그래서 VKOSPI가 오르면 팔고 싶지 않아도 기계적으로 줄이고, 내려가면 다시 담을 여유가 생겨요. 카드의 배율은 이 공식으로 계산한 거예요. 다만 변동성은 보통 바닥이 지나고 나서야 내려와서, 매수 시점 신호라기보다 '돌아오는 돈이 이어질지' 확인하는 용도예요.</p>
     <p><b>상관계수</b>는 두 숫자가 같이 움직이는 정도예요(+1 똑같이, 0 무관, −1 정반대). ① 누적은 외국인 누적 순매수 선과 코스피 지수 선을 비교한 거라, 둘 다 한 방향으로 흐르기만 해도 높게 나와요. ② 하루 비교가 "외국인이 산 날 올랐나"에 대한 진짜 답이고, '맞은 날'은 외국인 순매수와 코스피 방향이 같았던 날의 비율이에요. ③은 오늘 수급과 다음 날 등락을 비교한 거라, 이게 높아야 예측에 쓸 수 있어요. 같은 날 숫자는 누가 원인인지 알려 주지 않아요.</p>
     <p>선물은 코스피200 선물의 정규장과 야간장을 합친 숫자예요. 야간장은 다음 날 아침에 확정돼서, 저녁에 본 최신 숫자는 아침에 조금 바뀔 수 있어요. 선물 ±500억, 현물 ±300억 안쪽은 중립으로 봐요.</p>
+  </details>
+</div>
+
+<!-- 외국인 매크로 역풍은 macro.json이 있을 때만 보여요 -->
+<div id="macroArea" hidden>
+  <h2>외국인 매크로 역풍</h2>
+  <div class="card" id="macroCard"></div>
+  <details class="how">
+    <summary>읽는 법 · 왜 이 다섯 개인가</summary>
+    <p>외국인은 달러를 원화로 바꿔 한국 주식을 사요. 그래서 주식 말고 <b>바깥 변수</b>가 '살 이유'를 깎을 수 있어요. ① <b>미 10년물</b>이 높으면 위험 없이 받는 이자가 커서 신흥국 주식의 매력이 줄고, ② <b>달러인덱스</b>가 강하면 신흥국 통화가 같이 눌리기 쉬워요. ③ <b>원/달러</b>가 오르면(원화 약세) 주식으로 벌어도 달러로 바꿀 때 깎여요(환차손). ④ <b>엔/달러</b>가 너무 높으면 일본과 경쟁하는 수출주에 부담이고, 반대로 엔화가 너무 빨리 강해지면 엔 캐리 청산(2024년 8월 급락) 위험이 있어서 그것도 '주의'로 잡아요. ⑤ <b>유가</b> 급등은 원자재 수입국인 한국에 부담이에요.</p>
+    <p><b>판정</b>: 최근 20거래일 변화(금리는 %p, 나머지는 %)와 수준으로 칸마다 <b class="sell">역풍</b>(2점) · <span style="color:#d97706;font-weight:700">주의</span>(1점) · 중립(0점) · <b class="buy">순풍</b>(0점)을 매겨 더해요. 0~2 낮음, 3~5 중간, 6 이상 높음. 기준값은 <code>fetch_macro.py</code> 맨 위 <code>INDICATORS</code>에서 바꿀 수 있어요. 색은 대시보드 규칙대로 코스피에 불리하면 파랑, 유리하면 빨강이에요.</p>
+    <p><b>원/달러 칸이 핵심이에요</b>: 금리·달러가 아무리 높아도 원화가 버티면 환차손 논리는 실제로 작동하지 않아요. 이 칸이 빨강으로 바뀌는 순간이 진짜 경계 신호예요.</p>
+    <p><b>엇갈림 한 줄</b>은 역풍 점수와 외국인 코스피 5일 순매수(±3,000억 안쪽은 중립)를 겹쳐 본 거예요. "역풍 높음 + 매수 중"이면 업종·실적 요인이 매크로를 이기는 구간이고, 매수가 꺾이는 날을 지켜보면 돼요.</p>
+    <p><b>그래프</b>: 막대는 날마다의 역풍 점수(그날 아침까지 알 수 있던 미국 숫자 기준), 선은 그날까지 외국인 5일 순매수예요. 가운데 점선이 0이에요.</p>
+    <p><b>지난 2년 채점</b>: 같은 규칙을 과거에 그대로 적용해, 역풍 수준별로 다음 5·10거래일 코스피 수익률과 다음 5일 외국인 순매수를 평균 낸 거예요. '전체' 줄보다 역풍 높음 줄이 확실히 나빠야 이 카드가 쓸모 있다는 뜻이에요. 날짜가 겹치는 기간을 여러 번 세서 표본 수가 실제보다 커 보이고, 2년은 짧아서 참고용이에요.</p>
+    <p>아침 8시쯤 한 번(밤사이 미국 숫자 반영), 저녁 9시쯤 한 번(그날 외국인 확정치 반영) 갱신해요.</p>
   </details>
 </div>
 
@@ -1943,6 +1982,122 @@ fetch("hedge.json?t=" + Date.now())
   })
   .catch(() => { /* hedge.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
 
+// ───────────────────────── 외국인 매크로 역풍 ─────────────────────────
+function mcValue(x){
+  if(x.missing) return "-";
+  if(x.key === "us10y") return x.value.toFixed(2) + "%";
+  if(x.key === "usdkrw") return Math.round(x.value).toLocaleString("ko-KR") + "원";
+  if(x.key === "usdjpy") return x.value.toFixed(1) + "엔";
+  if(x.key === "wti") return "$" + x.value.toFixed(1);
+  return x.value.toFixed(2);
+}
+function mcChg(x){
+  if(x.missing || x.chg20 === null || x.chg20 === undefined) return "-";
+  if(x.chg_kind === "pt") return (x.chg20 > 0 ? "+" : "−") + Math.abs(Math.round(x.chg20 * 100)) + "bp";
+  return (x.chg20 > 0 ? "+" : "−") + Math.abs(x.chg20).toFixed(1) + "%";
+}
+function mcSpark(hist){
+  const W = 340, H = 74, ns = "http://www.w3.org/2000/svg", n = hist.length;
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("class", "mc-spark");
+  const bw = W / n;
+  hist.forEach((h, i) => {          // 막대: 역풍 점수 (0~10)
+    const r = document.createElementNS(ns, "rect"), bh = h.score / 10 * H;
+    r.setAttribute("x", i * bw + 0.5); r.setAttribute("width", Math.max(1, bw - 1));
+    r.setAttribute("y", H - bh); r.setAttribute("height", bh);
+    r.setAttribute("fill", h.score >= 6 ? "var(--sell)" : (h.score >= 3 ? "#d97706" : "var(--buy)"));
+    r.setAttribute("opacity", "0.35"); svg.appendChild(r);
+  });
+  const vals = hist.map(h => h.flow5), m = Math.max(1, ...vals.map(Math.abs));
+  const y = v => H / 2 - v / m * (H / 2 - 3);
+  const z = document.createElementNS(ns, "line");
+  z.setAttribute("x1", 0); z.setAttribute("x2", W); z.setAttribute("y1", H / 2); z.setAttribute("y2", H / 2);
+  z.setAttribute("stroke", "var(--sub)"); z.setAttribute("stroke-dasharray", "3 4"); z.setAttribute("opacity", "0.6");
+  svg.appendChild(z);
+  const p = document.createElementNS(ns, "polyline");
+  p.setAttribute("points", vals.map((v, i) => (i * bw + bw / 2) + "," + y(v)).join(" "));
+  p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "2");
+  p.setAttribute("vector-effect", "non-scaling-stroke");
+  svg.appendChild(p);
+  return svg;
+}
+function pctSigned(v){ return v === null || v === undefined ? "-" : (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(v).toFixed(2) + "%"; }
+
+function drawMacro(d){
+  const card = document.getElementById("macroCard");
+  card.innerHTML = "";
+  const p = d.pressure;
+  const top = el("div", "mc-top");
+  top.append(el("span", "big", p.score), el("span", "of", "/ " + p.max + "점"),
+             el("span", "mc-lv " + p.code, "역풍 " + p.label));
+  top.appendChild(el("span", "of", "역풍 " + p.head + " · 주의 " + p.caution + " · 순풍 " + p.tail));
+  card.appendChild(top);
+
+  if(d.verdict){
+    const v = el("div", "mc-verdict");
+    const tone = {diverge:"", aligned:"sell", watch:"", tail:"buy", other:"", ok:"buy", neutral:""}[d.verdict.code] || "";
+    v.append(el("b", tone, d.verdict.title), d.verdict.text);
+    card.appendChild(v);
+  }
+  if(d.flow){
+    card.appendChild(el("div", "fut-line", "외국인 코스피 순매수 (" + mdText(d.flow.date) + " 기준): 오늘 " +
+      fmt(d.flow.today) + " · 5일 " + fmt(d.flow.sum5) + " · 20일 " + fmt(d.flow.sum20)));
+  }
+
+  const hr = el("div", "mc-row head");
+  hr.append(el("div", "", "지표"), el("div", "", "지금"), el("div", "", "20일 변화"), el("div", "", "판정"));
+  card.appendChild(hr);
+  d.items.forEach(x => {
+    const r = el("div", "mc-row");
+    r.append(el("div", "", x.name), el("div", "", mcValue(x)),
+             el("div", x.missing ? "" : cls(-x.chg20), mcChg(x)),
+             el("div", "", ""));
+    r.lastChild.appendChild(el("span", "mc-dot " + x.state, x.label));
+    r.appendChild(el("div", "mc-why", x.why + (x.date && x.date !== (d.flow && d.flow.date) ? " (" + mdText(x.date) + ")" : "")));
+    card.appendChild(r);
+  });
+
+  if(d.history && d.history.length > 5){
+    card.appendChild(mcSpark(d.history));
+    const cap = el("div", "w-cap");
+    cap.append(el("span", "", mdText(d.history[0].date)), el("span", "", "막대 역풍 점수 · 선 외국인 5일"),
+               el("span", "", mdText(d.history[d.history.length - 1].date)));
+    card.appendChild(cap);
+  }
+
+  const bt = d.backtest;
+  if(bt && bt.groups && bt.groups.length){
+    const more = el("details", "hg-more");
+    more.appendChild(el("summary", "", "지난 2년 채점 (" + prettyDate(bt.since) + " ~ " + prettyDate(bt.until) + ")"));
+    const h = el("div", "mc-bt head");
+    h.append(el("div", "", "조건"), el("div", "", "일수"), el("div", "", "코스피 5일"), el("div", "", "오른 비율"), el("div", "", "외국인 5일"));
+    more.appendChild(h);
+    bt.groups.forEach((g, i) => {
+      const few = g.n > 0 && g.n < 20;
+      const r = el("div", "mc-bt" + (i === 0 || few ? " base" : ""));
+      if(few){ r.append(el("div", "", g.name + " · 표본 적음"), el("div", "", g.n),
+                        el("div", "", pctSigned(g.ret5)), el("div", "", g.up5 + "%"), el("div", "", fmt(g.flow5))); }
+      else if(!g.n){ r.append(el("div", "", g.name), el("div", "", "0"), el("div", "", "-"), el("div", "", "-"), el("div", "", "-")); }
+      else r.append(el("div", "", g.name), el("div", "", g.n),
+                    el("div", cls(g.ret5 - (bt.groups[0].ret5 || 0)), pctSigned(g.ret5)),
+                    el("div", "", g.up5 + "%"),
+                    el("div", cls(g.flow5), fmt(g.flow5)));
+      more.appendChild(r);
+    });
+    more.appendChild(el("p", "note", "코스피 5일 색은 '전체'보다 좋으면 빨강, 나쁘면 파랑이에요. 외국인 5일은 다음 5거래일 순매수 평균이에요. 기간이 겹친 날을 여러 번 세서 일수가 실제 독립 표본보다 커요. 20일 미만인 줄은 우연이 커서 흐리게 보여요."));
+    card.appendChild(more);
+  }
+  card.appendChild(el("p", "note", d.updated + " 갱신" + (d.failed && d.failed.length ? " · 못 받은 지표: " + d.failed.join(", ") : "") +
+    ". 야후 파이낸스 일봉 기준이라 실시간 숫자와 조금 다를 수 있어요."));
+  document.getElementById("macroArea").hidden = false;
+}
+
+fetch("macro.json?t=" + Date.now())
+  .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
+  .then(drawMacro)
+  .catch(() => { /* macro.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
+
 // ───────────────────────── 오늘 한눈에 ─────────────────────────
 function getJSON(name){
   return fetch(name + "?t=" + Date.now()).then(res => { if(!res.ok) throw new Error(res.status); return res.json(); });
@@ -1955,7 +2110,7 @@ const HZ_ORDER = ["day", "weeks", "trend"];
 const FG_HZ = {momentum: ["trend", "125일"], breadth: ["weeks", "10일"], highlow: ["weeks", "60일"],
                volatility: ["weeks", "20일"], money: ["weeks", "5일"], foreign: ["weeks", "5일"]};
 
-function buildSummary([fg, mk, fut, hg, sg]){
+function buildSummary([fg, mk, fut, hg, sg, mc]){
   const up = [], down = [];
   const add = (side, src, text, strong, why, h, span) =>
     (side > 0 ? up : down).push({src, text, strong: !!strong, why, h: h || "day", span});
@@ -2011,6 +2166,23 @@ function buildSummary([fg, mk, fut, hg, sg]){
   if(hg && hg.factors){
     (hg.factors.up || []).forEach(x => add(1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span));
     (hg.factors.down || []).forEach(x => add(-1, "선물·공매도", x.text, x.strong, x.note, x.h, x.span));
+  }
+  // ⑦ 외국인 매크로 역풍: 금리·달러·엔은 '강달러' 한 이야기라 칸마다 따로 세면 같은 걸 여러 번 세게 돼요.
+  //    그래서 점수 하나로 묶어 한 줄만 넣어요. 높음(6+) 또는 원/달러 역풍이면 강, 중간이면 약,
+  //    낮음인데 순풍 칸이 2개 이상이면 상승 쪽 약.
+  if(mc && mc.pressure && mc.items){
+    const p = mc.pressure, ok = mc.items.filter(x => !x.missing);
+    const names = st => ok.filter(x => x.state === st).map(x => x.name.replace(" 금리", "").replace(" 유가", "")).join("·");
+    const krw = ok.find(x => x.key === "usdkrw");
+    const krwHead = krw && krw.state === "head";
+    const text = "매크로 역풍 " + p.score + "/" + p.max + "점";
+    if(p.code === "high" || p.code === "mid" || krwHead)
+      add(-1, "매크로", text + (names("head") ? " (역풍: " + names("head") + ")" : ""), p.code === "high" || krwHead,
+          krwHead ? "원화가 실제로 약해지는 중이라 환차손 논리가 작동해요"
+                  : "바깥 변수가 외국인 매수를 누르는 쪽이에요" + (krw ? " · 원/달러는 아직 " + krw.label : ""),
+          "weeks", "20일");
+    else if(p.tail >= 2)
+      add(1, "매크로", text + " (순풍: " + names("tail") + ")", false, "바깥 변수가 외국인 매수를 돕는 쪽이에요", "weeks", "20일");
   }
   return {up, down, base, fg, mk, quad: hg && hg.today ? hg.today.quad : null};
 }
@@ -2097,8 +2269,8 @@ function drawSummary(sum){
   document.getElementById("sumArea").hidden = false;
 }
 
-// 다섯 파일 중 하나가 없어도 나머지로 만들어요
-Promise.all(["fear_greed.json", "market.json", "futures.json", "hedge.json", "signals.json"]
+// 여섯 파일 중 하나가 없어도 나머지로 만들어요
+Promise.all(["fear_greed.json", "market.json", "futures.json", "hedge.json", "signals.json", "macro.json"]
   .map(n => getJSON(n).catch(() => null)))
   .then(list => {
     if(list.every(x => !x)) return;
