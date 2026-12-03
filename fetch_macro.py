@@ -44,9 +44,11 @@ INDICATORS = [
      "why_head": "달러가 전반적으로 강해 신흥국 통화가 눌리기 쉬워요",
      "why_tail": "달러가 약해져 신흥국으로 돈이 들어오기 쉬워요"},
     {"key": "usdkrw", "name": "원/달러", "sym": "KRW=X", "unit": "원", "chg_kind": "pct",
-     "head": {"chg": 2.0}, "caution": {"chg": 1.0}, "tail": {"chg": -2.0},
+     # near_high / near_low: 52주 최고·최저치에서 이 % 안쪽이면 (원화가 1년 중 가장 약함 / 가장 강함)
+     "head": {"chg": 2.0, "near_high": 1.0}, "caution": {"chg": 1.0}, "tail": {"chg": -2.0, "near_low": 1.0},
      "why_head": "원화가 실제로 약해지는 중 — 외국인 환차손 논리가 작동하는 구간이에요",
-     "why_tail": "원화가 강해지는 중 — 외국인은 환차익까지 기대할 수 있어요"},
+     "why_tail": "원화가 강해지는 중 — 외국인은 환차익까지 기대할 수 있어요",
+     "why_low": "1년 중 원화가 가장 강한 구간이에요 — 외국인은 환차손보다 환차익을 기대할 수 있어요"},
     {"key": "usdjpy", "name": "엔/달러", "sym": "JPY=X", "unit": "엔", "chg_kind": "pct",
      "head": {"chg": 3.0, "level": 160.0}, "caution": {"chg": 1.5, "level": 155.0, "fall": -5.0},
      "tail": {"chg": -3.0},
@@ -133,22 +135,40 @@ def change(vals, i, kind):
     return (vals[i] / vals[j] - 1) * 100
 
 
-def judge(ind, level, chg, high52):
-    """한 지표의 상태와 이유. ('head', 이유) 처럼 돌려줘요."""
+def judge(ind, level, chg, high52, low52=None, with_trigger=False):
+    """한 지표의 상태와 이유. ('head', 이유) 처럼 돌려줘요.
+    with_trigger=True 면 무엇 때문에 걸렸는지 짧은 말(예: '5% 넘음')도 같이 돌려줘요. 자동 풀이에 써요."""
     h, c, t = ind["head"], ind["caution"], ind["tail"]
+    kind = ind["chg_kind"]
+
+    def out(state, why, trig, rule):
+        return (state, why, {"text": trig, "rule": rule}) if with_trigger else (state, why)
+
+    def ctext(x):
+        return f"20일 {x * 100:+.0f}bp" if kind == "pt" else f"20일 {x:+.1f}%"
+
+    def ltext(x):
+        return f"{x:g}{ind['unit']} 넘음" if ind["unit"] != "$" else f"${x:g} 넘음"
+
     if chg is None:
-        return "neutral", "자료가 모자라요"
-    if chg >= h["chg"] or ("level" in h and level >= h["level"]):
-        return "head", ind["why_head"]
+        return out("neutral", "자료가 모자라요", "", None)
+    if chg >= h["chg"]:
+        return out("head", ind["why_head"], ctext(chg), "chg")
+    if "level" in h and level >= h["level"]:
+        return out("head", ind["why_head"], ltext(h["level"]), "level")
     if "near_high" in h and high52 and level >= high52 * (1 - h["near_high"] / 100):
-        return "head", "52주 최고치 부근이에요 — " + ind["why_head"]
+        return out("head", "52주 최고치 부근이에요 — " + ind["why_head"], "52주 최고치 부근", "near_high")
     if "fall" in c and chg <= c["fall"]:
-        return "caution", ind["why_fall"]
-    if chg >= c["chg"] or ("level" in c and level >= c["level"]):
-        return "caution", "역풍 기준엔 못 미치지만 부담 쪽으로 움직이는 중이에요"
+        return out("caution", ind["why_fall"], ctext(chg), "fall")
+    if chg >= c["chg"]:
+        return out("caution", "역풍 기준엔 못 미치지만 부담 쪽으로 움직이는 중이에요", ctext(chg), "chg")
+    if "level" in c and level >= c["level"]:
+        return out("caution", "역풍 기준엔 못 미치지만 부담 쪽으로 움직이는 중이에요", ltext(c["level"]), "level")
     if chg <= t["chg"]:
-        return "tail", ind["why_tail"]
-    return "neutral", "크게 움직이지 않았어요"
+        return out("tail", ind["why_tail"], ctext(chg), "chg")
+    if "near_low" in t and low52 and level <= low52 * (1 + t["near_low"] / 100):
+        return out("tail", ind.get("why_low", ind["why_tail"]), "52주 최저치 부근", "near_low")
+    return out("neutral", "크게 움직이지 않았어요", "", None)
 
 
 def pressure_word(score):
@@ -200,15 +220,15 @@ def current_items(series):
         i = len(vals) - 1
         chg = change(vals, i, ind["chg_kind"])
         chg5 = (vals[i] - vals[i - 5]) if ind["chg_kind"] == "pt" else (vals[i] / vals[i - 5] - 1) * 100
-        high52 = max(vals[-252:])
-        state, why = judge(ind, vals[i], chg, high52)
+        high52, low52 = max(vals[-252:]), min(vals[-252:])
+        state, why, trig = judge(ind, vals[i], chg, high52, low52, with_trigger=True)
         score += STATE_POINT[state]
         items.append({
             "key": ind["key"], "name": ind["name"], "unit": ind["unit"], "chg_kind": ind["chg_kind"],
             "date": dates[i], "value": round(vals[i], 3 if ind["key"] == "us10y" else 2),
             "chg5": round(chg5, 2), "chg20": round(chg, 2), "high52": round(high52, 2),
             "low52": round(min(vals[-252:]), 2),
-            "state": state, "label": STATE_LABEL[state], "why": why,
+            "state": state, "label": STATE_LABEL[state], "why": why, "trigger": trig,
             "spark": [round(v, 3) for v in vals[-SPARK_DAYS:]],
         })
     return items, score
@@ -229,7 +249,7 @@ def state_on(series, kday):
             return None, None
         vals = [v for _, v in rows[: i + 1]]
         lo = max(0, i - 251)
-        st, _ = judge(ind, vals[i], change(vals, i, ind["chg_kind"]), max(vals[lo: i + 1]))
+        st, _ = judge(ind, vals[i], change(vals, i, ind["chg_kind"]), max(vals[lo: i + 1]), min(vals[lo: i + 1]))
         states[ind["key"]] = st
         score += STATE_POINT[st]
     return score, states
@@ -282,7 +302,119 @@ def backtest(series, kdays, closes, foreign):
     return recs, groups
 
 
-# ── 5. 묶기 ────────────────────────────────────────────────────────
+# ── 5. 자동 풀이 ───────────────────────────────────────────────────
+DOLLAR_FAMILY = {"us10y", "dxy", "usdjpy"}   # 셋 다 '달러가 세다'는 한 이야기라 묶어서 말해요
+
+
+def eok_text(v):
+    a = abs(v)
+    return ("+" if v > 0 else "−" if v < 0 else "") + (f"{a / 10000:.1f}조" if a >= 10000 else f"{a:,.0f}억")
+
+
+def value_text(x):
+    k, v = x["key"], x["value"]
+    if k == "us10y":
+        return f"{v:.2f}%"
+    if k == "usdkrw":
+        return f"{v:,.0f}원"
+    if k == "usdjpy":
+        return f"{v:.1f}엔"
+    if k == "wti":
+        return f"${v:.1f}"
+    return f"{v:.2f}"
+
+
+def sp(x):
+    return ("+" if x > 0 else "−" if x < 0 else "") + f"{abs(x):.2f}%"
+
+
+def explain(items, score, pcode, pword, flow=None, groups=None):
+    """그날 숫자로 몇 줄짜리 풀이를 만들어요. lines = 지금 상태, watch = 지켜볼 것."""
+    ok = [x for x in items if not x.get("missing")]
+    by = {x["key"]: x for x in ok}
+    heads = [x for x in ok if x["state"] == "head"]
+    cauts = [x for x in ok if x["state"] == "caution"]
+    lines, watch = [], []
+
+    # ① 점수가 어디서 나왔나
+    if heads or cauts:
+        parts = [f"{x['name']}({x['trigger']['text']})" for x in heads if x.get("trigger")]
+        txt = f"{score}점({pword})은 "
+        if heads:
+            txt += f"역풍 {len(heads)}칸 × 2점"
+        if cauts:
+            txt += (" + " if heads else "") + f"주의 {len(cauts)}칸 × 1점"
+        txt += "이에요" + (": " + " · ".join(parts) if parts else "") + "."
+        fam = [x for x in heads if x["key"] in DOLLAR_FAMILY]
+        if len(fam) >= 2:
+            txt += f" 이 중 {len(fam)}칸은 모두 '달러가 세다'는 한 이야기예요."
+        lines.append(txt)
+    else:
+        lines.append(f"{score}점({pword}). 역풍 칸이 없어요 — 바깥 변수가 외국인 매수를 누르지 않는 상태예요.")
+
+    # ② 원/달러: 역풍이 실제로 외국인 지갑(환차손)까지 닿았나
+    k = by.get("usdkrw")
+    if k:
+        rule = (k.get("trigger") or {}).get("rule")
+        v = value_text(k)
+        if k["state"] == "tail" and rule == "near_low":
+            lines.append(f"그런데 원/달러는 {v}까지 내려와 1년 중 원화가 가장 강한 구간이에요(52주 최저 {k['low52']:,.0f}원). "
+                         "외국인 지갑으로 보면 오히려 환차익 쪽이라, 바깥 역풍이 아직 한국까지 닿지 않았어요."
+                         if heads else
+                         f"원/달러는 {v}까지 내려와 1년 중 원화가 가장 강한 구간이에요. 외국인은 환차익까지 기대할 수 있어요.")
+        elif k["state"] == "tail":
+            lines.append(f"원/달러는 {v}, 20일 {k['chg20']:+.1f}%로 원화가 강해지는 중이에요. 외국인에겐 환차익 쪽이에요.")
+        elif k["state"] == "head":
+            lines.append(f"원/달러도 {v}, 역풍이에요({k['trigger']['text']}). 환차손 논리가 실제로 작동하는 구간이라 가장 경계할 때예요.")
+        elif k["state"] == "caution":
+            lines.append(f"원/달러가 {v}, 20일 {k['chg20']:+.1f}%로 오르기 시작했어요. 바깥 역풍이 원화까지 번지는지 지켜볼 때예요.")
+        elif heads:
+            lines.append(f"원/달러는 {v}, 20일 {k['chg20']:+.1f}%로 크게 움직이지 않았어요. 바깥은 역풍이지만 환차손 논리는 아직 약해요.")
+
+    # ③ 외국인 수급
+    if flow:
+        f5, f20 = flow["sum5"], flow["sum20"]
+        txt = f"외국인 순매수는 최근 5일 {eok_text(f5)}, 20일 {eok_text(f20)}."
+        if f5 >= FLOW_FLAT and f20 < 0:
+            txt += " 최근 매수는 앞서 판 걸 되돌리는 중이에요."
+        elif f5 <= -FLOW_FLAT and f20 > 0:
+            txt += " 최근 매도는 앞서 산 걸 덜어 내는 중이에요."
+        lines.append(txt)
+
+    # ④ 지난 2년 성적 (표본이 20일 넘을 때만)
+    if groups:
+        g = {x["name"]: x for x in groups}
+        base = g.get("전체")
+        cur = next((x for x in groups if x["name"].startswith("역풍 " + pword)), None)
+        if base and cur and cur.get("n", 0) >= 20 and base.get("n"):
+            lines.append(f"지난 2년 역풍 {pword}이던 날 뒤 코스피 5일 평균 {sp(cur['ret5'])}(전체 {sp(base['ret5'])}), "
+                         f"외국인 매수가 이어진 비율 {cur['buy5']}%(전체 {base['buy5']}%)였어요.")
+
+    # ⑤ 지켜볼 것
+    if k and k["state"] not in ("head", "caution"):
+        c = next(i for i in INDICATORS if i["key"] == "usdkrw")["caution"]["chg"]
+        now = ("+" if k["chg20"] > 0 else "−") + f"{abs(k['chg20']):.1f}%"
+        watch.append(f"원/달러 20일 변화가 +{c:g}%를 넘는지 (지금 {now}) — 넘으면 역풍이 원화까지 번진 거예요")
+    if flow:
+        if flow["word"] == "buy":
+            watch.append(f"외국인 5일 합계가 {eok_text(FLOW_FLAT)} 아래로 내려오는지 (지금 {eok_text(flow['sum5'])}) — 매수가 꺾이는 신호예요")
+        elif flow["word"] == "sell":
+            watch.append(f"외국인 5일 합계가 {eok_text(-FLOW_FLAT)} 위로 올라오는지 (지금 {eok_text(flow['sum5'])}) — 매도가 멈추는 신호예요")
+    for x in heads:
+        tr = x.get("trigger") or {}
+        ind = next(i for i in INDICATORS if i["key"] == x["key"])
+        if tr.get("rule") == "level":
+            lv = ind["head"]["level"]
+            unit = "%" if x["key"] == "us10y" else ind["unit"]
+            watch.append(f"{x['name']}가 {lv:g}{unit} 아래로 내려오는지 (지금 {value_text(x)}) — 내려오면 −2점")
+        elif tr.get("rule") == "chg":
+            watch.append(f"{x['name']} 20일 변화가 기준 아래로 줄어드는지 (지금 {tr['text'].split()[-1]}) — 줄면 −1~2점")
+    if pcode == "high" and score - 2 < 6:
+        watch.append("6점은 '높음'의 맨 아래라, 역풍 한 칸만 풀려도 '중간'으로 내려와요")
+    return {"lines": lines, "watch": watch[:4]}
+
+
+# ── 6. 묶기 ────────────────────────────────────────────────────────
 def build():
     end = last_closed_day()
     start = (datetime.strptime(end, "%Y%m%d") - timedelta(days=365 * BACKTEST_YEARS + 60)).strftime("%Y%m%d")
@@ -337,6 +469,9 @@ def build():
         print("  외국인 수급·채점 실패(매크로 칸은 그대로 저장):", e)
         out["verdict"] = {"code": "neutral", "title": "역풍 " + pword + " (" + str(score) + "점)",
                           "text": "외국인 수급을 받아 오지 못해서 엇갈림 판정은 건너뛰었어요."}
+
+    out["explain"] = explain(items, score, pcode, pword, out.get("flow"),
+                             (out.get("backtest") or {}).get("groups"))
 
     with open("macro.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

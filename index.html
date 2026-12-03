@@ -331,6 +331,12 @@
   .mc-dot.head{color:var(--sell);} .mc-dot.caution{color:#d97706;} .mc-dot.tail{color:var(--buy);} .mc-dot.neutral{color:var(--sub); opacity:.8;}
   .mc-verdict{font-size:13.5px; padding:9px 11px; border-radius:8px; background:var(--track); margin:10px 0 6px;}
   .mc-verdict b{display:block; margin-bottom:2px;}
+  .mc-ex{margin:8px 0 6px; padding:0 0 0 18px; font-size:13.5px;}
+  .mc-ex li{margin:4px 0;}
+  .mc-watch{font-size:13px; margin:6px 0 4px;}
+  .mc-watch b{font-size:12.5px; color:var(--sub);}
+  .mc-watch ul{margin:3px 0 0; padding-left:18px;}
+  .mc-watch li{margin:3px 0;}
   .mc-spark{width:100%; height:74px; display:block; margin:8px 0 2px;}
   .mc-bt{display:grid; grid-template-columns:minmax(0,1fr) 40px 58px 50px 64px; gap:6px; font-size:12.5px;
          padding:6px 0; border-bottom:1px solid var(--line); align-items:center;}
@@ -440,7 +446,8 @@
     <summary>읽는 법 · 왜 이 다섯 개인가</summary>
     <p>외국인은 달러를 원화로 바꿔 한국 주식을 사요. 그래서 주식 말고 <b>바깥 변수</b>가 '살 이유'를 깎을 수 있어요. ① <b>미 10년물</b>이 높으면 위험 없이 받는 이자가 커서 신흥국 주식의 매력이 줄고, ② <b>달러인덱스</b>가 강하면 신흥국 통화가 같이 눌리기 쉬워요. ③ <b>원/달러</b>가 오르면(원화 약세) 주식으로 벌어도 달러로 바꿀 때 깎여요(환차손). ④ <b>엔/달러</b>가 너무 높으면 일본과 경쟁하는 수출주에 부담이고, 반대로 엔화가 너무 빨리 강해지면 엔 캐리 청산(2024년 8월 급락) 위험이 있어서 그것도 '주의'로 잡아요. ⑤ <b>유가</b> 급등은 원자재 수입국인 한국에 부담이에요.</p>
     <p><b>판정</b>: 최근 20거래일 변화(금리는 %p, 나머지는 %)와 수준으로 칸마다 <b class="sell">역풍</b>(2점) · <span style="color:#d97706;font-weight:700">주의</span>(1점) · 중립(0점) · <b class="buy">순풍</b>(0점)을 매겨 더해요. 0~2 낮음, 3~5 중간, 6 이상 높음. 기준값은 <code>fetch_macro.py</code> 맨 위 <code>INDICATORS</code>에서 바꿀 수 있어요. 색은 대시보드 규칙대로 코스피에 불리하면 파랑, 유리하면 빨강이에요.</p>
-    <p><b>원/달러 칸이 핵심이에요</b>: 금리·달러가 아무리 높아도 원화가 버티면 환차손 논리는 실제로 작동하지 않아요. 이 칸이 빨강으로 바뀌는 순간이 진짜 경계 신호예요.</p>
+    <p><b>원/달러 칸이 핵심이에요</b>: 금리·달러가 아무리 높아도 원화가 버티면 환차손 논리는 실제로 작동하지 않아요. 이 칸이 파랑(역풍)으로 바뀌는 순간이 진짜 경계 신호예요. 20일 변화뿐 아니라 수준도 봐서, 원/달러가 52주 최고치 1% 안이면(원화가 1년 중 가장 약함) 역풍, 52주 최저치 1% 안이면(가장 강함) 순풍으로 잡아요. 순풍이면 '오늘 한눈에'에서 매크로 역풍을 '강'으로 세지 않아요.</p>
+    <p><b>풀이와 지켜볼 것</b>은 그날 숫자로 자동으로 만든 문장이에요. 점수가 어느 칸에서 나왔는지, 원화까지 번졌는지, 지난 2년 같은 수준에서 어땠는지, 그리고 점수나 판정이 바뀌는 기준선까지 얼마나 남았는지를 보여 줘요.</p>
     <p><b>엇갈림 한 줄</b>은 역풍 점수와 외국인 코스피 5일 순매수(±3,000억 안쪽은 중립)를 겹쳐 본 거예요. "역풍 높음 + 매수 중"이면 업종·실적 요인이 매크로를 이기는 구간이고, 매수가 꺾이는 날을 지켜보면 돼요.</p>
     <p><b>그래프</b>: 막대는 날마다의 역풍 점수(그날 아침까지 알 수 있던 미국 숫자 기준), 선은 그날까지 외국인 5일 순매수예요. 가운데 점선이 0이에요.</p>
     <p><b>지난 2년 채점</b>: 같은 규칙을 과거에 그대로 적용해, 역풍 수준별로 다음 5·10거래일 코스피 수익률과 다음 5일 외국인 순매수를 평균 낸 거예요. '전체' 줄보다 역풍 높음 줄이 확실히 나빠야 이 카드가 쓸모 있다는 뜻이에요. 날짜가 겹치는 기간을 여러 번 세서 표본 수가 실제보다 커 보이고, 2년은 짧아서 참고용이에요.</p>
@@ -2040,6 +2047,20 @@ function drawMacro(d){
     v.append(el("b", tone, d.verdict.title), d.verdict.text);
     card.appendChild(v);
   }
+  // 한눈에 풀이: 점수가 어디서 나왔고, 실제로 외국인 지갑까지 닿았는지, 무엇을 지켜볼지
+  if(d.explain && d.explain.lines && d.explain.lines.length){
+    const ul = el("ul", "mc-ex");
+    d.explain.lines.forEach(t => ul.appendChild(el("li", "", t)));
+    card.appendChild(ul);
+    if(d.explain.watch && d.explain.watch.length){
+      const w = el("div", "mc-watch");
+      w.appendChild(el("b", "", "지켜볼 것"));
+      const wl = el("ul");
+      d.explain.watch.forEach(t => wl.appendChild(el("li", "", t)));
+      w.appendChild(wl);
+      card.appendChild(w);
+    }
+  }
   if(d.flow){
     card.appendChild(el("div", "fut-line", "외국인 코스피 순매수 (" + mdText(d.flow.date) + " 기준): 오늘 " +
       fmt(d.flow.today) + " · 5일 " + fmt(d.flow.sum5) + " · 20일 " + fmt(d.flow.sum20)));
@@ -2174,13 +2195,17 @@ function buildSummary([fg, mk, fut, hg, sg, mc]){
     const p = mc.pressure, ok = mc.items.filter(x => !x.missing);
     const names = st => ok.filter(x => x.state === st).map(x => x.name.replace(" 금리", "").replace(" 유가", "")).join("·");
     const krw = ok.find(x => x.key === "usdkrw");
-    const krwHead = krw && krw.state === "head";
+    const krwHead = krw && krw.state === "head", krwTail = krw && krw.state === "tail";
     const text = "매크로 역풍 " + p.score + "/" + p.max + "점";
+    // 원화가 강하면(순풍) 바깥 역풍이 외국인 지갑까지는 안 닿은 거라 '강'으로 세지 않아요
     if(p.code === "high" || p.code === "mid" || krwHead)
-      add(-1, "매크로", text + (names("head") ? " (역풍: " + names("head") + ")" : ""), p.code === "high" || krwHead,
+      add(-1, "매크로", text + (names("head") ? " (역풍: " + names("head") + ")" : ""), (p.code === "high" && !krwTail) || krwHead,
           krwHead ? "원화가 실제로 약해지는 중이라 환차손 논리가 작동해요"
-                  : "바깥 변수가 외국인 매수를 누르는 쪽이에요" + (krw ? " · 원/달러는 아직 " + krw.label : ""),
+                  : "바깥 변수가 외국인 매수를 누르는 쪽이에요" + (krw ? " · 원/달러는 " + krw.label : ""),
           "weeks", "20일");
+    if(krwTail && p.code !== "low")
+      add(1, "매크로", "원/달러 " + mcValue(krw) + " · 원화 강세", false,
+          krw.why + " — 바깥 역풍을 상쇄하는 쪽이에요", "weeks", "20일");
     else if(p.tail >= 2)
       add(1, "매크로", text + " (순풍: " + names("tail") + ")", false, "바깥 변수가 외국인 매수를 돕는 쪽이에요", "weeks", "20일");
   }
