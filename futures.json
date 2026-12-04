@@ -1,35 +1,21 @@
 {
  "version": 1,
- "date": "20261203",
+ "date": "20261204",
  "product": "코스피200 선물 (정규+야간)",
  "settings": {
   "fut_flat": 500,
   "spot_flat": 300
  },
  "summary": {
-  "quad": "both_buy",
-  "label": "현물·선물 동시 매수",
-  "meaning": "상승 쪽 확신이 커요",
-  "fut_streak": 3,
-  "fut_5d": -21221.1,
-  "spot_5d": 67476.9,
+  "quad": "fut_only",
+  "label": "현물 매도 · 선물 매수",
+  "meaning": "반등 베팅·헤지 풀기·차익거래 중 하나예요. 다음 날 현물이 따라오는지 보세요",
+  "fut_streak": 4,
+  "fut_5d": 3265.1,
+  "spot_5d": 45750.6,
   "follow": null
  },
  "days": [
-  {
-   "date": "20261120",
-   "fut_foreign": -649.2,
-   "fut_foreign_qty": -314,
-   "fut_inst": -474.4,
-   "fut_indiv": 813.0,
-   "spot_foreign": -10956.0,
-   "spot_inst": -9330.2,
-   "spot_indiv": 15214.4,
-   "quad": "both_sell",
-   "label": "현물·선물 동시 매도",
-   "vkospi": 53.18,
-   "kospi_chg": -5.21
-  },
   {
    "date": "20261123",
    "fut_foreign": 5857.8,
@@ -155,33 +141,47 @@
    "label": "현물·선물 동시 매수",
    "vkospi": 47.03,
    "kospi_chg": 3.17
+  },
+  {
+   "date": "20261204",
+   "fut_foreign": 13504.4,
+   "fut_foreign_qty": 6451,
+   "fut_inst": -15720.8,
+   "fut_indiv": 2066.2,
+   "spot_foreign": -10101.7,
+   "spot_inst": 4705.9,
+   "spot_indiv": -4118.2,
+   "quad": "fut_only",
+   "label": "현물 매도 · 선물 매수",
+   "vkospi": 48.71,
+   "kospi_chg": -5.01
   }
  ],
  "vkospi": {
-  "date": "20261203",
-  "value": 47.03,
+  "date": "20261204",
+  "value": 48.71,
   "zone": "high",
   "zone_label": "높음",
-  "chg1": -0.8,
-  "chg5": -11.37,
-  "chg20": -11.18,
+  "chg1": 1.68,
+  "chg5": -10.99,
+  "chg20": -16.46,
   "high52": 96.94,
   "low52": 25.05,
-  "pct_rank": 31,
-  "daily_range": 2.98,
-  "month_range": 13.6,
-  "kospi_chg": 3.17,
+  "pct_rank": 35,
+  "daily_range": 3.08,
+  "month_range": 14.1,
+  "kospi_chg": -5.01,
   "kospi_in_range": false,
-  "cap_vs20": 0.43,
-  "cap_if30": 1.57,
+  "cap_vs20": 0.41,
+  "cap_if30": 1.62,
   "note": [
    "good",
    "변동성이 내려가며 외국인이 사는 중 → 한도가 열리는 매수라 이어질 가능성↑"
   ],
   "turn": {
-   "peak": 65.17,
-   "peak_date": "20261106",
-   "drop": -27.8,
+   "peak": 63.93,
+   "peak_date": "20261109",
+   "drop": -23.8,
    "days_since": 19,
    "code": "calm",
    "label": "뚜렷한 진정 (고점 대비 20% 이상 하락)",
@@ -195,10 +195,6 @@
    "next_line": 40
   },
   "series": [
-   {
-    "date": "20260907",
-    "v": 42.67
-   },
    {
     "date": "20260908",
     "v": 47.34
@@ -434,30 +430,35 @@
    {
     "date": "20261203",
     "v": 47.03
+   },
+   {
+    "date": "20261204",
+    "v": 48.71
    }
   ]
  },
  "corr": {
   "since": "20261001",
-  "end": "20261203",
+  "end": "20261204",
   "level": 0.97,
   "daily20": {
-   "r": 0.86,
+   "r": 0.84,
    "hit": 80,
    "n": 20
   },
   "daily60": {
-   "r": 0.73,
+   "r": 0.71,
    "hit": 77,
    "n": 60
   },
   "lead": {
-   "r": 0.24,
-   "hit": 63,
+   "r": 0.19,
+   "hit": 62,
    "n": 60
   },
   "notes": [
-   "하루 단위로도 외국인이 시장을 끌고 가는 장이에요"
+   "하루 단위로도 외국인이 시장을 끌고 가는 장이에요",
+   "오늘 외국인 수급으로 내일 코스피를 맞히기는 어려워요"
   ]
  }
 }
