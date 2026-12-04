@@ -169,6 +169,15 @@
   .fg-part .num{text-align:right; font-weight:700; font-variant-numeric:tabular-nums;}
   .fg-detail{grid-column:1 / -1; font-size:12px; color:var(--sub); margin-top:-4px;}
   .fg-parts{border-top:1px solid var(--line); margin-top:12px; padding-top:3px;}
+  /* 기간별 두 칸: 단기(5~20일) · 추세(60~125일) */
+  .fg-split{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .fg-split .box{background:var(--bg); border-radius:10px; padding:9px 11px;}
+  .fg-split .k{font-size:12px; color:var(--sub);}
+  .fg-split .v{font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.2;}
+  .fg-split .l{font-size:13px; font-weight:700; margin-left:4px;}
+  .fg-split .m{font-size:11.5px; color:var(--sub); margin-top:2px;}
+  .fg-warn{font-size:13px; margin-top:10px; line-height:1.55;}
+  .fg-grp{font-size:12px; font-weight:700; color:var(--sub); padding:9px 0 1px;}
 
   /* 공시 한 줄: [분류] 회사 / 제목 */
   .disc{display:block; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px;
@@ -561,6 +570,8 @@
     <div class="fg-scale"><div class="fg-pin" id="fgPin"></div></div>
     <div class="fg-ends"><span>공포</span><span>중립</span><span>탐욕</span></div>
     <div class="fg-past" id="fgPast"></div>
+    <div class="fg-split" id="fgSplit"></div>
+    <div class="fg-warn" id="fgWarn"></div>
     <div class="fg-parts" id="fgParts"></div>
   </div>
   <p class="note" id="fgNote"></p>
@@ -1258,6 +1269,25 @@ fetch("events.json?t=" + Date.now())
   .catch(() => drawEvents([]));     // 파일이 없어도 자동 계산 일정은 보여 줘요
 
 // ───────────────────────── 공포·탐욕 지수 ─────────────────────────
+// 여섯 칸은 보는 기간이 달라요. 평균 한 숫자는 그대로 두고, 기간별 두 칸으로도 나눠 보여 줘요.
+// (계산식은 fetch_feargreed.py 그대로라 지난 기록은 바뀌지 않아요)
+const FG_GROUPS = [
+  {key: "short", name: "단기 분위기", span: "5~20일", parts: ["money", "foreign", "breadth", "volatility"]},
+  {key: "trend", name: "추세", span: "60~125일", parts: ["highlow", "momentum"]},
+];
+const FG_BIG_MOVE = 3;      // 코스피가 하루 이만큼(%) 넘게 움직이면 '아직 덜 반영' 경고
+const FG_GAP = 30;          // 두 칸이 이만큼 벌어지면 '평균보다 두 칸을 보라' 안내
+function fgLabel(v){
+  return v < 25 ? "극단적 공포" : v < 45 ? "공포" : v < 55 ? "중립" : v < 75 ? "탐욕" : "극단적 탐욕";
+}
+function fgSplit(comps){
+  return FG_GROUPS.map(g => {
+    const xs = comps.filter(c => g.parts.includes(c.key));
+    const v = xs.length ? Math.round(xs.reduce((a, c) => a + c.score, 0) / xs.length) : null;
+    return {...g, items: xs, score: v, label: v === null ? "" : fgLabel(v)};
+  });
+}
+
 fetch("fear_greed.json?t=" + Date.now())
   .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
   .then(f => {
@@ -1279,19 +1309,46 @@ fetch("fear_greed.json?t=" + Date.now())
     document.getElementById("fgPast").textContent =
       past.length ? past.join("   ") : "지난 점수는 내일부터 하루씩 쌓여요.";
 
+    // 기간별 두 칸
+    const split = fgSplit(f.components);
+    const sp = document.getElementById("fgSplit");
+    split.forEach(g => {
+      if(g.score === null) return;
+      const b = el("div", "box");
+      const v = el("div", "v", g.score);
+      v.appendChild(el("span", "l", g.label));
+      b.append(el("div", "k", g.name + " · " + g.span), v,
+               el("div", "m", g.items.map(c => c.name + " " + c.score).join(" · ")));
+      sp.appendChild(b);
+    });
+
+    // 경고: 오늘 급변은 창이 길어 덜 반영 / 두 칸이 크게 벌어짐
+    const warn = document.getElementById("fgWarn"), [gs, gt] = split;
+    if(Math.abs(k.change_pct) >= FG_BIG_MOVE)
+      warn.appendChild(el("div", "fw", "오늘 코스피 " + (k.change_pct > 0 ? "+" : "") + k.change_pct + "%. " +
+        "이 지수는 5~125일 창이라 오늘 같은 급변은 아직 덜 반영돼요. 오늘 하루는 시장 폭·VKOSPI 카드를 보세요."));
+    if(gs.score !== null && gt.score !== null && Math.abs(gs.score - gt.score) >= FG_GAP)
+      warn.appendChild(el("div", "", "단기(" + gs.score + ")와 추세(" + gt.score + ")가 " + Math.abs(gs.score - gt.score) +
+        "점 벌어져 있어요. 평균 " + f.score + "점보다 두 칸을 따로 읽는 게 정확해요."));
+
+    // 항목: 기간별로 묶어서
     const host = document.getElementById("fgParts");
-    f.components.forEach(c => {
-      const row = el("div", "fg-part");
-      const track = el("div", "track");
-      const fill = el("div", "fill");
-      fill.style.width = Math.max(2, c.score) + "%";
-      track.appendChild(fill);
-      row.append(el("div", "", c.name), track, el("div", "num", c.score), el("div", "fg-detail", c.detail));
-      host.appendChild(row);
+    split.forEach(g => {
+      host.appendChild(el("div", "fg-grp", g.name + " (" + g.span + ")"));
+      g.items.forEach(c => {
+        const row = el("div", "fg-part");
+        const track = el("div", "track");
+        const fill = el("div", "fill");
+        fill.style.width = Math.max(2, c.score) + "%";
+        track.appendChild(fill);
+        row.append(el("div", "", c.name), track, el("div", "num", c.score), el("div", "fg-detail", c.detail));
+        host.appendChild(row);
+      });
     });
 
     document.getElementById("fgNote").textContent =
-      "기준일 " + prettyDate(f.date) + ". 여섯 점수의 평균이에요. 0에 가까우면 공포, 100에 가까우면 탐욕이고, 계산식은 직접 정한 것이라 다른 사이트 숫자와는 달라요.";
+      "기준일 " + prettyDate(f.date) + ". 큰 숫자는 여섯 점수의 평균이고, 아래 두 칸은 같은 점수를 기간별로 나눠 평균 낸 거예요. " +
+      "'몇 주 분위기'를 보는 지수라 하루 급변에는 늦게 반응해요. 0에 가까우면 공포, 100에 가까우면 탐욕이고, 계산식은 직접 정한 것이라 다른 사이트 숫자와는 달라요.";
     document.getElementById("fgArea").hidden = false;
   })
   .catch(() => { /* fear_greed.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
@@ -2607,6 +2664,8 @@ function drawSummary(sum){
   if(fg){
     const h = fg.history || [], prev = h.length > 1 ? h[h.length - 2].score : null;
     line.append(" · 공포·탐욕 " + fg.score + "(" + fg.label + (prev !== null ? ", 전날 " + prev : "") + ")");
+    const [gs, gt] = fgSplit(fg.components || []);
+    if(gs.score !== null && gt.score !== null) line.append(" · 단기 " + gs.score + " / 추세 " + gt.score);
   }
   card.appendChild(line);
 
