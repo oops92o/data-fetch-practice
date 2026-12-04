@@ -192,12 +192,154 @@ def build(days, tables):
     return {"date": today, "indices": indices, "sectors": sectors}
 
 
-# ── 3. 실행 ─────────────────────────────────────────────────────────
+# ── 3. 시장 폭: 오른 종목 수 vs 내린 종목 수 ─────────────────────────
+# 지수는 삼성전자·하이닉스 몇 종목이 끌어도 오르지만, 폭은 '시장 전체가 같이 가는지'를 보여 줘요.
+# 12/4처럼 지수가 오르는 동안 폭이 먼저 좁아지면, 그게 가장 이른 경고였어요.
+BREADTH_KEEP = 20          # 며칠치를 쌓아 둘지
+BREADTH_MARKETS = [("kospi", "KOSPI", "1001"), ("kosdaq", "KOSDAQ", "2001")]
+
+NARROW_UP_D1 = 0.5         # 지수가 이만큼(%) 넘게 올랐는데
+NARROW_UP_R = 0.45         #   오른 종목 비율이 이보다 낮으면 '좁은 상승'
+BROAD_DOWN_R = 0.20        # 지수가 내렸고 오른 종목 비율이 이 이하면 '넓은 하락'
+BROAD_UP_R = 0.75          # 지수가 올랐고 오른 종목 비율이 이 이상이면 '넓은 상승'
+HOLD_UP_R = 0.55           # 지수가 내렸는데 오른 종목 비율이 이 이상이면 '하락 속 폭 버팀'
+DIV_DAYS = 5               # 다이버전스를 볼 기간(거래일)
+DIV_IDX = 1.0              # 그 기간 지수가 이만큼(%) 넘게 움직였는데
+DIV_R_LOW, DIV_R_HIGH = 0.45, 0.55   #   평균 비율이 반대쪽이면 다이버전스
+
+
+def count_breadth(df):
+    """종목별 시세표에서 상승·하락·보합 종목 수를 셉니다. 거래정지(거래량 0)는 뺍니다."""
+    df = df[df["거래량"] > 0]
+    chg = df["등락률"]
+    return {"up": int((chg > 0).sum()), "down": int((chg < 0).sum()), "flat": int((chg == 0).sum())}
+
+
+def fetch_breadth(old_days):
+    """최근 BREADTH_KEEP 거래일의 시장 폭을 돌려줍니다. 이미 받아 둔 날짜는 다시 받지 않아요.
+    (첫 실행 때만 20일치를 한꺼번에 채워서 조금 오래 걸려요.)"""
+    from pykrx import stock
+
+    today = datetime.now()
+    start = (today - timedelta(days=45)).strftime("%Y%m%d")
+    end = today.strftime("%Y%m%d")
+
+    closes = {}
+    for key, _, code in BREADTH_MARKETS:
+        idx = stock.get_index_ohlcv_by_date(start, end, code)
+        closes[key] = [(d.strftime("%Y%m%d"), float(v)) for d, v in idx["종가"].items() if v > 0]
+        time.sleep(0.5)
+
+    dates = [d for d, _ in closes["kospi"]][-(BREADTH_KEEP + 1):]   # 등락 계산용으로 하루 더
+    have = {x["date"]: x for x in old_days}
+    out = []
+    for i, d in enumerate(dates):
+        if i == 0:
+            continue
+        row = {"date": d}
+        for key, market, _ in BREADTH_MARKETS:
+            c = dict(closes[key])
+            prev = dates[i - 1]
+            old = have.get(d, {}).get(key)
+            if old and "up" in old:
+                cnt = {k: old[k] for k in ("up", "down", "flat")}
+            else:
+                df = stock.get_market_ohlcv_by_ticker(d, market=market)
+                if df.empty or df["거래대금"].sum() == 0:
+                    print("  폭 건너뜀 (아직 데이터 없음):", market, d)
+                    continue
+                cnt = count_breadth(df)
+                print("  폭 받음:", market, d, cnt)
+                time.sleep(0.7)
+            if d in c and prev in c:
+                cnt["d1"] = pct(c[d], c[prev])
+            row[key] = cnt
+        if "kospi" in row:
+            out.append(row)
+    return out
+
+
+def ratio(x):
+    n = x["up"] + x["down"]
+    return x["up"] / n if n else 0.5
+
+
+def judge_breadth(days, key="kospi"):
+    """쌓아 둔 폭 기록으로 판정 문장을 만듭니다. (인터넷 없이 돌아가는 순수 계산)
+    돌려주는 것: [{"side": 1 또는 -1, "strong": bool, "text": ..., "why": ..., "span": "day"/"week"}]"""
+    rows = [x[key] for x in days if key in x and "d1" in x[key]]
+    if not rows:
+        return []
+    t = rows[-1]
+    r, d1 = ratio(t), t["d1"]
+    pct_r = round(r * 100)
+    out = []
+
+    def add(side, strong, text, why, span="day"):
+        out.append({"side": side, "strong": strong, "text": text, "why": why, "span": span})
+
+    if d1 >= NARROW_UP_D1 and r < NARROW_UP_R:
+        add(-1, d1 >= 1 and r < 0.35, f"좁은 상승 — 지수 {d1:+.2f}%인데 오른 종목 {pct_r}%",
+            "몇몇 대형주만 끌어올린 날이에요. 이런 날 뒤에 지수가 쉽게 뒤집혀요")
+    elif d1 < 0 and r <= BROAD_DOWN_R:
+        add(-1, r <= 0.15, f"넓은 하락 — 오른 종목 {pct_r}%뿐",
+            "대부분 종목이 같이 빠진 날이에요. 특정 종목 문제가 아니라 시장 전체 매도예요")
+    elif d1 < 0 and r >= HOLD_UP_R:
+        add(1, False, f"하락 속 폭 버팀 — 지수 {d1:+.2f}%인데 오른 종목 {pct_r}%",
+            "지수를 끌어내린 건 소수 대형주이고 나머지는 버텼어요")
+    elif d1 > 0 and r >= BROAD_UP_R:
+        add(1, r >= 0.85, f"넓은 상승 — 오른 종목 {pct_r}%",
+            "대부분 종목이 같이 오른 날이에요")
+
+    if len(rows) >= DIV_DAYS:
+        w = rows[-DIV_DAYS:]
+        idx5 = 1.0
+        for x in w:
+            idx5 *= 1 + x["d1"] / 100
+        idx5 = (idx5 - 1) * 100
+        avg = sum(ratio(x) for x in w) / len(w)
+        if idx5 > DIV_IDX and avg < DIV_R_LOW:
+            add(-1, idx5 > 3, f"{DIV_DAYS}일 다이버전스 — 지수 {idx5:+.1f}%인데 평균 폭 {avg*100:.0f}%",
+                "지수는 오르는데 따라 오르는 종목이 줄고 있어요. 상승이 좁아지는 중이에요", "week")
+        elif idx5 < -DIV_IDX and avg > DIV_R_HIGH:
+            add(1, idx5 < -3, f"{DIV_DAYS}일 다이버전스 — 지수 {idx5:+.1f}%인데 평균 폭 {avg*100:.0f}%",
+                "지수는 빠졌지만 대부분 종목은 버티고 있어요", "week")
+    return out
+
+
+def attach_breadth(result, days):
+    result["breadth"] = {
+        "days": days,
+        "judge": {key: judge_breadth(days, key) for key, _, _ in BREADTH_MARKETS},
+        "settings": {"narrow_up_d1": NARROW_UP_D1, "narrow_up_r": NARROW_UP_R,
+                     "broad_down_r": BROAD_DOWN_R, "broad_up_r": BROAD_UP_R, "div_days": DIV_DAYS},
+    }
+    return result
+
+
+def load_old_breadth():
+    try:
+        with open("market.json", encoding="utf-8") as f:
+            return json.load(f).get("breadth", {}).get("days", [])
+    except Exception:
+        return []
+
+
+# ── 4. 실행 ─────────────────────────────────────────────────────────
 if __name__ == "__main__":
+    old_breadth = load_old_breadth()       # 덮어쓰기 전에 지난 기록부터 읽어 둬요
     days, tables = fetch_all()
     result = build(days, tables)
     if not result["indices"] and not result["sectors"]:
         raise RuntimeError("지수도 업종도 찾지 못했습니다. KRX 응답 형식이 바뀌었을 수 있습니다.")
+
+    # 시장 폭도 '있으면 좋은' 정보예요. 실패하면 지난 기록이라도 남겨 둬요.
+    try:
+        attach_breadth(result, fetch_breadth(old_breadth))
+    except Exception as e:
+        print("  시장 폭 단계를 건너뜁니다:", e)
+        if old_breadth:
+            attach_breadth(result, old_breadth)
 
     # 구성 종목은 '있으면 좋은' 정보라, 실패해도 지수·업종 등락은 그대로 저장해요.
     try:
