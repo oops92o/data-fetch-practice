@@ -194,6 +194,15 @@
    ],
    "next_line": 40
   },
+  "long": {
+   "base": "2016~2025",
+   "above_pct": 99.5,
+   "median": 16.99,
+   "p90": 25.27,
+   "max": 69.24,
+   "year_median": 54.0,
+   "year_low": 25.05
+  },
   "series": [
    {
     "date": "20260908",
