@@ -12,7 +12,7 @@
   "meaning": "반등 베팅·헤지 풀기·차익거래 중 하나예요. 다음 날 현물이 따라오는지 보세요",
   "fut_streak": 4,
   "fut_5d": 3265.1,
-  "spot_5d": 45750.6,
+  "spot_5d": 45749.0,
   "follow": null
  },
  "days": [
@@ -148,9 +148,9 @@
    "fut_foreign_qty": 6451,
    "fut_inst": -15720.8,
    "fut_indiv": 2066.2,
-   "spot_foreign": -10101.7,
-   "spot_inst": 4705.9,
-   "spot_indiv": -4118.2,
+   "spot_foreign": -10103.3,
+   "spot_inst": 5657.4,
+   "spot_indiv": -5068.6,
    "quad": "fut_only",
    "label": "현물 매도 · 선물 매수",
    "vkospi": 48.71,
@@ -442,7 +442,7 @@
   "end": "20261204",
   "level": 0.97,
   "daily20": {
-   "r": 0.84,
+   "r": 0.85,
    "hit": 80,
    "n": 20
   },

@@ -19,7 +19,7 @@
   "11월 외국인 선물 순매수 합계는 19,078계약이에요(21거래일).",
   "12월 외국인 선물 순매수 합계는 8,031계약이에요(4거래일).",
   "외국인 공매도 거래대금은 1.1조 원(최근 40거래일 평균의 127%)이에요 → 새 공매도가 많아요.",
-  "공매도 잔고 최신치(12/1)는 전날보다 223억 줄었어요.",
+  "공매도 잔고 최신치(12/2)는 전날보다 291억 줄었어요.",
   "대차잔고(추적 종목 합계) 최신치(12/3)는 전날보다 1,505억 줄었어요."
  ],
  "factors": {
@@ -33,7 +33,7 @@
     "span": "33거래일"
    },
    {
-    "text": "공매도 잔고 223억 감소 (12/1)",
+    "text": "공매도 잔고 291억 감소 (12/2)",
     "strong": false,
     "h": "day",
     "kind": "data",
@@ -92,8 +92,8 @@
   "doi": -825,
   "oi_total": 181766,
   "expiry_day": false,
-  "spot_foreign": -10079.9,
-  "short_foreign": 10822.6,
+  "spot_foreign": -10103.3,
+  "short_foreign": 10829.8,
   "basis": 0.65,
   "basis_avg20": -1.71,
   "front_name": "코스피200 F 202612 (주간)",
@@ -124,10 +124,10 @@
   "partner": "spot",
   "short_pct": 9,
   "spot_pct": 288,
-  "short_bal_after": -3621.6,
-  "short_bal_after_to": "20261201",
+  "short_bal_after": -3912.9,
+  "short_bal_after_to": "20261202",
   "short_foreign_build_avg": 8607.9,
-  "short_foreign_avg": 8500.3,
+  "short_foreign_avg": 8500.5,
   "series": [
    {
     "date": "20261012",
@@ -317,7 +317,7 @@
    {
     "date": "20261202",
     "cum": 36109,
-    "short_bal": null
+    "short_bal": 152191.9
    },
    {
     "date": "20261203",
@@ -435,7 +435,7 @@
    "fut_qty": 339,
    "doi": -3844,
    "spot": 10196.5,
-   "d_short_bal": null,
+   "d_short_bal": -291.3,
    "code": "flat",
    "label": "선물 중립",
    "tone": "",
@@ -464,7 +464,7 @@
    "date": "20261204",
    "fut_qty": 6451,
    "doi": -825,
-   "spot": -10079.9,
+   "spot": -10103.3,
    "d_short_bal": null,
    "code": "unclear",
    "label": "선물 매수(판별 보류)",
@@ -485,5 +485,5 @@
   "idx_flat": 0.3,
   "expiry_week": 3
  },
- "updated": "2026-12-04T11:00Z"
+ "updated": "2026-12-04T14:46Z"
 }
