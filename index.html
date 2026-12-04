@@ -2085,6 +2085,9 @@ fetch("futures.json?t=" + Date.now())
       grid.appendChild(box);
     });
     card.appendChild(grid);
+    const nxtBox = el("div");          // NXT 포함 추정은 nxt.json이 오면 여기에 채워요
+    card.appendChild(nxtBox);
+    getJSON("nxt.json").then(n => drawNxt(nxtBox, n, d.days)).catch(() => {});
 
     if(sm.fut_streak){
       const n = Math.abs(sm.fut_streak);
@@ -2116,6 +2119,30 @@ fetch("futures.json?t=" + Date.now())
     document.getElementById("futArea").hidden = false;
   })
   .catch(() => { /* futures.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
+
+// 외국인 전체(추정) ≈ KRX 외국인 현물 + NXT 프로그램 순매수 (NXT는 투자자별 수급이 없어서 어림해요)
+function drawNxt(box, n, fdays){
+  if(!n || !n.days || !n.days.length) return;
+  const nx = {}; n.days.forEach(x => nx[x.date] = x.nxt.all);
+  const rows = fdays.filter(r => r.spot_foreign !== null && r.spot_foreign !== undefined && nx[r.date] !== undefined && nx[r.date] !== null);
+  if(!rows.length) return;
+  const t = rows[rows.length - 1], est = t.spot_foreign + nx[t.date];
+  const w = rows.slice(-5), est5 = w.reduce((a, r) => a + r.spot_foreign + nx[r.date], 0),
+        krx5 = w.reduce((a, r) => a + r.spot_foreign, 0);
+
+  const line = el("div", "fut-line");
+  line.append("NXT 포함 추정 " + mdText(t.date) + ": ", el("b", cls(est), eokText(est)),
+              " · 5일 ", el("b", cls(est5), eokText(est5)), tagEl("calc"));
+  line.appendChild(el("div", "note", "KRX 외국인 " + eokText(t.spot_foreign) + " + NXT 프로그램 " + eokText(nx[t.date]) +
+                      " (5일 KRX만 " + eokText(krx5) + "). NXT는 외국인 숫자를 따로 안 줘서 프로그램매매로 어림한 값이에요."));
+  if((t.spot_foreign > 0) !== (est > 0) && Math.abs(est) >= 1000)
+    line.appendChild(el("div", "fw", "KRX만 보면 " + (t.spot_foreign > 0 ? "매수" : "매도") + "인데 NXT까지 넣으면 " +
+                        (est > 0 ? "매수" : "매도") + "예요. 방향은 추정치 쪽을 더 믿는 게 안전해요."));
+  else if((krx5 > 0) !== (est5 > 0) && Math.abs(est5) >= 3000)
+    line.appendChild(el("div", "fw", "5일로 보면 KRX만으론 " + (krx5 > 0 ? "순매수" : "순매도") + ", NXT 포함하면 " +
+                        (est5 > 0 ? "순매수" : "순매도") + "예요."));
+  box.appendChild(line);
+}
 
 // ───────────────────────── 외국인 선물 판별 ─────────────────────────
 const HG_TONE = {good:"buy", bad:"sell", "":""};
