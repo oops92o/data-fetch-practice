@@ -108,10 +108,17 @@ def volatility(closes):
     return 100.0 - rank_score(vols), f"하루 평균 출렁임 {vols[-1] * 100:.2f}%"
 
 
+def eok_text(v):
+    """억 단위 숫자를 '+4.57조' / '−3,120억' 처럼. 1조가 넘으면 조로, 대시보드 화면과 같은 모양이에요."""
+    sign = "+" if v > 0 else ("−" if v < 0 else "")
+    a = abs(v)
+    return sign + (f"{a / 10000:.2f}조" if a >= 10000 else f"{a:,.0f}억")
+
+
 def foreign_flow(flows):
     v = [x for _, x in flows]
     sums = [sum(v[i - FLOW_DAYS + 1:i + 1]) for i in range(FLOW_DAYS - 1, len(v))]
-    return rank_score(sums), f"최근 {FLOW_DAYS}일 순매수 {sums[-1]:+,.0f}억"
+    return rank_score(sums), f"최근 {FLOW_DAYS}일 순매수 {eok_text(sums[-1])}"
 
 
 def breadth(snaps):
