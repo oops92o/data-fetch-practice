@@ -18,6 +18,8 @@ futures.json 으로 저장합니다. 대시보드 맨 위 '외국인 현물·선
 """
 
 import json
+import os
+import statistics
 import time
 from datetime import datetime, timedelta
 
@@ -266,6 +268,51 @@ def corr_block(end_day):
 
 VK_LINES = [60, 50, 40, 30, 20]   # 통과를 지켜볼 기준선
 
+# ── VKOSPI 장기 위치 ───────────────────────────────────────────────
+# 1년 순위만 보면 '1년 내내 높았던 해'에는 높은 값도 중간처럼 보여요(2026년이 그래요).
+# 그래서 고정된 10년(2016~2025) 분포와도 비교해요. 이 기간은 안 바뀌니까 처음 한 번만 받아 파일로 둬요.
+LONG_FILE = "vkospi_longrun.json"
+LONG_START, LONG_END = "20160101", "20251231"
+
+
+def vkospi_longrun():
+    """2016~2025년 VKOSPI 종가를 정렬해 둔 목록. 파일이 있으면 읽고, 없으면 1년씩 나눠 받아 저장해요."""
+    if os.path.exists(LONG_FILE):
+        try:
+            with open(LONG_FILE, encoding="utf-8") as f:
+                d = json.load(f)
+            if d.get("start") == LONG_START and d.get("end") == LONG_END and len(d.get("values", [])) > 1000:
+                return d["values"]
+        except (ValueError, OSError):
+            pass
+    vals = {}
+    cur = datetime.strptime(LONG_START, "%Y%m%d")
+    last = datetime.strptime(LONG_END, "%Y%m%d")
+    while cur <= last:                        # KRX 화면은 한 번에 받는 기간이 제한될 수 있어서 1년씩
+        stop = min(cur + timedelta(days=364), last)
+        for d, v in vkospi_series(stop.strftime("%Y%m%d"), days=(stop - cur).days):
+            vals[d] = v
+        cur = stop + timedelta(days=1)
+        time.sleep(1)
+    out = sorted(round(v, 2) for v in vals.values())
+    if len(out) < 1000:
+        raise RuntimeError(f"10년 VKOSPI가 {len(out)}일치뿐이에요")
+    with open(LONG_FILE, "w", encoding="utf-8") as f:
+        json.dump({"start": LONG_START, "end": LONG_END, "values": out}, f, separators=(",", ":"))
+    print(f"  VKOSPI 10년 분포 저장: {len(out)}일치")
+    return out
+
+
+def long_position(base, now, year_vals):
+    """지금 값이 10년 분포에서 어디인지 + 최근 1년이 10년 기준으로 어떤 국면인지."""
+    def q(p):
+        return base[min(len(base) - 1, int(round(p / 100 * (len(base) - 1))))]
+    return {"base": LONG_START[:4] + "~" + LONG_END[:4],
+            "above_pct": round(sum(1 for v in base if v < now) / len(base) * 100, 1),   # 이 값보다 낮았던 날 비율
+            "median": q(50), "p90": q(90), "max": base[-1],
+            "year_median": round(statistics.median(year_vals), 2),
+            "year_low": round(min(year_vals), 2)}
+
 
 def vk_turn(vk):
     """VKOSPI가 고점에서 얼마나 꺾였는지, 최근 어떤 선을 위·아래로 통과했는지."""
@@ -297,6 +344,14 @@ def vk_turn(vk):
     below = max((line for line in VK_LINES if line < now), default=None)   # 아래로 내려가며 다음에 통과할 선
     return {"peak": peak, "peak_date": dates[peak_i], "drop": drop, "days_since": days_since,
             "code": code, "label": label, "crosses": crosses[-4:], "next_line": below}
+
+
+def long_block(now, year_vals):
+    try:
+        return long_position(vkospi_longrun(), now, year_vals)
+    except Exception as e:                    # 장기 위치는 '있으면 좋은' 정보라 실패해도 카드는 그대로
+        print("  VKOSPI 장기 위치 건너뜀:", e)
+        return None
 
 
 def vkospi_block(rows):
@@ -331,6 +386,7 @@ def vkospi_block(rows):
             "cap_vs20": round(20 / now, 2), "cap_if30": round(now / 30, 2),
             "note": note,
             "turn": vk_turn(vk),
+            "long": long_block(now, vals[-250:]),
             "series": [{"date": d, "v": v} for d, v in vk[-60:]],
         }
     except Exception as e:
