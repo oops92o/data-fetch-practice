@@ -1,7 +1,7 @@
 {
  "date": "20261204",
- "score": 55,
- "label": "탐욕",
+ "score": 54,
+ "label": "중립",
  "components": [
   {
    "key": "momentum",
@@ -12,14 +12,14 @@
   {
    "key": "breadth",
    "name": "시장 폭",
-   "score": 63,
+   "score": 62,
    "detail": "오른 종목 비율 55%"
   },
   {
    "key": "highlow",
    "name": "신고가·신저가",
-   "score": 24,
-   "detail": "신고가 9종목, 신저가 29종목"
+   "score": 19,
+   "detail": "신고가 7종목, 신저가 29종목"
   },
   {
    "key": "volatility",
@@ -37,7 +37,7 @@
    "key": "foreign",
    "name": "외국인 수급",
    "score": 95,
-   "detail": "최근 5일 순매수 +45,846억"
+   "detail": "최근 5일 순매수 +45,749억"
   }
  ],
  "kospi": {
@@ -107,7 +107,7 @@
   },
   {
    "date": "20261204",
-   "score": 55
+   "score": 54
   }
  ]
 }
