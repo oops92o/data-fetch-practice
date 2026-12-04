@@ -43,30 +43,46 @@ def pivots(h, l, c):
     return {"p": round(p, 2), "r1": round(2 * p - l, 2), "s1": round(2 * p - h, 2)}
 
 
-def lean(market=None, hedge=None, macro=None):
-    """대시보드 판정을 점수로 모읍니다. 돌려주는 것: {"up", "down", "side", "reasons"}"""
-    reasons = []
+def lean(market=None, hedge=None, macro=None, base=None):
+    """대시보드 판정을 점수로 모읍니다. 돌려주는 것: {"up", "down", "side", "reasons", "skipped"}
+    base(기준일)를 주면 그날 자료인지 확인하고, 아직 어제 자료면 그 칸은 빼요.
+    (GitHub 예약 실행이 늦어서 선물 자료가 아직 안 바뀐 채로 답이 잠기는 걸 막아요)"""
+    reasons, skipped = [], []
 
     def add(side, strong, src, text):
         reasons.append({"side": side, "pts": 2 if strong else 1, "src": src, "text": text})
 
-    for j in ((market or {}).get("breadth", {}).get("judge", {}).get("kospi") or []):
-        add(j["side"], j["strong"], "시장 폭", j["text"])
+    def fresh(src, date):
+        if base and date != base:
+            skipped.append(f"{src}: 자료가 {date or '없음'} 기준이라 뺐어요")
+            return False
+        return True
+
+    br = (market or {}).get("breadth") or {}
+    br_days = br.get("days") or []
+    if br_days and fresh("시장 폭", br_days[-1].get("date")):
+        for j in (br.get("judge", {}).get("kospi") or []):
+            add(j["side"], j["strong"], "시장 폭", j["text"])
 
     f = (hedge or {}).get("factors") or {}
-    for side, key in ((1, "up"), (-1, "down")):
-        for x in f.get(key) or []:
-            if x.get("kind") == "read":      # 짐작은 답에 섞지 않아요
-                continue
-            add(side, x.get("strong"), "선물·공매도", x["text"])
+    if f and fresh("선물·공매도", (hedge or {}).get("date")):
+        for side, key in ((1, "up"), (-1, "down")):
+            for x in f.get(key) or []:
+                if x.get("kind") == "read":      # 짐작은 답에 섞지 않아요
+                    continue
+                add(side, x.get("strong"), "선물·공매도", x["text"])
 
+    # 매크로: '오늘 한눈에'와 같은 규칙. 원화가 순풍이면 바깥 역풍이 외국인 지갑까지 안 닿은 거라 '강'으로 세지 않아요.
     p = (macro or {}).get("pressure")
     if p:
+        krw = next((x for x in (macro.get("items") or []) if x.get("key") == "usdkrw" and not x.get("missing")), None)
+        krw_head = bool(krw and krw.get("state") == "head")
+        krw_tail = bool(krw and krw.get("state") == "tail")
         text = f"매크로 역풍 {p['score']}/{p['max']}점 ({p.get('label', '')})"
-        if p.get("code") == "high":
-            add(-1, True, "매크로", text)
-        elif p.get("code") == "mid":
-            add(-1, False, "매크로", text)
+        if p.get("code") in ("high", "mid") or krw_head:
+            add(-1, (p.get("code") == "high" and not krw_tail) or krw_head, "매크로", text)
+        if krw_tail and p.get("code") != "low":
+            add(1, False, "매크로", f"원/달러 {krw.get('value', 0):,.0f}원 · 원화 강세")
         elif p.get("tail", 0) >= 2:
             add(1, False, "매크로", text)
 
@@ -77,7 +93,7 @@ def lean(market=None, hedge=None, macro=None):
         side = 1
     elif down >= MIN_PTS and down >= up * RATIO:
         side = -1
-    return {"up": up, "down": down, "side": side, "reasons": reasons}
+    return {"up": up, "down": down, "side": side, "reasons": reasons, "skipped": skipped}
 
 
 def make_plan(rows, i, lean_result):
@@ -223,10 +239,13 @@ if __name__ == "__main__":
     rows = fetch_rows(now)
     if len(rows) < LOW_DAYS + 1:
         raise RuntimeError(f"코스피 시세가 {len(rows)}일치뿐입니다. KRX 로그인을 확인하세요.")
-    result = update(load("plan.json"), rows, lean(load("market.json"), load("hedge.json"), load("macro.json")), now)
+    result = update(load("plan.json"), rows,
+                    lean(load("market.json"), load("hedge.json"), load("macro.json"), base=rows[-1][0]), now)
     with open("plan.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
     cur = result["plans"][-1]
     print("기준일", cur["base_date"], "· 답", cur["answer"], "· 점수", cur["lean"]["up"], "/", cur["lean"]["down"],
           "· 기준선", cur["levels"])
+    for s in cur["lean"].get("skipped") or []:
+        print("  뺀 자료:", s)
     print("채점", result["score"], "\n기준선 신뢰도", result["levels_stat"])
