@@ -81,6 +81,20 @@
   .idx .v{font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
   .idx .c{font-size:12.5px; font-weight:700;}
 
+  /* 시장 폭: 오늘 막대 + 10일 기둥 */
+  .br-row{padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
+  .br-row:last-child{border-bottom:none;}
+  .br-top{display:flex; justify-content:space-between; gap:8px; margin-bottom:5px;}
+  .br-bar{display:flex; height:12px; border-radius:4px; overflow:hidden; background:var(--track);}
+  .br-bar .u{background:var(--buy);} .br-bar .f{background:var(--sub); opacity:.35;} .br-bar .d{background:var(--sell);}
+  .br-cols{display:flex; gap:3px; align-items:flex-end; height:64px; position:relative; margin-top:8px;}
+  .br-cols::after{content:""; position:absolute; left:0; right:0; bottom:32px; border-top:1px dashed var(--sub); opacity:.5;}
+  .br-col{flex:1; min-width:0; border-radius:3px 3px 0 0;}
+  .br-lab{display:flex; gap:3px; font-size:10px; color:var(--sub); text-align:center; font-variant-numeric:tabular-nums;}
+  .br-lab div{flex:1; min-width:0; overflow:hidden; white-space:nowrap;}
+  .br-j{padding:7px 0; font-size:13.5px; border-top:1px solid var(--line);}
+  .br-j .why{font-size:12px; color:var(--sub);}
+
   /* 업종 한 줄: 이름 | 가운데가 0인 막대 | 등락률 */
   .sec{display:grid; grid-template-columns:104px 1fr 58px; gap:8px; align-items:center;
        padding:7px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
@@ -380,7 +394,7 @@
   <details class="how">
     <summary>읽는 법</summary>
     <p>대시보드 여러 구역의 숫자를 코스피 기준 <b class="buy">▲ 상승 요인</b>과 <b class="sell">▼ 하락 요인</b>으로 나눠 모은 거예요. 항목마다 <b>강/약</b>이 붙는데, 규모가 커서 눈여겨볼 것만 '강'이에요. 회색 작은 글씨는 왜 그쪽으로 나눴는지, 옆의 작은 꼬리표는 어느 구역 자료인지예요.</p>
-    <p>나누는 기준: 공포·탐욕 구성요소는 70점 이상이면 상승, 30점 이하면 하락(85·15를 넘으면 강). 업종은 오른 업종이 75% 이상이면 상승, 25% 이하면 하락이고, 지수는 1% 넘게 올랐는데 오른 업종이 절반도 안 되면 '소수 대형주 쏠림'으로 하락 쪽에 넣어요. 기관 현물은 3천억 원 이상(1조 이상이면 강), VKOSPI는 하루 5% 이상(10% 이상이면 강) 움직였을 때만 넣어요. 외국인 선물·공매도·대차는 아래 '외국인 선물' 카드의 판단을 그대로 가져와요.</p>
+    <p>나누는 기준: 공포·탐욕 구성요소는 70점 이상이면 상승, 30점 이하면 하락(85·15를 넘으면 강). 시장 폭은 위 '시장 폭' 카드의 코스피 판정을 그대로 가져와요(좁은 상승·넓은 하락은 하락 쪽, 하락 속 폭 버팀·넓은 상승은 상승 쪽). 폭 기록이 아직 없을 때만 예전처럼 업종 수로 봐요(오른 업종 75% 이상 상승, 25% 이하 하락). 기관 현물은 3천억 원 이상(1조 이상이면 강), VKOSPI는 하루 5% 이상(10% 이상이면 강) 움직였을 때만 넣어요. 외국인 선물·공매도·대차는 아래 '외국인 선물' 카드의 판단을 그대로 가져와요.</p>
     <p><b>기간</b>: 항목마다 보는 기간이 달라서 꼬리표를 붙였어요. <b>오늘</b>은 하루 변화(현물·선물 매매, VKOSPI, 업종, 공매도·대차 증감), <b>몇 주</b>는 5~60일 흐름(매수 거래대금·외국인 수급 5일, 시장 폭 10일, 변동성 20일, 신고가 60일, 수급 포착 1주, 쌓아 둔 선물), <b>추세</b>는 몇 달 흐름(모멘텀 125일)이에요.</p>
     <p>맨 위 세 칸은 <b>같은 기간끼리만</b> 견준 결과예요(강 2점, 약 1점, 한쪽이 두 배 이상이면 우세). 단기는 상승인데 추세는 하락처럼 기간마다 답이 다를 수 있고, 그게 정상이에요. 서로 반박하는 게 아니라 다른 질문에 대한 답이에요.</p>
     <p>자료마다 나오는 날이 달라서(공매도 잔고는 2영업일, 대차는 1영업일 늦음) 기준일이 다른 항목은 날짜를 붙였어요.</p>
@@ -489,6 +503,20 @@
 
 <!-- 지수와 업종은 market.json이 있을 때만 보여요 -->
 <div class="idx-row" id="idxRow" hidden></div>
+
+<!-- 시장 폭은 market.json에 breadth가 있을 때만 보여요 -->
+<div id="brArea" hidden>
+  <h2>시장 폭 · 오른 종목 vs 내린 종목<span class="venue" title="넥스트레이드(NXT) 거래는 빠진 숫자예요">KRX 기준</span></h2>
+  <div class="card" id="brCard"></div>
+  <p class="note" id="brNote"></p>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p>지수는 삼성전자·하이닉스 몇 종목만 올라도 오르지만, <b>폭</b>은 시장 전체가 같이 가는지를 보여 줘요. 빨강은 오른 종목, 파랑은 내린 종목, 회색은 보합이에요(거래정지 종목은 뺐어요).</p>
+    <p>아래 기둥은 최근 10거래일의 <b>오른 종목 비율</b>이에요. 점선이 50%이고, 기둥 아래 숫자는 그날 지수 등락이에요. 기둥 색은 지수 방향이라, <b>빨간 기둥이 점선 아래</b>면 지수는 올랐는데 대부분 종목은 내린 날이에요.</p>
+    <p>판정 기준: 지수 +0.5% 넘게 올랐는데 오른 종목 45% 미만이면 <b class="sell">좁은 상승</b>, 지수가 내렸고 오른 종목 20% 이하면 <b class="sell">넓은 하락</b>, 지수가 내렸는데 오른 종목 55% 이상이면 <b class="buy">하락 속 폭 버팀</b>, 75% 이상 오르면 <b class="buy">넓은 상승</b>이에요. 5일 동안 지수가 1% 넘게 올랐는데 평균 폭이 45% 미만이면(또는 반대) <b>다이버전스</b>로 따로 표시해요.</p>
+    <p>장 마감 숫자라 장중 흐름은 안 보여요. 12/4는 오전 9시 391/404에서 마감 126/760까지 좁아졌는데, 여기엔 마지막 숫자만 남아요. 공포·탐욕의 '시장 폭'은 10일 평균이라 느리고, 이 카드는 오늘 하루를 봐요.</p>
+  </details>
+</div>
 
 <!-- 공포·탐욕 지수는 fear_greed.json이 있을 때만 보여요 -->
 <div id="fgArea" hidden>
@@ -972,6 +1000,8 @@ fetch("market.json?t=" + Date.now())
     });
     row.hidden = m.indices.length === 0;
 
+    if(m.breadth && m.breadth.days && m.breadth.days.length) renderBreadth(m.breadth);
+
     if(m.sectors.length){
       makeTabs("secTabs", [{key:"d1", label:"1일"}, {key:"w1", label:"1주"}],
                key => { secKey = key; renderSectors(); });
@@ -983,6 +1013,64 @@ fetch("market.json?t=" + Date.now())
     }
   })
   .catch(() => { /* market.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
+
+// ───────────────────────── 시장 폭 ─────────────────────────
+const BR_MARKETS = [["kospi", "코스피"], ["kosdaq", "코스닥"]];
+const BR_COLS = 10;          // 기둥을 며칠치 보여 줄지
+function brRatio(x){ const n = x.up + x.down; return n ? x.up / n : 0.5; }
+
+function renderBreadth(b){
+  const card = document.getElementById("brCard");
+  card.innerHTML = "";
+  const last = b.days[b.days.length - 1];
+  BR_MARKETS.forEach(([key, label]) => {
+    const t = last[key];
+    if(!t) return;
+    const row = el("div", "br-row");
+    const top = el("div", "br-top");
+    const left = el("span");
+    left.append(el("b", "", label + " "), el("span", "buy", "상승 " + t.up), " · ",
+                el("span", "sell", "하락 " + t.down), " · 보합 " + t.flat);
+    const right = el("span");
+    right.append(el("b", cls(brRatio(t) - 0.5), Math.round(brRatio(t) * 100) + "%"));
+    if(t.d1 !== undefined) right.append(" · 지수 ", el("span", cls(t.d1), signed(t.d1)));
+    top.append(left, right);
+    const total = t.up + t.down + t.flat || 1;
+    const bar = el("div", "br-bar");
+    [["u", t.up], ["f", t.flat], ["d", t.down]].forEach(([c, v]) => {
+      const s = el("div", c); s.style.width = (v / total * 100) + "%"; bar.appendChild(s);
+    });
+    row.append(top, bar);
+
+    // 최근 10일 기둥: 높이 = 오른 종목 비율, 색 = 지수 방향
+    const days = b.days.filter(x => x[key]).slice(-BR_COLS);
+    const cols = el("div", "br-cols"), lab = el("div", "br-lab"), dt = el("div", "br-lab");
+    days.forEach(x => {
+      const v = x[key], c = el("div", "br-col");
+      c.style.height = Math.max(2, brRatio(v) * 64) + "px";
+      c.style.background = (v.d1 || 0) >= 0 ? "var(--buy)" : "var(--sell)";
+      c.style.opacity = brRatio(v) < 0.5 === (v.d1 || 0) >= 0 ? "1" : ".45";   // 지수와 폭이 엇갈린 날은 진하게
+      c.title = mdText(x.date) + " 오른 종목 " + Math.round(brRatio(v) * 100) + "% · 지수 " + (v.d1 !== undefined ? signed(v.d1) : "-");
+      cols.appendChild(c);
+      lab.appendChild(el("div", v.d1 !== undefined ? cls(v.d1) : "", v.d1 !== undefined ? (v.d1 > 0 ? "+" : "") + v.d1.toFixed(1) : ""));
+      dt.appendChild(el("div", "", mdText(x.date)));
+    });
+    if(days.length > 1) row.append(cols, lab, dt);
+
+    ((b.judge || {})[key] || []).forEach(j => {
+      const line = el("div", "br-j");
+      line.append(el("span", j.side > 0 ? "buy" : "sell", (j.side > 0 ? "▲ " : "▼ ") + (j.strong ? "[강] " : "")),
+                  el("span", "", j.text), tagEl("calc"));
+      line.appendChild(el("div", "why", j.why));
+      row.appendChild(line);
+    });
+    card.appendChild(row);
+  });
+  document.getElementById("brNote").textContent = "기준일 " + prettyDate(last.date) +
+    ". 장 마감 기준이에요. 진하게 칠한 기둥은 지수 방향과 폭이 엇갈린 날이에요. " +
+    "판정 문장이 없으면 특별한 신호가 없는 날이에요.";
+  document.getElementById("brArea").hidden = false;
+}
 
 // ───────────────────────── 다가오는 일정 ─────────────────────────
 const EVT_WEEKS = 6;                       // 앞으로 몇 주를 보여 줄지
@@ -2270,8 +2358,12 @@ function buildSummary([fg, mk, fut, hg, sg, mc, th]){
     });
   }
 
-  // ② 업종 폭과 쏠림
-  if(mk && mk.sectors && mk.sectors.length){
+  // ② 시장 폭: 전 종목 상승/하락 판정이 있으면 그걸 쓰고, 없으면 예전처럼 업종 수로 봐요 (같은 걸 두 번 세지 않게)
+  const brJ = mk && mk.breadth && mk.breadth.judge ? mk.breadth.judge.kospi : null;
+  const brDate = mk && mk.breadth && mk.breadth.days && mk.breadth.days.length ? mk.breadth.days[mk.breadth.days.length - 1].date : null;
+  if(brJ) brJ.forEach(j => add(j.side, "시장 폭", j.text + when(brDate), j.strong, j.why,
+                               j.span === "week" ? "weeks" : "day", j.span === "week" ? "5일" : null, "calc", "KRX"));
+  else if(mk && mk.sectors && mk.sectors.length){
     const n = mk.sectors.length, nUp = mk.sectors.filter(x => x.d1 > 0).length, r = nUp / n;
     const kospi = (mk.indices || []).find(x => x.name === "코스피");
     if(kospi && kospi.d1 > 1 && r < 0.5)
