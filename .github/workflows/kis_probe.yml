@@ -1,0 +1,20 @@
+name: 한투 API 시험 (수동 실행 전용)
+
+on:
+  workflow_dispatch: {}        # Actions 탭에서 손으로만 돌려요. 아무것도 저장·커밋하지 않아요.
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 프로그램매매 KRX · NXT · 통합 받아 보기
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+        run: python kis_probe.py
