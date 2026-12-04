@@ -95,6 +95,22 @@
   .br-j{padding:7px 0; font-size:13.5px; border-top:1px solid var(--line);}
   .br-j .why{font-size:12px; color:var(--sub);}
 
+  /* 오늘의 기준선 · 채점 */
+  .pl-q{padding:10px 0; font-size:14.5px; border-bottom:1px solid var(--line);}
+  .pl-q .ans{font-weight:700; font-size:16px;}
+  .pl-lv{display:grid; grid-template-columns:auto 1fr auto; gap:3px 10px; padding:9px 0; font-size:13.5px;
+         border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums;}
+  .pl-lv .n{text-align:right; font-weight:700;}
+  .pl-lv .s{color:var(--sub); font-size:12px;}
+  .pl-lv .cur{background:var(--track); border-radius:4px;}
+  .pl-rs{font-size:12.5px; color:var(--sub); padding:6px 0 9px; border-bottom:1px solid var(--line);}
+  .pl-log{display:grid; grid-template-columns:42px 52px 58px 1fr; gap:4px 8px; padding:9px 0; font-size:13px;
+          font-variant-numeric:tabular-nums; align-items:baseline;}
+  .pl-log .h{color:var(--sub); font-size:11.5px;}
+  .pl-log .ev{color:var(--sub); font-size:12px;}
+  .mk-hit{color:#15803d; font-weight:700;} .mk-miss{color:#b91c1c; font-weight:700;} .mk-pass{color:var(--sub);}
+  .pl-sc{padding:9px 0; font-size:13.5px; border-top:1px solid var(--line);}
+
   /* 업종 한 줄: 이름 | 가운데가 0인 막대 | 등락률 */
   .sec{display:grid; grid-template-columns:104px 1fr 58px; gap:8px; align-items:center;
        padding:7px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
@@ -515,6 +531,21 @@
     <p>아래 기둥은 최근 10거래일의 <b>오른 종목 비율</b>이에요. 점선이 50%이고, 기둥 아래 숫자는 그날 지수 등락이에요. 기둥 색은 지수 방향이라, <b>빨간 기둥이 점선 아래</b>면 지수는 올랐는데 대부분 종목은 내린 날이에요.</p>
     <p>판정 기준: 지수 +0.5% 넘게 올랐는데 오른 종목 45% 미만이면 <b class="sell">좁은 상승</b>, 지수가 내렸고 오른 종목 20% 이하면 <b class="sell">넓은 하락</b>, 지수가 내렸는데 오른 종목 55% 이상이면 <b class="buy">하락 속 폭 버팀</b>, 75% 이상 오르면 <b class="buy">넓은 상승</b>이에요. 5일 동안 지수가 1% 넘게 올랐는데 평균 폭이 45% 미만이면(또는 반대) <b>다이버전스</b>로 따로 표시해요.</p>
     <p>장 마감 숫자라 장중 흐름은 안 보여요. 12/4는 오전 9시 391/404에서 마감 126/760까지 좁아졌는데, 여기엔 마지막 숫자만 남아요. 공포·탐욕의 '시장 폭'은 10일 평균이라 느리고, 이 카드는 오늘 하루를 봐요.</p>
+  </details>
+</div>
+
+<!-- 오늘의 기준선 · 채점은 plan.json이 있을 때만 보여요 -->
+<div id="plArea" hidden>
+  <h2>다음 거래일 기준선 · 자동 채점</h2>
+  <div class="card" id="plCard"></div>
+  <p class="note" id="plNote"></p>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p>매일 저녁 <b>"다음 거래일에 코스피가 상승 마감할까?"</b>를 미리 정해 두고, 그날 장이 끝나면 저절로 채점해요. 다음 날 아침 9시(개장)가 지나면 답이 잠겨서 바꿀 수 없어요. 장이 끝난 뒤 그럴듯한 선을 새로 갖다 붙이지 않으려는 장치예요.</p>
+    <p><b>답</b>은 대시보드 판정을 점수로 모아 정해요: 시장 폭 판정, 외국인 선물·공매도 요인, 매크로 역풍(강 2점, 약 1점). '해석' 꼬리표가 붙은 짐작은 빼요. 한쪽이 2점 이상이고 반대쪽의 두 배 이상이면 그쪽으로 답하고, 아니면 <b>보류</b>예요. 보류는 적중률에 넣지 않아요.</p>
+    <p><b>기준선</b>은 그날 고가·저가·종가로 계산하는 피벗이에요. 중심선 P = (고+저+종)÷3, 위 기준선 R1 = 2P−저가, 아래 기준선 S1 = 2P−고가. 누가 계산해도 같은 값이 나와요. 큰 기준은 최근 20거래일 최저 종가예요.</p>
+    <p><b>채점</b>은 종가 방향만 보지 않아요. 장중에 R1을 넘었다가 되밀렸는지, S1을 깼다가 회복했는지도 남겨요. 장중에 조건이 맞았던 날을 종가만으로 '해당 없음' 처리하지 않으려는 거예요.</p>
+    <p><b>적중률은 비교 기준과 같이 봐야 해요.</b> '늘 상승이라고 답하기'와 '오늘 방향 그대로 따라가기'보다 높지 않으면 판정 점수가 쓸모없다는 뜻이에요. 30건 넘게 쌓이기 전엔 우연과 구별하기 어려워요.</p>
   </details>
 </div>
 
@@ -1071,6 +1102,89 @@ function renderBreadth(b){
     "판정 문장이 없으면 특별한 신호가 없는 날이에요.";
   document.getElementById("brArea").hidden = false;
 }
+
+// ───────────────────────── 다음 거래일 기준선 · 채점 ─────────────────────────
+const PL_ANS = {up: "▲ 상승 마감", down: "▼ 하락 마감", pass: "보류"};
+const PL_MARK = {hit: "맞음", miss: "틀림", pass: "보류"};
+function nf(v){ return v.toLocaleString("ko-KR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+function renderPlan(d){
+  const card = document.getElementById("plCard");
+  card.innerHTML = "";
+  const cur = d.plans[d.plans.length - 1];
+  const locked = new Date() >= new Date(cur.lock_at.replace(" ", "T") + ":00+09:00");
+
+  // ① 질문과 답
+  const q = el("div", "pl-q");
+  q.append(el("span", "", "다음 거래일 상승 마감할까? → "),
+           el("span", "ans " + (cur.answer === "up" ? "buy" : cur.answer === "down" ? "sell" : ""), PL_ANS[cur.answer]),
+           tagEl("calc"));
+  q.appendChild(el("div", "note", "점수 상승 " + cur.lean.up + " · 하락 " + cur.lean.down +
+                   (locked ? " · 잠김 (" + cur.lock_at.slice(5) + ")" : " · " + cur.lock_at.slice(5) + "에 잠겨요")));
+  card.appendChild(q);
+  if(cur.lean.reasons.length){
+    const rs = el("div", "pl-rs");
+    cur.lean.reasons.forEach((r, k) => {
+      if(k) rs.appendChild(el("br"));
+      rs.append(el("span", r.side > 0 ? "buy" : "sell", (r.side > 0 ? "▲" : "▼") + r.pts + " "), r.src + " · " + r.text);
+    });
+    card.appendChild(rs);
+  }
+
+  // ② 기준선: 위에서 아래로, 기준일 종가 위치도 같이
+  const lv = cur.levels, g = el("div", "pl-lv");
+  [["R1", lv.r1, "넘어서 마감하면 반등 확인"], ["P", lv.p, "중심선 · 위/아래 마감"],
+   ["종가", cur.base_close, mdText(cur.base_date) + " 마감"], ["S1", lv.s1, "깨고 마감하면 하락 연장"],
+   ["20일 저점", lv.low20, "최근 20일 최저 종가"]]
+    .sort((a, b) => b[1] - a[1])
+    .forEach(([k, v, s]) => {
+      const c = k === "종가" ? " cur" : "";
+      g.append(el("b", c, k), el("span", "s" + c, s), el("span", "n" + c, nf(v)));
+    });
+  card.appendChild(g);
+
+  // ③ 채점 기록 (최근 10건, 최신이 위)
+  const done = d.plans.filter(p => p.result).slice(-10).reverse();
+  if(done.length){
+    const log = el("div", "pl-log");
+    ["날짜", "답", "결과", "장중"].forEach(h => log.appendChild(el("div", "h", h)));
+    done.forEach(p => {
+      const r = p.result;
+      log.append(el("div", "", mdText(r.date)),
+                 el("div", p.answer === "up" ? "buy" : p.answer === "down" ? "sell" : "", PL_ANS[p.answer].replace(" 마감", "")),
+                 el("div", "", ""),
+                 el("div", "ev", r.events.join(" · ")));
+      const res = log.children[log.children.length - 2];
+      res.append(el("span", "mk-" + r.mark, PL_MARK[r.mark]), " ", el("span", cls(r.d1), (r.d1 > 0 ? "+" : "") + r.d1.toFixed(1)));
+    });
+    card.appendChild(log);
+  }
+
+  // ④ 적중률 vs 비교 기준, 기준선 신뢰도
+  const sc = d.score, ls = d.levels_stat, box = el("div", "pl-sc");
+  if(sc.called)
+    box.append(el("b", "", "적중 " + sc.hit + "/" + sc.called + " (" + sc.rate + "%)"),
+               " · 늘 상승이라 답하면 " + sc.always_up + "% · 오늘 방향 따라가면 " + (sc.follow ?? "-") + "%" +
+               (sc.passed ? " · 보류 " + sc.passed + "건" : ""));
+  else box.append(el("b", "", "아직 채점된 답이 없어요"), " · 다음 거래일 장이 끝나면 첫 채점이 나와요");
+  if(ls && ls.days){
+    box.appendChild(el("div", "note",
+      "기준선 신뢰도(지난 " + ls.days + "거래일): 다음 날 종가가 S1~R1 안에 머문 날 " + ls.inside + "% · " +
+      "장중 R1 터치 " + ls.touch_r1 + "%(그중 R1 아래로 되밀림 " + (ls.r1_fail ?? "-") + "%) · " +
+      "장중 S1 터치 " + ls.touch_s1 + "%(그중 S1 위로 회복 " + (ls.s1_save ?? "-") + "%)"));
+  }
+  box.appendChild(tagEl("calc"));
+  card.appendChild(box);
+
+  document.getElementById("plNote").textContent = "기준일 " + prettyDate(cur.base_date) + " · " + d.updated + " 갱신. " +
+    "피벗과 점수로 자동으로 낸 답이라 예측이 아니라 '대시보드 판정이 맞는지' 재는 장치예요.";
+  document.getElementById("plArea").hidden = false;
+}
+
+fetch("plan.json?t=" + Date.now())
+  .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
+  .then(d => { if(d.plans && d.plans.length) renderPlan(d); })
+  .catch(() => { /* plan.json이 아직 없으면 숨겨 둬요 */ });
 
 // ───────────────────────── 다가오는 일정 ─────────────────────────
 const EVT_WEEKS = 6;                       // 앞으로 몇 주를 보여 줄지
