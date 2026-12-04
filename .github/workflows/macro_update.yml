@@ -36,11 +36,32 @@ jobs:
           done
           exit 1
 
+      - name: 오늘의 기준선 출제 · 채점
+        # 시장 폭(19:40)·선물(20:20)·매크로 판정이 다 나온 뒤라 여기서 돌려요. 실패해도 매크로 결과는 저장해요.
+        if: always()
+        continue-on-error: true
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          # 다른 워크플로가 방금 올린 market.json·hedge.json을 받아 와요 (아직 커밋 안 한 macro.json은 잠시 치워 둬요)
+          git pull --rebase --autostash || true
+          for i in 1 2 3; do
+            python plan.py && exit 0
+            echo "실패 ($i/3), 2분 뒤 재시도"
+            sleep 120
+          done
+          exit 1
+
       - name: 결과 커밋
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add macro.json
+          if [ -f plan.json ]; then git add plan.json; fi
           git commit -m "외국인 매크로 역풍 업데이트" || { echo "변경 없음"; exit 0; }
           # 다른 워크플로가 비슷한 시각에 커밋하면 push 가 거절될 수 있어서, 받아서 다시 올리기를 3번까지 해요
           for i in 1 2 3; do
