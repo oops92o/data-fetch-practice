@@ -145,9 +145,12 @@ def build_indices(idx):
         chg = (close / prev - 1) * 100
         hi = (high / prev - 1) * 100
         fade = max(0.0, hi - chg)
-        out.append({"name": name, "date": d, "close": round(close, 2), "d1": round(chg, 2),
-                    "high": round(hi, 2), "fade": round(fade, 2),
-                    "fade_big": fade_flag(hi, fade, INDEX_FADE_BIG)})
+        item = {"name": name, "date": d, "close": round(close, 2), "d1": round(chg, 2),
+                "high": round(hi, 2), "fade": round(fade, 2),
+                "fade_big": fade_flag(hi, fade, INDEX_FADE_BIG)}
+        if len(rows) > WEEK:                   # 1주 등락: 테마의 '시장 대비'를 재는 기준
+            item["w1"] = round((close / rows[-1 - WEEK][2] - 1) * 100, 2)
+        out.append(item)
     return out
 
 

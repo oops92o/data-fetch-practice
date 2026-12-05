@@ -23,6 +23,10 @@ MAIN_INDICES = [
 
 MEMBERS_TOP = 15   # 업종마다 시가총액 상위 몇 종목까지 담을지
 
+# 쏠림: 지수 등락 중 이 종목들이 차지한 몫 (삼성전자, SK하이닉스)
+HEAVY = [("005930", "삼성전자"), ("000660", "SK하이닉스")]
+MOVERS_TOP = 5     # 지수를 가장 많이 움직인 종목 몇 개를 보여 줄지
+
 # 업종 목록에서 뺄 이름. 업종이 아니라 여러 업종을 묶은 큰 분류라서 뺍니다.
 SKIP_SECTORS = {"제조업", "제조"}
 
@@ -307,6 +311,37 @@ def judge_breadth(days, key="kospi"):
     return out
 
 
+def concentration(quotes):
+    """지수 등락을 종목별 '기여'로 나눠요. 기여 = 어제 시가총액 × 오늘 등락률.
+    코스피는 실제로는 유동주식 기준이라 이 계산은 시가총액으로 낸 어림값이에요.
+    돌려주는 것: 추정 지수 등락, 무거운 두 종목의 기여(%p)와 몫(%), 두 종목을 뺀 나머지 등락, 기여 상위 종목."""
+    prev = {}
+    for t, q in quotes.items():
+        if q.get("cap", 0) > 0 and q.get("d1") is not None and q["d1"] > -100:
+            prev[t] = q["cap"] / (1 + q["d1"] / 100)          # 어제 시가총액
+    total = sum(prev.values())
+    if total <= 0:
+        return None
+    contrib = {t: prev[t] * quotes[t]["d1"] / 100 for t in prev}    # 원 단위 기여
+    est = sum(contrib.values()) / total * 100
+    heavy = [t for t, _ in HEAVY if t in prev]
+    h_pp = sum(contrib[t] for t in heavy) / total * 100
+    rest_prev = total - sum(prev[t] for t in heavy)
+    ex = (sum(contrib.values()) - sum(contrib[t] for t in heavy)) / rest_prev * 100 if rest_prev > 0 else None
+    movers = sorted(contrib, key=lambda t: abs(contrib[t]), reverse=True)[:MOVERS_TOP]
+    return {
+        "est_d1": round(est, 2),
+        "heavy": [{"ticker": t, "name": n, "d1": round(quotes[t]["d1"], 2),
+                   "pp": round(contrib[t] / total * 100, 2)} for t, n in HEAVY if t in prev],
+        "heavy_pp": round(h_pp, 2),
+        "heavy_share": round(h_pp / est * 100) if abs(est) >= 0.1 else None,   # 지수 등락 중 두 종목 몫(%)
+        "ex_heavy_d1": round(ex, 2) if ex is not None else None,              # 두 종목을 뺀 나머지의 등락
+        "weight": round(sum(prev[t] for t in heavy) / total * 100, 1),       # 두 종목의 시가총액 비중
+        "movers": [{"ticker": t, "d1": round(quotes[t]["d1"], 2),
+                    "pp": round(contrib[t] / total * 100, 2)} for t in movers],
+    }
+
+
 def attach_breadth(result, days):
     result["breadth"] = {
         "days": days,
@@ -345,6 +380,19 @@ if __name__ == "__main__":
     try:
         members, quotes, names = fetch_members(days, [s["name"] for s in result["sectors"]])
         attach_members(result, members, quotes, names)
+        conc = concentration(quotes)
+        if conc:
+            from pykrx import stock
+            for m in conc["movers"]:
+                if m["ticker"] not in names:
+                    try:
+                        names[m["ticker"]] = stock.get_market_ticker_name(m["ticker"])
+                    except Exception:
+                        names[m["ticker"]] = m["ticker"]
+                m["name"] = names[m["ticker"]]
+            conc["date"] = result["date"]
+            result["concentration"] = conc
+            print("  쏠림: 추정 등락", conc["est_d1"], "· 두 종목", conc["heavy_pp"], "%p · 나머지", conc["ex_heavy_d1"])
     except Exception as e:
         print("  구성 종목 단계를 건너뜁니다:", e)
 

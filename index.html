@@ -179,6 +179,8 @@
   .fg-warn{font-size:13px; margin-top:10px; line-height:1.55;}
   .fg-grp{font-size:12px; font-weight:700; color:var(--sub); padding:9px 0 1px;}
   .fg-split .box.dim .v{opacity:.45;}
+  .conc{border-top:1px dashed var(--line); margin-top:10px; padding-top:9px; font-size:13.5px; line-height:1.6;}
+  .conc .mv{font-size:12px; color:var(--sub); margin-top:3px;}
   .fg-split .box.dim .l{color:#d97706; opacity:1;}
 
   /* 공시 한 줄: [분류] 회사 / 제목 */
@@ -542,7 +544,8 @@
     <p>지수는 삼성전자·하이닉스 몇 종목만 올라도 오르지만, <b>폭</b>은 시장 전체가 같이 가는지를 보여 줘요. 빨강은 오른 종목, 파랑은 내린 종목, 회색은 보합이에요(거래정지 종목은 뺐어요).</p>
     <p>아래 기둥은 최근 10거래일의 <b>오른 종목 비율</b>이에요. 점선이 50%이고, 기둥 아래 숫자는 그날 지수 등락이에요. 기둥 색은 지수 방향이라, <b>빨간 기둥이 점선 아래</b>면 지수는 올랐는데 대부분 종목은 내린 날이에요.</p>
     <p>판정 기준: 지수 +0.5% 넘게 올랐는데 오른 종목 45% 미만이면 <b class="sell">좁은 상승</b>, 지수가 내렸고 오른 종목 20% 이하면 <b class="sell">넓은 하락</b>, 지수가 내렸는데 오른 종목 55% 이상이면 <b class="buy">하락 속 폭 버팀</b>, 75% 이상 오르면 <b class="buy">넓은 상승</b>이에요. 5일 동안 지수가 1% 넘게 올랐는데 평균 폭이 45% 미만이면(또는 반대) <b>다이버전스</b>로 따로 표시해요.</p>
-    <p>장 마감 숫자라 장중 흐름은 안 보여요. 12/4는 오전 9시 391/404에서 마감 126/760까지 좁아졌는데, 여기엔 마지막 숫자만 남아요. 공포·탐욕의 '시장 폭'은 10일 평균이라 느리고, 이 카드는 오늘 하루를 봐요.</p>
+    <p>장 마감 숫자라 장중 흐름은 안 보여요. 아침엔 넓게 오르다 오후에 좁아진 날도 여기엔 마감 숫자만 남아요. 공포·탐욕의 '시장 폭'은 10일 평균이라 느리고, 이 카드는 오늘 하루를 봐요.</p>
+    <p><b>쏠림</b>은 "지수를 누가 움직였나"예요. 종목마다 어제 시가총액 × 오늘 등락률로 지수 등락에 보탠 몫(%p)을 계산해요. 폭이 "몇 종목이 올랐나"라면, 쏠림은 삼성전자·SK하이닉스 두 종목이 지수 등락의 얼마를 만들었는지, 두 종목을 빼면 나머지는 어땠는지를 보여 줘요. 실제 코스피는 유동주식 기준이라 이 계산은 시가총액으로 낸 어림값이고, 추정 등락이 실제 지수와 조금 다를 수 있어요.</p>
   </details>
 </div>
 
@@ -591,6 +594,7 @@
   <details class="how">
     <summary>읽는 법</summary>
     <p><b>테마 묶음</b>은 KRX 공식 업종 대신 직접 고른 종목 묶음이에요. '전기전자' 업종에는 반도체·전력기기·부품이 섞여 있어서 전력기기만 크게 오른 날을 못 잡거든요. 묶음 목록은 저장소의 <code>theme_list.json</code>에서 이름과 종목 코드만 고치면 바뀌어요.</p>
+    <p>'1주' 칸 아래 작은 글씨는 <b>코스피 대비</b>예요. 코스피가 크게 오른 주에는 거의 모든 묶음이 올라 보이는데, 코스피보다 더 오른 묶음(＋)이 진짜 주도 테마예요.</p>
     <p>등락은 묶음 안 종목들의 <b>중앙값</b>이에요. 한가운데 종목의 등락이라 한 종목만 튀어도 끌려가지 않아요. 종목이 둘뿐인 묶음(메모리)은 두 종목 평균과 같아요.</p>
     <p><b>고점 대비 반납</b> = 장중 고점 등락 − 종가 등락이에요. 고점 +25.6% → 종가 +20.1%면 5.5%p 반납이에요. 많이 내줄수록 장 막판까지 사는 힘이 약했다는 뜻이에요. 묶음은 반납이 2%p 넘고 고점 상승분의 40% 넘으면, 지수는 1%p 넘으면 <span class="fw">반납 큼</span>으로 표시해요. 며칠 이어지면 주도 테마의 힘이 빠지는 신호로 봐요.</p>
   </details>
@@ -996,8 +1000,13 @@ function renderThemes(){
         ? "고점 " + s1(x.high) + "% · 반납 " + pp(x.fade) + (big ? (x.fade_run > 1 ? " · " + x.fade_run + "일째" : " 큼") : "")
         : "고점도 마이너스";
       name.appendChild(el("span", "sub" + (big ? " fw" : ""), sub));
-    } else if(x.streak && Math.abs(x.streak) >= 2){
-      name.appendChild(el("span", "sub", Math.abs(x.streak) + "일 연속 " + (x.streak > 0 ? "상승" : "하락")));
+    } else {
+      // 1주: 코스피보다 얼마나 더/덜 올랐나 (시장 따라 오른 것과 진짜 주도를 가르는 칸)
+      const kw = ((THEMES.indices || []).find(i => i.name === "코스피") || {}).w1;
+      const parts = [];
+      if(kw !== undefined && kw !== null) parts.push("코스피 대비 " + (v - kw >= 0 ? "+" : "−") + Math.abs(v - kw).toFixed(1) + "%p");
+      if(x.streak && Math.abs(x.streak) >= 2) parts.push(Math.abs(x.streak) + "일 연속 " + (x.streak > 0 ? "상승" : "하락"));
+      if(parts.length) name.appendChild(el("span", "sub", parts.join(" · ")));
     }
     row.append(name, both, el("div", "amt " + cls(v), signed(v)));
     row.onclick = () => { if(openTh.has(x.name)) openTh.delete(x.name); else openTh.add(x.name); renderThemes(); };
@@ -1046,6 +1055,7 @@ fetch("market.json?t=" + Date.now())
     });
     row.hidden = m.indices.length === 0;
 
+    CONC = m.concentration || null;
     if(m.breadth && m.breadth.days && m.breadth.days.length) renderBreadth(m.breadth);
 
     if(m.sectors.length){
@@ -1064,6 +1074,27 @@ fetch("market.json?t=" + Date.now())
 const BR_MARKETS = [["kospi", "코스피"], ["kosdaq", "코스닥"]];
 const BR_COLS = 10;          // 기둥을 며칠치 보여 줄지
 function brRatio(x){ const n = x.up + x.down; return n ? x.up / n : 0.5; }
+
+// 쏠림: 지수 등락 중 삼성전자·SK하이닉스가 차지한 몫 (market.json의 concentration)
+let CONC = null;
+function concBox(c){
+  const box = el("div", "conc");
+  const names = c.heavy.map(h => h.name).join("·");
+  box.append(el("b", "", "쏠림 "), names + "이 지수 등락 중 ");
+  box.appendChild(el("b", cls(c.heavy_pp), (c.heavy_pp > 0 ? "+" : "") + c.heavy_pp.toFixed(2) + "%p"));
+  if(c.heavy_share !== null && c.heavy_share > 0 && c.heavy_share <= 300) box.append(" (" + c.heavy_share + "%)");
+  if(c.ex_heavy_d1 !== null){
+    box.append(" · 두 종목 빼면 ");
+    box.appendChild(el("b", cls(c.ex_heavy_d1), signed(c.ex_heavy_d1)));
+  }
+  box.appendChild(tagEl("calc"));
+  const flip = c.ex_heavy_d1 !== null && Math.abs(c.est_d1) >= 0.5 && (c.est_d1 > 0) !== (c.ex_heavy_d1 > 0) && Math.abs(c.ex_heavy_d1) >= 0.3;
+  if(flip) box.appendChild(el("div", "fw", "지수와 나머지 종목의 방향이 반대예요. 지수 숫자는 두 종목이 만든 거예요."));
+  box.appendChild(el("div", "mv", "지수를 가장 많이 움직인 종목: " +
+    c.movers.map(m => m.name + " " + (m.pp > 0 ? "+" : "") + m.pp.toFixed(2) + "%p").join(" · ") +
+    " · 두 종목 시가총액 비중 " + c.weight + "%"));
+  return box;
+}
 
 function renderBreadth(b){
   const card = document.getElementById("brCard");
@@ -1111,6 +1142,7 @@ function renderBreadth(b){
       row.appendChild(line);
     });
     card.appendChild(row);
+    if(key === "kospi" && CONC && CONC.date === last.date) card.appendChild(concBox(CONC));
   });
   document.getElementById("brNote").textContent = "기준일 " + prettyDate(last.date) +
     ". 장 마감 기준이에요. 진하게 칠한 기둥은 지수 방향과 폭이 엇갈린 날이에요. " +
@@ -2594,6 +2626,12 @@ function buildSummary([fg, mk, fut, hg, sg, mc, th]){
   // ② 시장 폭: 전 종목 상승/하락 판정이 있으면 그걸 쓰고, 없으면 예전처럼 업종 수로 봐요 (같은 걸 두 번 세지 않게)
   const brJ = mk && mk.breadth && mk.breadth.judge ? mk.breadth.judge.kospi : null;
   const brDate = mk && mk.breadth && mk.breadth.days && mk.breadth.days.length ? mk.breadth.days[mk.breadth.days.length - 1].date : null;
+  const cc = mk && mk.concentration;
+  const brSaid = (brJ || []).some(j => /좁은 상승|폭 버팀/.test(j.text));
+  if(cc && cc.date === brDate && cc.ex_heavy_d1 !== null && !brSaid && Math.abs(cc.est_d1) >= 0.5 &&
+     (cc.est_d1 > 0) !== (cc.ex_heavy_d1 > 0) && Math.abs(cc.ex_heavy_d1) >= 0.3)
+    add(cc.ex_heavy_d1 > 0 ? 1 : -1, "쏠림", "지수 " + signed(cc.est_d1) + "인데 삼성·하이닉스 빼면 " + signed(cc.ex_heavy_d1) + when(cc.date), false,
+        "지수 숫자는 두 종목이 만든 거예요. 나머지 종목은 반대로 움직였어요", "day", null, "calc");
   if(brJ) brJ.forEach(j => add(j.side, "시장 폭", j.text + when(brDate), j.strong, j.why,
                                j.span === "week" ? "weeks" : "day", j.span === "week" ? "5일" : null, "calc", "KRX"));
   else if(mk && mk.sectors && mk.sectors.length){
