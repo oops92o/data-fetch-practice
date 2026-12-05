@@ -1,7 +1,7 @@
 {
  "date": "20261204",
  "week_ago": "20261127",
- "updated": "2026-12-05 12:00",
+ "updated": "2026-12-06 08:25",
  "settings": {
   "week": 5,
   "fade_big": 2.0,
@@ -16,7 +16,8 @@
    "d1": -5.01,
    "high": 2.98,
    "fade": 7.99,
-   "fade_big": true
+   "fade_big": true,
+   "w1": 6.63
   },
   {
    "name": "코스닥",
@@ -25,7 +26,8 @@
    "d1": -5.92,
    "high": 0.47,
    "fade": 6.39,
-   "fade_big": true
+   "fade_big": true,
+   "w1": 0.34
   }
  ],
  "themes": [
