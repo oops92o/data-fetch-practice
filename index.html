@@ -137,6 +137,16 @@
 
   /* 테마 묶음: 이름 아래 작은 줄에 고점·반납 */
   .sec .sub{display:block; font-size:11px; color:var(--sub); font-weight:400; margin-top:1px; white-space:nowrap;}
+  /* 테마 추세 네 그룹 */
+  .gp{display:inline-block; font-size:10.5px; font-weight:700; border-radius:4px; padding:0 4px; margin-left:4px; vertical-align:1px;}
+  .gp-강세{color:#fff; background:var(--buy);}
+  .gp-유입{color:#fff; background:#d97706;}
+  .gp-약화{color:var(--sub); background:var(--track);}
+  .gp-약세{color:#fff; background:var(--sell);}
+  .sec.th .name{white-space:normal; overflow:visible; text-overflow:clip;}
+  .th-grp{font-size:12.5px; font-weight:700; padding:10px 0 2px; border-top:1px solid var(--line); margin-top:4px;}
+  .th-grp:first-child{border-top:0; margin-top:0;}
+  .th-grp .d{font-weight:400; color:var(--sub); margin-left:6px;}
   .sec.th{grid-template-columns:136px 1fr 62px;}
   .fw{color:#d97706 !important; font-weight:600;}
   .th-idx{font-size:13px; margin:2px 0 8px; line-height:1.7;}
@@ -595,6 +605,7 @@
     <summary>읽는 법</summary>
     <p><b>테마 묶음</b>은 KRX 공식 업종 대신 직접 고른 종목 묶음이에요. '전기전자' 업종에는 반도체·전력기기·부품이 섞여 있어서 전력기기만 크게 오른 날을 못 잡거든요. 묶음 목록은 저장소의 <code>theme_list.json</code>에서 이름과 종목 코드만 고치면 바뀌어요.</p>
     <p>묶음 이름 아래 <b>코스피 대비</b>는 같은 기간 코스피보다 몇 %p 더(＋)/덜(−) 움직였는지예요. '1주'에선 코스피가 크게 오른 주에 진짜 주도 테마(＋가 큰 묶음)를 가르고, '1일'에선 급락일에 버틴 묶음(−5%인 날 −1%면 ＋4%p)을 보여 줘요.</p>
+    <p><b>추세</b> 탭은 1개월(20거래일)·3개월(60거래일) 코스피 대비로 묶음을 네 그룹에 나눠요: <span class="gp gp-강세">강세</span> 둘 다 ＋, <span class="gp gp-유입">유입</span> 1개월만 ＋(그동안 약했다가 최근 돈이 들어옴), <span class="gp gp-약화">약화</span> 3개월만 ＋(강했다가 최근 힘이 빠짐), <span class="gp gp-약세">약세</span> 둘 다 −. 막대는 1개월 코스피 대비예요. 같은 그룹을 며칠째 지키는지 세고, '유입'을 5거래일 넘게 지키면 <b>지켜볼 후보</b>로 표시해요. 한쪽이 ±1%p 안이면 '경계'라 그룹이 쉽게 바뀔 수 있어요. 1일·1주 탭의 묶음 이름 옆 작은 표시도 이 그룹이에요. 묶음 구성은 지금 기준으로 고른 종목이라, 3개월 전 기록이 없는 종목(최근 상장 등)은 추세 계산에서 빠져요.</p>
     <p>등락은 묶음 안 종목들의 <b>중앙값</b>이에요. 한가운데 종목의 등락이라 한 종목만 튀어도 끌려가지 않아요. 종목이 둘뿐인 묶음(메모리)은 두 종목 평균과 같아요.</p>
     <p><b>고점 대비 반납</b> = 장중 고점 등락 − 종가 등락이에요. 고점 +25.6% → 종가 +20.1%면 5.5%p 반납이에요. 많이 내줄수록 장 막판까지 사는 힘이 약했다는 뜻이에요. 묶음은 반납이 2%p 넘고 고점 상승분의 40% 넘으면, 지수는 1%p 넘으면 <span class="fw">반납 큼</span>으로 표시해요. 며칠 이어지면 주도 테마의 힘이 빠지는 신호로 봐요.</p>
   </details>
@@ -978,14 +989,33 @@ function themeMembers(x){
   return box;
 }
 
+// 추세 네 그룹: 1개월·3개월 코스피 대비 부호 (미국 섹터 로테이션 트래커와 같은 방식)
+const TH_GROUPS = [["강세", "꾸준한 강세", "1개월·3개월 모두 코스피보다 강해요"],
+                   ["유입", "최근 유입", "그동안 약했는데 최근 1개월은 코스피보다 강해요 (로테이션 후보)"],
+                   ["약화", "주도력 약화", "3개월로는 강했지만 최근 1개월은 코스피보다 약해요"],
+                   ["약세", "꾸준한 약세", "1개월·3개월 모두 코스피보다 약해요"]];
+const pp1 = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%p";
+
 function renderThemes(){
   const host = document.getElementById("thList");
   host.innerHTML = "";
   [...document.getElementById("thTabs").children].forEach(b => b.className = (b.dataset.key === thKey ? "on" : ""));
-  const rows = THEMES.themes.filter(x => x[thKey] !== null && x[thKey] !== undefined)
-                            .sort((a, b) => b[thKey] - a[thKey]);
+  const trend = thKey === "rel1";
+  const order = g => TH_GROUPS.findIndex(x => x[0] === g);
+  const rows = THEMES.themes.filter(x => x[thKey] !== null && x[thKey] !== undefined && (!trend || x.group))
+                            .sort(trend ? (a, b) => order(a.group) - order(b.group) || (b.group_days || 0) - (a.group_days || 0) || b.rel1 - a.rel1
+                                        : (a, b) => b[thKey] - a[thKey]);
   const max = Math.max(...rows.map(x => Math.abs(x[thKey])), 0.01);
+  let lastGroup = null;
   rows.forEach(x => {
+    if(trend && x.group !== lastGroup){
+      lastGroup = x.group;
+      const g = TH_GROUPS[order(x.group)];
+      const hd = el("div", "th-grp");
+      hd.append(el("span", "gp gp-" + g[0], g[0]), " " + g[1]);
+      hd.appendChild(el("span", "d", g[2]));
+      host.appendChild(hd);
+    }
     const v = x[thKey], isOpen = openTh.has(x.name);
     const row = el("div", "sec th click" + (isOpen ? " open" : ""));
     const both = el("div", "both");
@@ -995,8 +1025,15 @@ function renderThemes(){
     (v >= 0 ? right : left).appendChild(bar);
     both.append(left, right);
     const name = el("div", "name", x.name);
+    if(!trend && x.group) name.appendChild(el("span", "gp gp-" + x.group, x.group));
     name.appendChild(el("span", "arrow", "▶"));
-    if(thKey === "d1"){
+    if(trend){
+      // 추세: 1개월·3개월 코스피 대비, 같은 그룹을 며칠째 지키는지
+      const near = Math.min(Math.abs(x.rel1), Math.abs(x.rel3)) < 1;      // 한쪽이 ±1%p 안이면 그룹 경계
+      name.appendChild(el("span", "sub", "1개월 " + pp1(x.rel1) + (x.group_days ? " · " + x.group_days + "일째" : "")));
+      name.appendChild(el("span", "sub", "3개월 " + pp1(x.rel3) + (near ? " · 경계" : "")));
+      if(x.watch) name.appendChild(el("span", "sub fw", "지켜볼 후보"));
+    } else if(thKey === "d1"){
       const big = x.fade_big;
       const sub = x.high > 0
         ? "고점 " + s1(x.high) + "% · 반납 " + pp(x.fade) + (big ? (x.fade_run > 1 ? " · " + x.fade_run + "일째" : " 큼") : "")
@@ -1013,7 +1050,7 @@ function renderThemes(){
       if(x.streak && Math.abs(x.streak) >= 2) parts.push(Math.abs(x.streak) + "일 연속 " + (x.streak > 0 ? "상승" : "하락"));
       if(parts.length) name.appendChild(el("span", "sub", parts.join(" · ")));
     }
-    row.append(name, both, el("div", "amt " + cls(v), signed(v)));
+    row.append(name, both, el("div", "amt " + cls(v), trend ? pp1(v) : signed(v)));
     row.onclick = () => { if(openTh.has(x.name)) openTh.delete(x.name); else openTh.add(x.name); renderThemes(); };
     host.appendChild(row);
     if(isOpen) host.appendChild(themeMembers(x));
@@ -1035,7 +1072,9 @@ fetch("themes.json?t=" + Date.now())
       ih.appendChild(el("span", i.fade_big ? "fw" : "", indexFadeText(i)));
     });
     ih.appendChild(tagEl("data"));
-    makeTabs("thTabs", [{key:"d1", label:"1일"}, {key:"w1", label:"1주"}], key => { thKey = key; renderThemes(); });
+    const tabs = [{key:"d1", label:"1일"}, {key:"w1", label:"1주"}];
+    if(t.themes.some(x => x.group)) tabs.push({key:"rel1", label:"추세"});
+    makeTabs("thTabs", tabs, key => { thKey = key; renderThemes(); });
     renderThemes();
     document.getElementById("thNote").textContent = "기준일 " + prettyDate(t.date) +
       ". 묶음 안 종목 등락의 중앙값이에요. 묶음을 누르면 종목별 고점 → 종가가 펼쳐져요." +
