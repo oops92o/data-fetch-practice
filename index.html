@@ -594,7 +594,7 @@
   <details class="how">
     <summary>읽는 법</summary>
     <p><b>테마 묶음</b>은 KRX 공식 업종 대신 직접 고른 종목 묶음이에요. '전기전자' 업종에는 반도체·전력기기·부품이 섞여 있어서 전력기기만 크게 오른 날을 못 잡거든요. 묶음 목록은 저장소의 <code>theme_list.json</code>에서 이름과 종목 코드만 고치면 바뀌어요.</p>
-    <p>'1주' 칸 아래 작은 글씨는 <b>코스피 대비</b>예요. 코스피가 크게 오른 주에는 거의 모든 묶음이 올라 보이는데, 코스피보다 더 오른 묶음(＋)이 진짜 주도 테마예요.</p>
+    <p>묶음 이름 아래 <b>코스피 대비</b>는 같은 기간 코스피보다 몇 %p 더(＋)/덜(−) 움직였는지예요. '1주'에선 코스피가 크게 오른 주에 진짜 주도 테마(＋가 큰 묶음)를 가르고, '1일'에선 급락일에 버틴 묶음(−5%인 날 −1%면 ＋4%p)을 보여 줘요.</p>
     <p>등락은 묶음 안 종목들의 <b>중앙값</b>이에요. 한가운데 종목의 등락이라 한 종목만 튀어도 끌려가지 않아요. 종목이 둘뿐인 묶음(메모리)은 두 종목 평균과 같아요.</p>
     <p><b>고점 대비 반납</b> = 장중 고점 등락 − 종가 등락이에요. 고점 +25.6% → 종가 +20.1%면 5.5%p 반납이에요. 많이 내줄수록 장 막판까지 사는 힘이 약했다는 뜻이에요. 묶음은 반납이 2%p 넘고 고점 상승분의 40% 넘으면, 지수는 1%p 넘으면 <span class="fw">반납 큼</span>으로 표시해요. 며칠 이어지면 주도 테마의 힘이 빠지는 신호로 봐요.</p>
   </details>
@@ -957,6 +957,8 @@ function renderSectors(){
 let THEMES = null, thKey = "d1";
 const openTh = new Set();
 const pp = v => v.toFixed(1) + "%p";
+const kospiOf = t => (t.indices || []).find(i => i.name === "코스피");
+const vsText = (v, base) => (v - base >= 0 ? "+" : "−") + Math.abs(v - base).toFixed(1) + "%p";
 const s1 = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);   // 소수 한 자리, % 없이
 
 function themeMembers(x){
@@ -1000,11 +1002,14 @@ function renderThemes(){
         ? "고점 " + s1(x.high) + "% · 반납 " + pp(x.fade) + (big ? (x.fade_run > 1 ? " · " + x.fade_run + "일째" : " 큼") : "")
         : "고점도 마이너스";
       name.appendChild(el("span", "sub" + (big ? " fw" : ""), sub));
+      // 1일: 코스피보다 더/덜 움직였나 (급락일에 버틴 묶음, 급등일에 앞선 묶음)
+      const kd = (kospiOf(THEMES) || {}).d1;
+      if(kd !== undefined && kd !== null) name.appendChild(el("span", "sub", "코스피 대비 " + vsText(v, kd)));
     } else {
       // 1주: 코스피보다 얼마나 더/덜 올랐나 (시장 따라 오른 것과 진짜 주도를 가르는 칸)
-      const kw = ((THEMES.indices || []).find(i => i.name === "코스피") || {}).w1;
+      const kw = (kospiOf(THEMES) || {}).w1;
       const parts = [];
-      if(kw !== undefined && kw !== null) parts.push("코스피 대비 " + (v - kw >= 0 ? "+" : "−") + Math.abs(v - kw).toFixed(1) + "%p");
+      if(kw !== undefined && kw !== null) parts.push("코스피 대비 " + vsText(v, kw));
       if(x.streak && Math.abs(x.streak) >= 2) parts.push(Math.abs(x.streak) + "일 연속 " + (x.streak > 0 ? "상승" : "하락"));
       if(parts.length) name.appendChild(el("span", "sub", parts.join(" · ")));
     }
