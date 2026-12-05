@@ -23,6 +23,8 @@ from datetime import datetime, timedelta, timezone
 BASE = "https://openapi.koreainvestment.com:9443"    # 실전 도메인 (시세 조회만)
 KST = timezone(timedelta(hours=9))
 KEEP = 20                                             # 며칠치 남길지
+CUTOFF = (20, 10)    # NXT 애프터마켓이 20:00에 끝나요. 그 뒤(20:10)에 받은 숫자면 그날 치는 다 들어온 거예요
+OUT = "nxt.json"
 MARKETS = {"krx": "J", "nxt": "NX"}
 FIELDS = {"all": "whol_smtn_ntby_tr_pbmn", "arb": "arbt_smtn_ntby_tr_pbmn", "nonarb": "nabt_smtn_ntby_tr_pbmn"}
 
@@ -76,11 +78,35 @@ def merge(raw):
     return out[-KEEP:]
 
 
+def last_cutoff(now):
+    """now 이전의 가장 최근 '평일 20:10'. 이 시각 뒤에 받은 숫자면 그날 치는 다 들어와 있어요."""
+    c = now.replace(hour=CUTOFF[0], minute=CUTOFF[1], second=0, microsecond=0)
+    if c > now:
+        c -= timedelta(days=1)
+    while c.weekday() >= 5:                   # 토·일은 장이 없어요
+        c -= timedelta(days=1)
+    return c
+
+
+def already_done(now, path=OUT):
+    """마지막 수집이 가장 최근 마감(평일 20:10) 뒤였으면 다시 받을 게 없어요.
+    한국투자증권은 토큰을 발급할 때마다 문자를 보내서, 예비 실행 때마다 받으면 하루 세 번 문자가 와요."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            upd = datetime.strptime(json.load(f)["updated"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)
+    except (OSError, ValueError, KeyError):
+        return False
+    return upd >= last_cutoff(now)
+
+
 def main():
+    now = datetime.now(KST)
+    if already_done(now) and not os.environ.get("NXT_FORCE"):
+        print("오늘 치 NXT 숫자는 이미 받았어요. 토큰을 받지 않고 건너뛰어요(문자 알림 줄이기).")
+        return
     if not os.environ.get("KIS_APP_KEY") or not os.environ.get("KIS_APP_SECRET"):
         print("KIS_APP_KEY / KIS_APP_SECRET 시크릿이 비어 있어요.")
         sys.exit(2)                           # 재시도해도 소용없는 실패
-    now = datetime.now(KST)
     d1, d2 = (now - timedelta(days=40)).strftime("%Y%m%d"), now.strftime("%Y%m%d")
     tok = token()
     raw = {}
@@ -91,7 +117,7 @@ def main():
     days = merge(raw)
     if not days:
         raise RuntimeError("KRX·NXT 날짜가 맞는 자료가 없어요.")
-    with open("nxt.json", "w", encoding="utf-8") as f:
+    with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "unit": "억 원", "days": days},
                   f, ensure_ascii=False, indent=1)
     t = days[-1]
