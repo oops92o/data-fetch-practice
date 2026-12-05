@@ -147,6 +147,8 @@
   .th-grp{font-size:12.5px; font-weight:700; padding:10px 0 2px; border-top:1px solid var(--line); margin-top:4px;}
   .th-grp:first-child{border-top:0; margin-top:0;}
   .th-grp .d{font-weight:400; color:var(--sub); margin-left:6px;}
+  .sec .sub.less{color:var(--sell); opacity:.8;}
+  .th-ctx{font-size:12.5px; color:var(--sub); margin:2px 0 6px; line-height:1.55;}
   .sec.th{grid-template-columns:136px 1fr 62px;}
   .fw{color:#d97706 !important; font-weight:600;}
   .th-idx{font-size:13px; margin:2px 0 8px; line-height:1.7;}
@@ -605,7 +607,7 @@
     <summary>읽는 법</summary>
     <p><b>테마 묶음</b>은 KRX 공식 업종 대신 직접 고른 종목 묶음이에요. '전기전자' 업종에는 반도체·전력기기·부품이 섞여 있어서 전력기기만 크게 오른 날을 못 잡거든요. 묶음 목록은 저장소의 <code>theme_list.json</code>에서 이름과 종목 코드만 고치면 바뀌어요.</p>
     <p>묶음 이름 아래 <b>코스피 대비</b>는 같은 기간 코스피보다 몇 %p 더(＋)/덜(−) 움직였는지예요. '1주'에선 코스피가 크게 오른 주에 진짜 주도 테마(＋가 큰 묶음)를 가르고, '1일'에선 급락일에 버틴 묶음(−5%인 날 −1%면 ＋4%p)을 보여 줘요.</p>
-    <p><b>추세</b> 탭은 1개월(20거래일)·3개월(60거래일) 코스피 대비로 묶음을 네 그룹에 나눠요: <span class="gp gp-강세">강세</span> 둘 다 ＋, <span class="gp gp-유입">유입</span> 1개월만 ＋(그동안 약했다가 최근 돈이 들어옴), <span class="gp gp-약화">약화</span> 3개월만 ＋(강했다가 최근 힘이 빠짐), <span class="gp gp-약세">약세</span> 둘 다 −. 막대는 1개월 코스피 대비예요. 같은 그룹을 며칠째 지키는지 세고, '유입'을 5거래일 넘게 지키면 <b>지켜볼 후보</b>로 표시해요. 한쪽이 ±1%p 안이면 '경계'라 그룹이 쉽게 바뀔 수 있어요. 1일·1주 탭의 묶음 이름 옆 작은 표시도 이 그룹이에요. 묶음 구성은 지금 기준으로 고른 종목이라, 3개월 전 기록이 없는 종목(최근 상장 등)은 추세 계산에서 빠져요.</p>
+    <p><b>추세</b> 탭은 1개월(20거래일)·3개월(60거래일) 코스피 대비로 묶음을 네 그룹에 나눠요: <span class="gp gp-강세">강세</span> 둘 다 ＋, <span class="gp gp-유입">유입</span> 1개월만 ＋(그동안 약했다가 최근 돈이 들어옴), <span class="gp gp-약화">약화</span> 3개월만 ＋(강했다가 최근 힘이 빠짐), <span class="gp gp-약세">약세</span> 둘 다 −. 막대는 1개월 코스피 대비예요. 같은 그룹을 며칠째 지키는지 세고, '유입'을 5거래일 넘게 지키면 <b>지켜볼 후보</b>로 표시해요. 한쪽이 ±1%p 안이면 '경계'라 그룹이 쉽게 바뀔 수 있어요. 1일·1주 탭의 묶음 이름 옆 작은 표시도 이 그룹이에요. 묶음 구성은 지금 기준으로 고른 종목이라, 3개월 전 기록이 없는 종목(최근 상장 등)은 추세 계산에서 빠져요. 코스피 대비는 ＋인데 자체 등락이 마이너스면 <span class="sell">"덜 빠졌을 뿐"</span>으로 따로 표시해요. 시장 전체가 빠진 기간엔 '강세'도 오른 게 아니라 덜 빠진 것일 수 있어요.</p>
     <p>등락은 묶음 안 종목들의 <b>중앙값</b>이에요. 한가운데 종목의 등락이라 한 종목만 튀어도 끌려가지 않아요. 종목이 둘뿐인 묶음(메모리)은 두 종목 평균과 같아요.</p>
     <p><b>고점 대비 반납</b> = 장중 고점 등락 − 종가 등락이에요. 고점 +25.6% → 종가 +20.1%면 5.5%p 반납이에요. 많이 내줄수록 장 막판까지 사는 힘이 약했다는 뜻이에요. 묶음은 반납이 2%p 넘고 고점 상승분의 40% 넘으면, 지수는 1%p 넘으면 <span class="fw">반납 큼</span>으로 표시해요. 며칠 이어지면 주도 테마의 힘이 빠지는 신호로 봐요.</p>
   </details>
@@ -1007,6 +1009,15 @@ function renderThemes(){
                                         : (a, b) => b[thKey] - a[thKey]);
   const max = Math.max(...rows.map(x => Math.abs(x[thKey])), 0.01);
   let lastGroup = null;
+  // 추세 탭 맨 위: 코스피 자체가 빠진 기간이면 '강세'도 실제로는 빠졌을 수 있다고 알려 줘요
+  const kp = kospiOf(THEMES) || {};
+  if(trend && kp.m3 !== undefined && kp.m3 !== null){
+    const fell = rows.filter(x => x.m3 !== null && x.m3 < 0).length;
+    const ctx = el("div", "th-ctx", "같은 기간 코스피: 1개월 " + s1(kp.m1) + "% · 3개월 " + s1(kp.m3) + "%.");
+    if(kp.m3 < 0 && fell)
+      ctx.append(" 3개월 자체 등락이 마이너스인 묶음이 " + fell + "/" + rows.length + "개예요. 대비가 ＋인 묶음도 오른 게 아니라 덜 빠진 것일 수 있어요.");
+    host.appendChild(ctx);
+  }
   rows.forEach(x => {
     if(trend && x.group !== lastGroup){
       lastGroup = x.group;
@@ -1032,6 +1043,11 @@ function renderThemes(){
       const near = Math.min(Math.abs(x.rel1), Math.abs(x.rel3)) < 1;      // 한쪽이 ±1%p 안이면 그룹 경계
       name.appendChild(el("span", "sub", "1개월 " + pp1(x.rel1) + (x.group_days ? " · " + x.group_days + "일째" : "")));
       name.appendChild(el("span", "sub", "3개월 " + pp1(x.rel3) + (near ? " · 경계" : "")));
+      // 코스피 대비는 ＋인데 자체 등락은 마이너스 → 오른 게 아니라 '덜 빠졌을 뿐'
+      [["1개월", x.m1, x.rel1], ["3개월", x.m3, x.rel3]].forEach(([k, own, rel]) => {
+        if(own !== null && own !== undefined && own < 0 && rel > 0)
+          name.appendChild(el("span", "sub less", k + " 자체 " + s1(own) + "% · 덜 빠졌을 뿐"));
+      });
       if(x.watch) name.appendChild(el("span", "sub fw", "지켜볼 후보"));
     } else if(thKey === "d1"){
       const big = x.fade_big;
