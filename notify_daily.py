@@ -64,7 +64,8 @@ def fg_label(v):
 
 def fg_avg(comps, keys):
     xs = [c["score"] for c in comps if c.get("key") in keys]
-    return round(sum(xs) / len(xs)) if xs else None
+    # 화면(자바스크립트 Math.round)과 같게 .5는 올려요. 파이썬 round()는 짝수 쪽으로 반올림해서 14.5 → 14가 돼요.
+    return int(sum(xs) / len(xs) + 0.5) if xs else None
 
 
 # ── 메시지 만들기 (인터넷 없이 돌아가는 순수 계산) ────────────────────
