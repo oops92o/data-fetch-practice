@@ -178,6 +178,8 @@
   .fg-split .m{font-size:11.5px; color:var(--sub); margin-top:2px;}
   .fg-warn{font-size:13px; margin-top:10px; line-height:1.55;}
   .fg-grp{font-size:12px; font-weight:700; color:var(--sub); padding:9px 0 1px;}
+  .fg-split .box.dim .v{opacity:.45;}
+  .fg-split .box.dim .l{color:#d97706; opacity:1;}
 
   /* 공시 한 줄: [분류] 회사 / 제목 */
   .disc{display:block; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px;
@@ -1313,11 +1315,14 @@ fetch("fear_greed.json?t=" + Date.now())
     // 기간별 두 칸
     const split = fgSplit(f.components);
     const sp = document.getElementById("fgSplit");
+    const bigMove = Math.abs(k.change_pct) >= FG_BIG_MOVE;
     split.forEach(g => {
       if(g.score === null) return;
-      const b = el("div", "box");
+      // 급변일엔 단기 칸이 오늘을 아직 덜 담고 있어서, 탐욕·공포 라벨 대신 '덜 반영됨'으로 흐리게 보여 줘요
+      const dim = bigMove && g.key === "short";
+      const b = el("div", "box" + (dim ? " dim" : ""));
       const v = el("div", "v", g.score);
-      v.appendChild(el("span", "l", g.label));
+      v.appendChild(el("span", "l", dim ? "덜 반영됨" : g.label));
       b.append(el("div", "k", g.name + " · " + g.span), v,
                el("div", "m", g.items.map(c => c.name + " " + c.score).join(" · ")));
       sp.appendChild(b);
@@ -2156,6 +2161,18 @@ fetch("futures.json?t=" + Date.now())
       grid.appendChild(box);
     });
     card.appendChild(grid);
+    // 합산 노출: 현물을 팔아도 선물을 샀으면 코스피 전체에 대한 노출은 그대로일 수 있어요
+    if(last.spot_foreign !== null && last.spot_foreign !== undefined && last.fut_foreign !== null && last.fut_foreign !== undefined){
+      const tot = last.spot_foreign + last.fut_foreign;
+      const ex = el("div", "fut-line");
+      ex.append("합산 노출 " + mdText(last.date) + ": 현물 " + eokText(last.spot_foreign) + " + 선물 " + eokText(last.fut_foreign) + " = ");
+      ex.appendChild(el("b", cls(tot), eokText(tot)));
+      ex.appendChild(tagEl("calc"));
+      if(last.spot_foreign * last.fut_foreign < 0 && Math.abs(last.spot_foreign) >= 5000 && Math.abs(last.fut_foreign) >= 5000)
+        ex.appendChild(el("div", "note", "현물과 선물이 반대로 크게 움직였어요. 현물만 보면 '투매'처럼 보여도 지수 전체 노출은 덜 줄었을 수 있어요. " +
+          "다만 선물은 하룻밤에도 정리할 수 있어서, 오래 가는 신호로는 현물이 더 무거워요."));
+      card.appendChild(ex);
+    }
     const nxtBox = el("div");          // NXT 포함 추정은 nxt.json이 오면 여기에 채워요
     card.appendChild(nxtBox);
     getJSON("nxt.json").then(n => drawNxt(nxtBox, n, d.days)).catch(() => {});
@@ -2679,7 +2696,9 @@ function drawSummary(sum){
     const h = fg.history || [], prev = h.length > 1 ? h[h.length - 2].score : null;
     line.append(" · 공포·탐욕 " + fg.score + "(" + fg.label + (prev !== null ? ", 전날 " + prev : "") + ")");
     const [gs, gt] = fgSplit(fg.components || []);
-    if(gs.score !== null && gt.score !== null) line.append(" · 단기 " + gs.score + " / 추세 " + gt.score);
+    const fgBig = fg.kospi && Math.abs(fg.kospi.change_pct) >= FG_BIG_MOVE;
+    if(gs.score !== null && gt.score !== null)
+      line.append(" · 단기 " + gs.score + (fgBig ? "(오늘 급변 덜 반영)" : "") + " / 추세 " + gt.score);
   }
   card.appendChild(line);
 

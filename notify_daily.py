@@ -1,0 +1,190 @@
+"""
+저녁 한 번, 대시보드에서 '눈여겨볼 날'만 텔레그램으로 알려 줍니다.
+
+언제 보내나 (하나라도 해당하면)
+  - 시장 폭 판정이 나온 날 (넓은 하락 · 좁은 상승 · 하락 속 폭 버팀 · 넓은 상승 · 5일 다이버전스)
+  - 코스피가 하루 ±3% 넘게 움직인 날 (공포·탐욕이 아직 덜 반영하는 날)
+  - 외국인 현물과 선물이 반대로 크게 움직인 날 (현물만 보면 오해하기 쉬운 날)
+  - 다음 거래일 기준선 채점에서 R1·S1을 건드린 날
+해당하는 게 없으면 보내지 않아요. 보낼 때는 채점 결과와 다음 거래일 답을 같이 붙여요.
+
+같은 날을 두 번 보내지 않도록 보낸 날짜를 notify_daily.json 에 적어 둬요.
+저녁 실행 때 시장 폭 자료가 아직 그날 것이 아니면 보내지 않고 예비 실행을 기다려요.
+아침 실행(정오 전)이 될 때까지도 안 보냈으면 그때는 있는 자료로 보내요.
+
+시크릿: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (공시 알림과 같은 봇). 없으면 메시지만 화면에 찍어요.
+DRY_RUN=1 이면 보내지 않고 화면에만 찍어요.
+"""
+
+import json
+import os
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+KST = timezone(timedelta(hours=9))
+STATE = "notify_daily.json"
+DASHBOARD = "https://oops92o.github.io/data-fetch-practice/"
+
+# ── 내 입맛대로 바꾸는 설정 ─────────────────────────────────────────
+BIG_MOVE = 3.0         # 코스피가 하루 이만큼(%) 넘게 움직이면 알림
+SPLIT_EOK = 5000       # 외국인 현물·선물이 반대 방향으로 각각 이 금액(억) 넘게 움직이면 알림
+KEEP = 30              # 보낸 날짜를 며칠치 기억할지
+FG_SHORT = ["money", "foreign", "breadth", "volatility"]   # 화면의 '단기 분위기' 칸과 같은 묶음
+FG_TREND = ["highlow", "momentum"]
+WEEKDAY = "월화수목금토일"
+
+
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def md(d):
+    dt = datetime.strptime(d, "%Y%m%d")
+    return f"{dt.month}/{dt.day}({WEEKDAY[dt.weekday()]})"
+
+
+def eok(v):
+    s = "+" if v > 0 else ("−" if v < 0 else "")
+    a = abs(v)
+    return s + (f"{a / 10000:.2f}조" if a >= 10000 else f"{a:,.0f}억")
+
+
+def pct(v):
+    return ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(v):.2f}%"
+
+
+def fg_label(v):
+    return "극단적 공포" if v < 25 else "공포" if v < 45 else "중립" if v < 55 else "탐욕" if v < 75 else "극단적 탐욕"
+
+
+def fg_avg(comps, keys):
+    xs = [c["score"] for c in comps if c.get("key") in keys]
+    return round(sum(xs) / len(xs)) if xs else None
+
+
+# ── 메시지 만들기 (인터넷 없이 돌아가는 순수 계산) ────────────────────
+def build(plan, market, fut, fg, nxt, now):
+    """(base_date, 보낼 글, 보낼 이유 목록, 자료가 덜 찼는지) 를 돌려줘요."""
+    plans = (plan or {}).get("plans") or []
+    if not plans:
+        return None, None, [], True
+    cur = plans[-1]
+    base = cur["base_date"]
+    reasons, lines, stale = [], [], []
+
+    # ① 지수와 시장 폭
+    br = (market or {}).get("breadth") or {}
+    bday = (br.get("days") or [{}])[-1]
+    if bday.get("date") == base:
+        k = bday.get("kospi") or {}
+        ratio = k["up"] / (k["up"] + k["down"]) * 100 if k.get("up") is not None and (k["up"] + k["down"]) else None
+        lines.append(f"코스피 {cur['base_close']:,.2f} {pct(cur.get('base_d1', 0))}"
+                     + (f" · 오른 종목 {ratio:.0f}%" if ratio is not None else ""))
+        for mk, name in (("kospi", "코스피"), ("kosdaq", "코스닥")):
+            for j in (br.get("judge") or {}).get(mk) or []:
+                lines.append(f"• 시장 폭({name}): {j['text']}" + (" [강]" if j.get("strong") else ""))
+                if mk == "kospi":
+                    reasons.append("시장 폭")
+    else:
+        lines.append(f"코스피 {cur['base_close']:,.2f} {pct(cur.get('base_d1', 0))}")
+        stale.append("시장 폭")
+
+    d1 = cur.get("base_d1") or 0
+    if abs(d1) >= BIG_MOVE:
+        reasons.append("급변일")
+
+    # ② 외국인 현물 + 선물 (합산 노출)
+    fday = ((fut or {}).get("days") or [{}])[-1]
+    if fday.get("date") == base and fday.get("spot_foreign") is not None and fday.get("fut_foreign") is not None:
+        sp, fu = fday["spot_foreign"], fday["fut_foreign"]
+        line = f"• 외국인: 현물 {eok(sp)} + 선물 {eok(fu)} = 합산 {eok(sp + fu)}"
+        nx = {x["date"]: x["nxt"]["all"] for x in ((nxt or {}).get("days") or []) if x.get("nxt")}
+        if nx.get(base) is not None:
+            line += f" (NXT 포함 추정: 현물 {eok(sp + nx[base])} · 합산 {eok(sp + nx[base] + fu)})"
+        lines.append(line)
+        if sp * fu < 0 and abs(sp) >= SPLIT_EOK and abs(fu) >= SPLIT_EOK:
+            reasons.append("외국인 엇갈림")
+            lines.append("  현물과 선물이 반대라 현물만 보면 오해하기 쉬운 날이에요")
+    else:
+        stale.append("외국인 선물")
+
+    # ③ 공포·탐욕: 급변일엔 '덜 반영' 표시
+    if fg and fg.get("date") == base and abs(d1) >= BIG_MOVE:
+        comps = fg.get("components") or []
+        s, t = fg_avg(comps, FG_SHORT), fg_avg(comps, FG_TREND)
+        lines.append(f"• 공포·탐욕 {fg['score']}({fg['label']}) · 단기 {s}(덜 반영) / 추세 {t}({fg_label(t)})"
+                     if s is not None and t is not None else f"• 공포·탐욕 {fg['score']}({fg['label']})")
+        lines.append("  5~125일 창이라 오늘 급변은 아직 덜 반영돼요")
+
+    # ④ 직전 답 채점 (오늘이 그 답의 채점일인 것)
+    graded = next((p for p in reversed(plans[:-1]) if (p.get("result") or {}).get("date") == base), None)
+    if graded:
+        r = graded["result"]
+        ans = {"up": "상승", "down": "하락", "pass": "보류"}[graded["answer"]]
+        mark = {"hit": "✅ 맞음", "miss": "❌ 틀림", "pass": "➖ 채점 안 함"}[r["mark"]]
+        lines.append(f"<b>채점</b> {md(graded['base_date'])} 답 '{ans}' → {pct(r['d1'])} {mark} · {', '.join(r['events'])}")
+        if any(("R1" in e) or ("S1" in e) for e in r["events"]):
+            reasons.append("기준선")
+    sc = (plan or {}).get("score") or {}
+    if sc.get("called", 0) >= 5:
+        lines.append(f"  누적 {sc['hit']}/{sc['called']} ({sc['rate']}%) · 늘 상승 {sc['always_up']}% · 오늘 방향 따라가기 {sc['follow']}%")
+
+    # ⑤ 다음 거래일 답
+    ans = {"up": "상승 마감", "down": "하락 마감", "pass": "보류"}[cur["answer"]]
+    lv, ln = cur["levels"], cur.get("lean") or {}
+    lines.append(f"<b>다음 거래일</b> {ans} (상승 {ln.get('up', 0)} · 하락 {ln.get('down', 0)}) · "
+                 f"S1 {lv['s1']:,.0f} · P {lv['p']:,.0f} · R1 {lv['r1']:,.0f}")
+
+    if stale:
+        lines.append(f"(아직 그날 자료가 아닌 칸: {', '.join(stale)})")
+    head = f"<b>📊 대시보드 저녁 요약 · {md(base)}</b>"
+    text = head + "\n" + "\n".join(lines) + f"\n\n{DASHBOARD}"
+    return base, text, reasons, "시장 폭" in stale
+
+
+def send(token, chat_id, text):
+    data = urllib.parse.urlencode({"chat_id": chat_id, "text": text, "parse_mode": "HTML",
+                                   "disable_web_page_preview": "true"}).encode("utf-8")
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=30) as res:
+        ans = json.loads(res.read().decode("utf-8"))
+    if not ans.get("ok"):
+        raise RuntimeError(f"텔레그램 오류: {ans}")
+
+
+def main():
+    now = datetime.now(KST)
+    state = load(STATE) or {"sent": []}
+    base, text, reasons, stale = build(load("plan.json"), load("market.json"), load("futures.json"),
+                                       load("fear_greed.json"), load("nxt.json"), now)
+    if not base:
+        print("plan.json이 없어 건너뛰어요.")
+        return
+    if base in state["sent"]:
+        print(f"{base}는 이미 보냈어요.")
+        return
+    if stale and now.hour >= 12:
+        print("시장 폭 자료가 아직 그날 것이 아니라 예비 실행을 기다려요.")
+        return
+    print(text)
+    if not reasons:
+        print("\n눈여겨볼 일이 없는 날이라 보내지 않아요.")
+    else:
+        print("\n보내는 이유:", ", ".join(dict.fromkeys(reasons)))
+        token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+        if os.getenv("DRY_RUN") or not token or not chat:
+            print("(DRY_RUN이거나 텔레그램 시크릿이 없어 실제로는 보내지 않았어요)")
+            return
+        send(token, chat, text)
+        print("텔레그램 보냄")
+    state["sent"] = sorted(set(state["sent"]) | {base})[-KEEP:]
+    with open(STATE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()
