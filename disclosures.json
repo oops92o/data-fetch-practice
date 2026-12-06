@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-05 22:15",
- "from": "20261201",
- "to": "20261205",
- "scanned": 1659,
+ "updated": "2026-12-06 12:11",
+ "from": "20261202",
+ "to": "20261206",
+ "scanned": 1245,
  "counts": {
-  "bad": 86,
-  "good": 110,
+  "bad": 83,
+  "good": 104,
   "earn": 4
  },
  "items": [
@@ -2290,124 +2290,16 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000031"
   },
   {
-   "no": "20261201900848",
-   "date": "20261201",
-   "corp": "케이엔제이",
-   "code": "272110",
-   "market": "코스닥",
-   "title": "주식소각결정",
-   "tag": "good",
-   "word": "주식소각결정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900848"
-  },
-  {
-   "no": "20261201900828",
-   "date": "20261201",
-   "corp": "텔콘RF제약",
-   "code": "200230",
-   "market": "코스닥",
-   "title": "기타시장안내(관리종목지정우려종목)              (시가총액 200억원 미달)",
+   "no": "20261201000440",
+   "date": "20261202",
+   "corp": "엘앤에프",
+   "code": "066970",
+   "market": "코스피",
+   "title": "주요사항보고서(전환사채권발행결정)",
    "tag": "bad",
-   "word": "관리종목지정",
+   "word": "전환사채권발행결정",
    "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900828"
-  },
-  {
-   "no": "20261201900824",
-   "date": "20261201",
-   "corp": "스튜디오미르",
-   "code": "408900",
-   "market": "코스닥",
-   "title": "기타시장안내(관리종목지정우려종목)              (주가 1,000원 미달)",
-   "tag": "bad",
-   "word": "관리종목지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900824"
-  },
-  {
-   "no": "20261201900823",
-   "date": "20261201",
-   "corp": "에스에너지",
-   "code": "095910",
-   "market": "코스닥",
-   "title": "기타시장안내              (관리종목 지정사유 추가우려)(시가총액 200억원 미달)",
-   "tag": "bad",
-   "word": "관리종목지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900823"
-  },
-  {
-   "no": "20261201900808",
-   "date": "20261201",
-   "corp": "하이퍼코퍼레이션",
-   "code": "065650",
-   "market": "코스닥",
-   "title": "기타시장안내(관리종목지정우려종목)              (시가총액 200억원 미달)",
-   "tag": "bad",
-   "word": "관리종목지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900808"
-  },
-  {
-   "no": "20261201900800",
-   "date": "20261201",
-   "corp": "케이쓰리아이",
-   "code": "431190",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결(자율공시)",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900800"
-  },
-  {
-   "no": "20261201900705",
-   "date": "20261201",
-   "corp": "에코프로에이치엔",
-   "code": "383310",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900705"
-  },
-  {
-   "no": "20261201900692",
-   "date": "20261201",
-   "corp": "파두",
-   "code": "440110",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900692"
-  },
-  {
-   "no": "20261201900689",
-   "date": "20261201",
-   "corp": "스피어",
-   "code": "347700",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900689"
-  },
-  {
-   "no": "20261201900685",
-   "date": "20261201",
-   "corp": "스피어",
-   "code": "347700",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900685"
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000440"
   }
  ]
 }
