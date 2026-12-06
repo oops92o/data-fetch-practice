@@ -14,6 +14,14 @@ KRX 공식 업종(예: 전기전자)은 반도체·전력기기·부품이 한�
   종목별 1년치 종가는 theme_px.json 에 받아 두고 매일 하루치만 이어 붙여요. 액면분할 등으로 어제 종가가
   안 맞으면 그 종목만 수정주가로 1년치를 다시 받아요.
 
+최근 며칠 모양 (1일·1주 탭 꼬리표) — 모두 '코스피 대비'(%p)로 판정해요. 시장 전체가 빠진 날 모든 묶음이
+  '꺾임'으로 몰리지 않게요. 3일은 오늘 포함 3거래일, '그 전 3일'은 오늘을 뺀 직전 3거래일이에요.
+  하루 급등: 오늘 +3%p 이상인데 그 전 3일은 +1.5%p 미만 (다음 날 이어지는지 확인)
+  하루 급락: 오늘 −3%p 이하인데 그 전 3일은 −1.5%p 초과
+  꺾임:     1개월은 ＋인데 오늘과 3일이 −, 3일은 −1%p 이하
+  이어짐:   오늘·3일·1주가 모두 ＋, 3일은 +1%p 이상
+  폭: 3일 동안 코스피보다 강했던 종목 비율(꺾임·하루 급락은 약했던 종목) — 70% 이상 '넓음', 40% 이하 '좁음'(몇 종목만)
+
 원자료: pykrx 일봉(시가·고가·저가·종가·등락률). 저장소 Secrets 의 KRX_ID / KRX_PW 를 씁니다.
 """
 
@@ -41,6 +49,10 @@ WATCH_DAYS = 5                   # '유입' 그룹을 이만큼 지키면 로테
 YEAR = 250                       # 1년 위치를 볼 거래일 수
 YEAR_MIN = 200                   # 종가가 이만큼은 있어야 1년 위치를 계산 (최근 상장 종목은 빠져요)
 PX_FILE = "theme_px.json"        # 묶음 종목 1년치 종가 보관
+SPIKE = 3.0                      # 하루 급등·급락: 오늘 코스피 대비 이 %p 이상
+SPIKE_PRIOR = 1.5                #   그 전 3일은 이만큼 안쪽 (조용했다가 하루만 튐)
+TURN_3D = 1.0                    # 꺾임·이어짐: 3일 코스피 대비가 이 %p 이상
+WIDE, NARROW = 0.7, 0.4          # 폭: 3일 코스피보다 강한 종목 비율
 
 
 # ── 1. 받아 오기 ───────────────────────────────────────────────────
@@ -136,6 +148,28 @@ def update_px(stock, tickers, days, quotes, path=PX_FILE):
     return {t: v["c"] for t, v in out.items()}
 
 
+def ret(c, a, b):
+    """종가 목록 c 에서 뒤에서 a번째 → b번째까지 등락(%). 예: ret(c, 4, 1) = 3일 등락."""
+    if not c or len(c) < a or c[-a] <= 0:
+        return None
+    return (c[-b] / c[-a] - 1) * 100
+
+
+def shape_tag(r1, r3, rp3, rw, rm):
+    """코스피 대비(%p) 숫자들로 최근 며칠 모양을 고릅니다. 해당 없으면 None."""
+    if r1 is None or r3 is None or rp3 is None:
+        return None
+    if r1 >= SPIKE and rp3 < SPIKE_PRIOR:
+        return "하루 급등"
+    if r1 <= -SPIKE and rp3 > -SPIKE_PRIOR:
+        return "하루 급락"
+    if rm is not None and rm > 0 and r1 < 0 and r3 <= -TURN_3D:
+        return "꺾임"
+    if rw is not None and r1 > 0 and r3 >= TURN_3D and rw > 0:
+        return "이어짐"
+    return None
+
+
 def year_pos(closes):
     """1년 종가 범위 안 위치(0~100)와 1년 최고 대비(%). 자료가 모자라면 (None, None)."""
     c = (closes or [])[-YEAR:]
@@ -186,7 +220,9 @@ def build_themes(themes, quotes, names, old_hist, today, bench=None, year_px=Non
                 continue
             r = stock_row(quotes[t])
             r.update(ticker=t, name=names.get(t, t))
-            r["y_pos"], r["y_off"] = year_pos((year_px or {}).get(t))
+            c = (year_px or {}).get(t)
+            r["y_pos"], r["y_off"] = year_pos(c)
+            r["d3"], r["p3"] = ret(c, 4, 1), ret(c, 5, 2)       # 3일(오늘 포함) · 그 전 3일
             rows.append(r)
         if not rows:
             continue
@@ -205,6 +241,21 @@ def build_themes(themes, quotes, names, old_hist, today, bench=None, year_px=Non
         m["group"] = trend_group(m["rel1"], m["rel3"])
         # 1년 위치: 종목별 1년 범위 안 위치의 중앙값 (0 = 1년 바닥, 100 = 1년 꼭대기)
         m["y_pos"], m["y_off"] = med(r["y_pos"] for r in rows), med(r["y_off"] for r in rows)
+
+        # 최근 며칠 모양: 코스피 대비로 이어짐 / 하루 급등·급락 / 꺾임
+        m["d3"], m["p3"] = med(r["d3"] for r in rows), med(r["p3"] for r in rows)
+        rel = lambda a, k: round(a - b[k], 2) if a is not None and b.get(k) is not None else None
+        sh = {"r1": rel(m["d1"], "d1"), "r3": rel(m["d3"], "d3"), "rp3": rel(m["p3"], "p3"),
+              "rw": rel(m["w1"], "w1"), "rm": m["rel1"]}
+        sh["tag"] = shape_tag(sh["r1"], sh["r3"], sh["rp3"], sh["rw"], sh["rm"])
+        k3 = [r["d3"] for r in rows if r["d3"] is not None]
+        if sh["tag"] and k3 and b.get("d3") is not None:
+            down = sh["tag"] in ("꺾임", "하루 급락")      # 약해지는 꼬리표는 '코스피보다 약했던 종목' 비율
+            beat = sum(1 for x in k3 if (x < b["d3"] if down else x > b["d3"]))
+            sh["beat"], sh["n"] = beat, len(k3)
+            share = beat / len(k3)
+            sh["breadth"] = "넓음" if share >= WIDE else "좁음" if share <= NARROW else None
+        m["shape"] = sh
 
         # 지난 기록: 같은 날이면 바꾸고 아니면 덧붙여요
         h = [x for x in old_hist.get(th["name"], []) if x["date"] != today]
@@ -252,7 +303,11 @@ def build_indices(idx):
         for key, n in (("w1", WEEK), ("m1", MONTH), ("m3", QUARTER)):   # 테마의 '시장 대비'를 재는 기준
             if len(rows) > n:
                 item[key] = round((close / rows[-1 - n][2] - 1) * 100, 2)
-        item["y_pos"], item["y_off"] = year_pos([r[2] for r in rows])
+        closes = [r[2] for r in rows]
+        item["y_pos"], item["y_off"] = year_pos(closes)
+        d3, p3 = ret(closes, 4, 1), ret(closes, 5, 2)
+        item["d3"] = round(d3, 2) if d3 is not None else None
+        item["p3"] = round(p3, 2) if p3 is not None else None
         out.append(item)
     return out
 
@@ -289,7 +344,8 @@ def main():
     result, missing = build_themes(themes, quotes, names, old_hist, today, bench, year_px)
     out = {"date": today, "week_ago": week_ago, "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
            "settings": {"week": WEEK, "fade_big": FADE_BIG, "fade_share": FADE_SHARE, "index_fade_big": INDEX_FADE_BIG,
-                        "month": MONTH, "quarter": QUARTER, "watch_days": WATCH_DAYS, "year": YEAR},
+                        "month": MONTH, "quarter": QUARTER, "watch_days": WATCH_DAYS, "year": YEAR,
+                        "spike": SPIKE, "spike_prior": SPIKE_PRIOR, "turn_3d": TURN_3D, "wide": WIDE, "narrow": NARROW},
            "indices": indices, "themes": result, "missing": missing}
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
@@ -299,7 +355,9 @@ def main():
               + ("  ← 반납 큼" if m["fade_big"] else "")
               + (f"  | 추세 {m['group']} {m['group_days']}일 (1개월 대비 {m['rel1']:+.1f} · 3개월 대비 {m['rel3']:+.1f})"
                  if m.get("group") else "")
-              + (f"  | 1년 위치 {m['y_pos']:.0f}%" if m.get("y_pos") is not None else ""))
+              + (f"  | 1년 위치 {m['y_pos']:.0f}%" if m.get("y_pos") is not None else "")
+              + (f"  | {m['shape']['tag']}" + (f"·폭 {m['shape']['breadth']}" if m['shape'].get('breadth') else "")
+                 if (m.get("shape") or {}).get("tag") else ""))
     if missing:
         print("  시세가 없는 종목(코드 확인 필요):", ", ".join(missing))
 
