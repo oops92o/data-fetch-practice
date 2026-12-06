@@ -8,6 +8,12 @@ KRX 공식 업종(예: 전기전자)은 반도체·전력기기·부품이 한�
 고점 대비 반납 = 장중 고점 등락 − 종가 등락 (%p).
   예: 고점 +25.6% → 종가 +20.1% 이면 5.5%p 반납. 크게 반납할수록 '끝까지 사는 힘'이 약했다는 뜻이에요.
 
+1년 위치 = 최근 1년(250거래일) 종가 최저~최고 사이에서 지금이 몇 %인지. 0이면 1년 최저, 100이면 1년 최고.
+  묶음은 종목별 1년 위치의 중앙값. 주달의 '소외지수'와 같은 생각이지만, '고점 회복 시 기대수익률'은 쓰지 않아요.
+  (사건이 끝난 테마일수록 그 숫자가 커져서 오해를 부르기 때문이에요.)
+  종목별 1년치 종가는 theme_px.json 에 받아 두고 매일 하루치만 이어 붙여요. 액면분할 등으로 어제 종가가
+  안 맞으면 그 종목만 수정주가로 1년치를 다시 받아요.
+
 원자료: pykrx 일봉(시가·고가·저가·종가·등락률). 저장소 Secrets 의 KRX_ID / KRX_PW 를 씁니다.
 """
 
@@ -32,13 +38,16 @@ MONTH, QUARTER = 20, 60          # 추세: 1개월·3개월을 거래일로
 # 추세 네 그룹 (1개월 코스피 대비 부호, 3개월 코스피 대비 부호) — 미국 섹터 로테이션 트래커와 같은 방식
 GROUPS = {(1, 1): "강세", (1, -1): "유입", (-1, 1): "약화", (-1, -1): "약세"}
 WATCH_DAYS = 5                   # '유입' 그룹을 이만큼 지키면 로테이션 후보로 표시
+YEAR = 250                       # 1년 위치를 볼 거래일 수
+YEAR_MIN = 200                   # 종가가 이만큼은 있어야 1년 위치를 계산 (최근 상장 종목은 빠져요)
+PX_FILE = "theme_px.json"        # 묶음 종목 1년치 종가 보관
 
 
 # ── 1. 받아 오기 ───────────────────────────────────────────────────
 def trading_days(stock):
     """최근 거래일 목록 (코스피 지수에 종가가 있는 날)."""
     end = datetime.now(KST)
-    start = (end - timedelta(days=110)).strftime("%Y%m%d")     # 3개월(60거래일) 전까지
+    start = (end - timedelta(days=380)).strftime("%Y%m%d")     # 1년(250거래일) 전까지
     idx = stock.get_index_ohlcv_by_date(start, end.strftime("%Y%m%d"), "1001")
     days = [d.strftime("%Y%m%d") for d, v in idx["종가"].items() if v > 0]
     if len(days) < WEEK + 2:
@@ -76,7 +85,7 @@ def fetch_all():
     print("  종목 시세:", len(quotes), "종목")
 
     idx = {}
-    start = days[max(0, len(days) - QUARTER - 2)]
+    start = days[max(0, len(days) - YEAR - 2)]
     for name, code in INDICES:
         try:
             df = stock.get_index_ohlcv_by_date(start, today, code)
@@ -84,7 +93,57 @@ def fetch_all():
         except Exception as e:
             print("  지수 못 받음:", name, e)
         time.sleep(0.5)
-    return today, week_ago, quotes, idx, stock
+    return today, week_ago, quotes, idx, stock, days
+
+
+def update_px(stock, tickers, days, quotes, path=PX_FILE):
+    """묶음 종목의 1년치 종가 {종목: [종가...]} (오래된 것 → 최근). 보관본에 오늘 치만 이어 붙이고,
+    어제 날짜가 아니거나 어제 종가가 안 맞으면(액면분할 등) 그 종목만 1년치를 수정주가로 다시 받아요."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            px = json.load(f).get("tickers", {})
+    except (OSError, ValueError):
+        px = {}
+    today, prev_day = days[-1], days[-2]
+    start = days[max(0, len(days) - YEAR - 1)]
+    out, refetched = {}, 0
+    for t in tickers:
+        q, old = quotes.get(t), px.get(t)
+        if q and old and old.get("c"):
+            c = list(old["c"])
+            if old.get("last") == today and len(c) >= 2:      # 같은 날 다시 돌면 마지막 값만 바꿔요
+                c, base_last = c[:-1], prev_day
+            else:
+                base_last = old.get("last")
+            prev = q["close"] / (1 + q["chg"] / 100)         # 오늘 등락률로 되돌린 어제 종가
+            if base_last == prev_day and c and abs(c[-1] / prev - 1) < 0.02:
+                out[t] = {"last": today, "c": (c + [q["close"]])[-(YEAR + 1):]}
+                continue
+        try:                                                  # 처음이거나, 빠진 날이 있거나, 분할 등으로 안 맞을 때
+            df = stock.get_market_ohlcv_by_date(start, today, t, adjusted=True)
+            c = [float(v) for v in df["종가"] if v > 0]
+            if c:
+                out[t] = {"last": df.index[-1].strftime("%Y%m%d"), "c": c[-(YEAR + 1):]}
+            refetched += 1
+            time.sleep(0.3)
+        except Exception as e:
+            print("  1년 종가 못 받음:", t, e)
+            if old:
+                out[t] = old
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"updated": today, "tickers": out}, f, separators=(",", ":"))
+    print(f"  1년 종가: {len(out)}종목 (새로 받은 종목 {refetched})")
+    return {t: v["c"] for t, v in out.items()}
+
+
+def year_pos(closes):
+    """1년 종가 범위 안 위치(0~100)와 1년 최고 대비(%). 자료가 모자라면 (None, None)."""
+    c = (closes or [])[-YEAR:]
+    if len(c) < YEAR_MIN:
+        return None, None
+    hi, lo, now = max(c), min(c), c[-1]
+    pos = 50.0 if hi == lo else (now - lo) / (hi - lo) * 100
+    return round(pos, 1), round((now / hi - 1) * 100, 1)
 
 
 # ── 2. 계산 (인터넷 없이도 돌아가는 순수 계산) ──────────────────────
@@ -117,7 +176,7 @@ def trend_group(rel1, rel3):
     return GROUPS[(1 if rel1 >= 0 else -1, 1 if rel3 >= 0 else -1)]
 
 
-def build_themes(themes, quotes, names, old_hist, today, bench=None):
+def build_themes(themes, quotes, names, old_hist, today, bench=None, year_px=None):
     out, missing = [], []
     for th in themes:
         rows = []
@@ -127,6 +186,7 @@ def build_themes(themes, quotes, names, old_hist, today, bench=None):
                 continue
             r = stock_row(quotes[t])
             r.update(ticker=t, name=names.get(t, t))
+            r["y_pos"], r["y_off"] = year_pos((year_px or {}).get(t))
             rows.append(r)
         if not rows:
             continue
@@ -143,6 +203,8 @@ def build_themes(themes, quotes, names, old_hist, today, bench=None):
         m["rel1"] = round(m["m1"] - b["m1"], 2) if m["m1"] is not None and b.get("m1") is not None else None
         m["rel3"] = round(m["m3"] - b["m3"], 2) if m["m3"] is not None and b.get("m3") is not None else None
         m["group"] = trend_group(m["rel1"], m["rel3"])
+        # 1년 위치: 종목별 1년 범위 안 위치의 중앙값 (0 = 1년 바닥, 100 = 1년 꼭대기)
+        m["y_pos"], m["y_off"] = med(r["y_pos"] for r in rows), med(r["y_off"] for r in rows)
 
         # 지난 기록: 같은 날이면 바꾸고 아니면 덧붙여요
         h = [x for x in old_hist.get(th["name"], []) if x["date"] != today]
@@ -190,6 +252,7 @@ def build_indices(idx):
         for key, n in (("w1", WEEK), ("m1", MONTH), ("m3", QUARTER)):   # 테마의 '시장 대비'를 재는 기준
             if len(rows) > n:
                 item[key] = round((close / rows[-1 - n][2] - 1) * 100, 2)
+        item["y_pos"], item["y_off"] = year_pos([r[2] for r in rows])
         out.append(item)
     return out
 
@@ -206,7 +269,13 @@ def main():
         except (ValueError, OSError, KeyError):
             pass
 
-    today, week_ago, quotes, idx, stock = fetch_all()
+    today, week_ago, quotes, idx, stock, days = fetch_all()
+    tickers = list(dict.fromkeys(t for th in themes for t in th["tickers"]))
+    try:
+        year_px = update_px(stock, tickers, days, quotes)
+    except Exception as e:                       # 1년 위치는 덤이라 실패해도 나머지는 저장해요
+        print("  1년 위치를 건너뛰어요:", e)
+        year_px = {}
     names = {}
     for th in themes:
         for t in th["tickers"]:
@@ -217,10 +286,10 @@ def main():
                     names[t] = t
     indices = build_indices(idx)
     bench = next((i for i in indices if i["name"] == "코스피"), {})
-    result, missing = build_themes(themes, quotes, names, old_hist, today, bench)
+    result, missing = build_themes(themes, quotes, names, old_hist, today, bench, year_px)
     out = {"date": today, "week_ago": week_ago, "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
            "settings": {"week": WEEK, "fade_big": FADE_BIG, "fade_share": FADE_SHARE, "index_fade_big": INDEX_FADE_BIG,
-                        "month": MONTH, "quarter": QUARTER, "watch_days": WATCH_DAYS},
+                        "month": MONTH, "quarter": QUARTER, "watch_days": WATCH_DAYS, "year": YEAR},
            "indices": indices, "themes": result, "missing": missing}
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
@@ -229,7 +298,8 @@ def main():
         print(f"  {m['name']:<10} 중앙값 {m['d1']:+.2f}%  고점 {m['high']:+.2f}%  반납 {m['fade']:.2f}%p"
               + ("  ← 반납 큼" if m["fade_big"] else "")
               + (f"  | 추세 {m['group']} {m['group_days']}일 (1개월 대비 {m['rel1']:+.1f} · 3개월 대비 {m['rel3']:+.1f})"
-                 if m.get("group") else ""))
+                 if m.get("group") else "")
+              + (f"  | 1년 위치 {m['y_pos']:.0f}%" if m.get("y_pos") is not None else ""))
     if missing:
         print("  시세가 없는 종목(코드 확인 필요):", ", ".join(missing))
 
