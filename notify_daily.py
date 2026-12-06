@@ -4,6 +4,7 @@
 언제 보내나 (하나라도 해당하면)
   - 시장 폭 판정이 나온 날 (넓은 하락 · 좁은 상승 · 하락 속 폭 버팀 · 넓은 상승 · 5일 다이버전스)
   - 코스피가 하루 ±3% 넘게 움직인 날 (공포·탐욕이 아직 덜 반영하는 날)
+    → 이런 날은 '과거 비슷한 날'(2010년~ 같은 방향 ±3% 날의 다음 날·5거래일 뒤) 한 줄을 붙여요
   - 외국인 현물과 선물이 반대로 크게 움직인 날 (현물만 보면 오해하기 쉬운 날)
   - 다음 거래일 기준선 채점에서 R1·S1을 건드린 날
 해당하는 게 없으면 보내지 않아요. 보낼 때는 채점 결과와 다음 거래일 답을 같이 붙여요.
@@ -121,6 +122,20 @@ def build(plan, market, fut, fg, nxt, now):
         lines.append(f"• 공포·탐욕 {fg['score']}({fg['label']}) · 단기 {s}(덜 반영) / 추세 {t}({fg_label(t)})"
                      if s is not None and t is not None else f"• 공포·탐욕 {fg['score']}({fg['label']})")
         lines.append("  5~125일 창이라 오늘 급변은 아직 덜 반영돼요")
+
+    # ③-2 과거 비슷한 날 (plan.py 가 plan.json 의 big_move 에 계산해 둬요)
+    bm = (plan or {}).get("big_move") or {}
+    if bm.get("date") == base and bm.get("n"):
+        word = "상승" if bm["side"] == "up" else "하락"
+        sign = "+" if bm["side"] == "up" else "−"
+        lines.append(f"• 과거 비슷한 날 ({bm['since'][:4]}년~ 코스피 {sign}{bm['thr']:g}% 넘게 {word} {bm['n']}번): "
+                     f"다음 날 상승 {bm['up1']}번({bm['up1_pct']}%, 평소 {bm['base_up_pct']}%) · 중앙값 {pct(bm['med1'])}")
+        tail = f"  5거래일 뒤 상승 {bm['up5_pct']}% · 중앙값 {pct(bm['med5'])}" if bm.get("n5") else ""
+        if bm.get("recent_n"):
+            tail += f"{' · ' if tail else '  '}최근 1년만 {bm['recent_n']}번 중 다음 날 상승 {bm['recent_up']}번"
+        if tail:
+            lines.append(tail)
+        lines.append("  급변은 며칠씩 몰려 와서 겹치는 날이 많아요 — 예측이 아니라 '보통 어땠나' 참고용")
 
     # ④ 직전 답 채점 (오늘이 그 답의 채점일인 것)
     graded = next((p for p in reversed(plans[:-1]) if (p.get("result") or {}).get("date") == base), None)
