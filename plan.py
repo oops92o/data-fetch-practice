@@ -22,10 +22,18 @@
   다음 날 아침 9시(개장)가 지나면 그 질문은 더 이상 바뀌지 않아요.
   (아침 8시 10분 매크로 실행 때 밤사이 미국 장을 반영해 한 번 더 고칠 수는 있어요.)
 
+── 과거 비슷한 날 ──────────────────────────────────────────────────
+  코스피가 하루 ±3% 넘게 움직인 날이면, 2010년부터 같은 방향으로 3% 넘게 움직인 날들을 모아
+  '다음 날 / 5거래일 뒤에 어땠나'를 plan.json 의 big_move 에 적어요 (저녁 텔레그램에 한 줄).
+  긴 시세는 kospi_longrun.json 에 한 번 받아 두고, 그 뒤로는 새 날짜만 이어 붙여요.
+
 인터넷은 코스피 지수 시세를 받을 때만 써요. 나머지는 저장소의 json 파일만 읽어요.
 """
 
 import json
+import os
+import statistics
+import time
 from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
@@ -35,6 +43,9 @@ STAT_DAYS = 120        # 기준선 신뢰도를 볼 기간
 LOCK_HOUR = 9          # 다음 날 이 시각(한국시간)부터 질문 잠금
 MIN_PTS = 2            # 답을 내려면 한쪽 점수가 최소 이만큼
 RATIO = 2.0            #   그리고 반대쪽의 이 배수 이상
+BIG_MOVE = 3.0         # 하루 이만큼(%) 넘게 움직인 날은 '과거 비슷한 날'을 찾아봐요
+LONG_FILE = "kospi_longrun.json"
+LONG_START = "20100101"
 
 
 # ── 1. 계산 (인터넷 없이 돌아가는 순수 계산) ─────────────────────────
@@ -172,7 +183,42 @@ def level_stats(rows):
             "r1_fail": rate(fail_r1, t_r1), "s1_save": rate(save_s1, t_s1)}
 
 
-def update(old, rows, lean_result, now):
+def big_move_stat(series, thr=BIG_MOVE):
+    """마지막 날이 ±thr% 넘게 움직였으면, 과거에 같은 방향으로 그만큼 움직인 날들의 '그 뒤'를 모아요.
+    series: [(날짜, 종가), ...] 날짜순. 해당 없으면 None."""
+    if len(series) < 3:
+        return None
+    dates = [d for d, _ in series]
+    c = [v for _, v in series]
+    d1 = [None] + [(c[i] / c[i - 1] - 1) * 100 for i in range(1, len(c))]
+    today = d1[-1]
+    if abs(today) < thr:
+        return None
+    sign = 1 if today > 0 else -1
+    last = len(c) - 1
+    one_year_ago = (datetime.strptime(dates[-1], "%Y%m%d") - timedelta(days=365)).strftime("%Y%m%d")
+
+    def after(i, k):
+        return (c[i + k] / c[i] - 1) * 100
+
+    ev = [i for i in range(1, last) if d1[i] * sign >= thr]
+    n1 = [after(i, 1) for i in ev]
+    n5 = [after(i, 5) for i in ev if i + 5 <= last]
+    recent = [after(i, 1) for i in ev if dates[i] >= one_year_ago]
+    base = [after(i, 1) for i in range(1, last)]
+    pct = lambda xs: round(sum(x > 0 for x in xs) / len(xs) * 100) if xs else None
+    med = lambda xs: round(statistics.median(xs), 2) if xs else None
+    return {
+        "date": dates[-1], "d1": round(today, 2), "side": "up" if sign > 0 else "down", "thr": thr,
+        "since": dates[0], "n": len(n1),
+        "up1": sum(x > 0 for x in n1), "up1_pct": pct(n1), "med1": med(n1),
+        "n5": len(n5), "up5_pct": pct(n5), "med5": med(n5),
+        "recent_n": len(recent), "recent_up": sum(x > 0 for x in recent),
+        "base_up_pct": pct(base),
+    }
+
+
+def update(old, rows, lean_result, now, long_series=None):
     """지난 기록에 채점을 붙이고, 마지막 거래일의 질문을 새로 만들거나(잠기기 전이면) 고칩니다."""
     plans = [p for p in (old or {}).get("plans", [])]
     idx = {r[0]: k for k, r in enumerate(rows)}
@@ -207,6 +253,7 @@ def update(old, rows, lean_result, now):
         "plans": plans,
         "score": scoreboard(plans),
         "levels_stat": level_stats(rows),
+        "big_move": big_move_stat(long_series) if long_series else None,
         "settings": {"min_pts": MIN_PTS, "ratio": RATIO, "low_days": LOW_DAYS,
                      "stat_days": STAT_DAYS, "lock_hour": LOCK_HOUR},
     }
@@ -226,6 +273,51 @@ def fetch_rows(now):
     return rows
 
 
+def merge_series(old, rows):
+    """긴 종가 목록에 최근 일봉을 이어 붙여요 (같은 날짜는 최근 것으로)."""
+    m = dict(old or [])
+    for r in rows:
+        m[r[0]] = r[4]
+    return sorted(m.items())
+
+
+def kospi_longrun(rows):
+    """2010년부터의 코스피 종가 [(날짜, 종가), ...]. 처음 한 번만 1년씩 나눠 받아 kospi_longrun.json 에 저장하고,
+    그 뒤로는 저장된 것에 최근 일봉을 이어 붙여요. 실패하면 None (다른 결과에는 영향 없음)."""
+    try:
+        old = []
+        if os.path.exists(LONG_FILE):
+            with open(LONG_FILE, encoding="utf-8") as f:
+                d = json.load(f)
+            if d.get("start") == LONG_START:
+                old = list(zip(d["dates"], d["close"]))
+        need_from = old[-1][0] if old else LONG_START
+        if rows and need_from < rows[0][0]:        # 저장본과 최근 일봉 사이에 빈 곳이 있으면 채워요
+            from pykrx import stock
+            cur = datetime.strptime(need_from, "%Y%m%d")
+            stop_all = datetime.strptime(rows[0][0], "%Y%m%d")
+            got = {}
+            while cur <= stop_all:                  # KRX 화면은 한 번에 받는 기간이 제한될 수 있어서 1년씩
+                stop = min(cur + timedelta(days=364), stop_all)
+                df = stock.get_index_ohlcv_by_date(cur.strftime("%Y%m%d"), stop.strftime("%Y%m%d"), "1001")
+                for dt, r in df.iterrows():
+                    if r["종가"] > 0:
+                        got[dt.strftime("%Y%m%d")] = float(r["종가"])
+                cur = stop + timedelta(days=1)
+                time.sleep(1)
+            old = merge_series(old, [(k, 0, 0, 0, v) for k, v in got.items()])
+        series = merge_series(old, rows)
+        if len(series) < 2000:
+            raise RuntimeError(f"코스피 긴 시세가 {len(series)}일치뿐이에요")
+        with open(LONG_FILE, "w", encoding="utf-8") as f:
+            json.dump({"start": LONG_START, "dates": [d for d, _ in series],
+                       "close": [round(v, 2) for _, v in series]}, f, separators=(",", ":"))
+        return series
+    except Exception as e:                          # 과거 비슷한 날은 덤이라, 실패해도 출제·채점은 계속해요
+        print("  과거 비슷한 날 계산을 건너뛰어요:", e)
+        return None
+
+
 def load(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -240,12 +332,15 @@ if __name__ == "__main__":
     if len(rows) < LOW_DAYS + 1:
         raise RuntimeError(f"코스피 시세가 {len(rows)}일치뿐입니다. KRX 로그인을 확인하세요.")
     result = update(load("plan.json"), rows,
-                    lean(load("market.json"), load("hedge.json"), load("macro.json"), base=rows[-1][0]), now)
+                    lean(load("market.json"), load("hedge.json"), load("macro.json"), base=rows[-1][0]), now,
+                    long_series=kospi_longrun(rows))
     with open("plan.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
     cur = result["plans"][-1]
     print("기준일", cur["base_date"], "· 답", cur["answer"], "· 점수", cur["lean"]["up"], "/", cur["lean"]["down"],
           "· 기준선", cur["levels"])
+    if result.get("big_move"):
+        print("과거 비슷한 날", result["big_move"])
     for s in cur["lean"].get("skipped") or []:
         print("  뺀 자료:", s)
     print("채점", result["score"], "\n기준선 신뢰도", result["levels_stat"])
