@@ -608,6 +608,7 @@
     <p><b>테마 묶음</b>은 KRX 공식 업종 대신 직접 고른 종목 묶음이에요. '전기전자' 업종에는 반도체·전력기기·부품이 섞여 있어서 전력기기만 크게 오른 날을 못 잡거든요. 묶음 목록은 저장소의 <code>theme_list.json</code>에서 이름과 종목 코드만 고치면 바뀌어요.</p>
     <p>묶음 이름 아래 <b>코스피 대비</b>는 같은 기간 코스피보다 몇 %p 더(＋)/덜(−) 움직였는지예요. '1주'에선 코스피가 크게 오른 주에 진짜 주도 테마(＋가 큰 묶음)를 가르고, '1일'에선 급락일에 버틴 묶음(−5%인 날 −1%면 ＋4%p)을 보여 줘요.</p>
     <p><b>추세</b> 탭은 1개월(20거래일)·3개월(60거래일) 코스피 대비로 묶음을 네 그룹에 나눠요: <span class="gp gp-강세">강세</span> 둘 다 ＋, <span class="gp gp-유입">유입</span> 1개월만 ＋(그동안 약했다가 최근 돈이 들어옴), <span class="gp gp-약화">약화</span> 3개월만 ＋(강했다가 최근 힘이 빠짐), <span class="gp gp-약세">약세</span> 둘 다 −. 막대는 1개월 코스피 대비예요. 같은 그룹을 며칠째 지키는지 세고, '유입'을 5거래일 넘게 지키면 <b>지켜볼 후보</b>로 표시해요. 한쪽이 ±1%p 안이면 '경계'라 그룹이 쉽게 바뀔 수 있어요. 1일·1주 탭의 묶음 이름 옆 작은 표시도 이 그룹이에요. 묶음 구성은 지금 기준으로 고른 종목이라, 3개월 전 기록이 없는 종목(최근 상장 등)은 추세 계산에서 빠져요. 코스피 대비는 ＋인데 자체 등락이 마이너스면 <span class="sell">"덜 빠졌을 뿐"</span>으로 따로 표시해요. 시장 전체가 빠진 기간엔 '강세'도 오른 게 아니라 덜 빠진 것일 수 있어요.</p>
+    <p><b>1년 위치</b>는 최근 1년(250거래일) 종가의 최저~최고 사이에서 지금이 몇 %인지예요(0 = 1년 최저, 100 = 1년 최고). 묶음은 종목별 위치의 중앙값이에요. 20% 이하인데 '유입'이면 <b>바닥권에서 유입</b>으로 강조하고, 유입 없이 바닥에만 있으면 '아직 유입 없음'으로 적어요. 1년 바닥이라는 것만으로는 싸다는 뜻이 아니에요. 사건이 끝난 테마는 바닥에 오래 머물러요. 그래서 '고점까지 돌아가면 몇 % 수익' 같은 숫자는 일부러 쓰지 않아요.</p>
     <p>등락은 묶음 안 종목들의 <b>중앙값</b>이에요. 한가운데 종목의 등락이라 한 종목만 튀어도 끌려가지 않아요. 종목이 둘뿐인 묶음(메모리)은 두 종목 평균과 같아요.</p>
     <p><b>고점 대비 반납</b> = 장중 고점 등락 − 종가 등락이에요. 고점 +25.6% → 종가 +20.1%면 5.5%p 반납이에요. 많이 내줄수록 장 막판까지 사는 힘이 약했다는 뜻이에요. 묶음은 반납이 2%p 넘고 고점 상승분의 40% 넘으면, 지수는 1%p 넘으면 <span class="fw">반납 큼</span>으로 표시해요. 며칠 이어지면 주도 테마의 힘이 빠지는 신호로 봐요.</p>
   </details>
@@ -996,6 +997,15 @@ const TH_GROUPS = [["강세", "꾸준한 강세", "1개월·3개월 모두 코�
                    ["유입", "최근 유입", "그동안 약했는데 최근 1개월은 코스피보다 강해요 (로테이션 후보)"],
                    ["약화", "주도력 약화", "3개월로는 강했지만 최근 1개월은 코스피보다 약해요"],
                    ["약세", "꾸준한 약세", "1개월·3개월 모두 코스피보다 약해요"]];
+// 1년 위치 꼬리표: [문구, 강조?]. 바닥권 '유입'만 강조하고, 유입 없는 바닥은 '싸다'가 아니라 '아직'으로 읽어요
+const YEAR_LOW = 20, YEAR_HIGH = 80;
+function yearTag(group, pos){
+  if(pos <= YEAR_LOW && group === "유입") return ["바닥권에서 유입", true];
+  if(pos <= YEAR_LOW) return ["1년 바닥권 · 아직 유입 없음", false];
+  if(pos >= YEAR_HIGH && (group === "강세" || group === "유입")) return ["1년 고점권", false];
+  if(pos >= YEAR_HIGH) return ["1년 고점권에서 힘 빠짐", false];
+  return null;
+}
 const pp1 = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%p";
 
 function renderThemes(){
@@ -1013,7 +1023,8 @@ function renderThemes(){
   const kp = kospiOf(THEMES) || {};
   if(trend && kp.m3 !== undefined && kp.m3 !== null){
     const fell = rows.filter(x => x.m3 !== null && x.m3 < 0).length;
-    const ctx = el("div", "th-ctx", "같은 기간 코스피: 1개월 " + s1(kp.m1) + "% · 3개월 " + s1(kp.m3) + "%.");
+    const ctx = el("div", "th-ctx", "같은 기간 코스피: 1개월 " + s1(kp.m1) + "% · 3개월 " + s1(kp.m3) + "%"
+      + (kp.y_pos !== undefined && kp.y_pos !== null ? " · 1년 위치 " + Math.round(kp.y_pos) + "%" : "") + ".");
     if(kp.m3 < 0 && fell)
       ctx.append(" 3개월 자체 등락이 마이너스인 묶음이 " + fell + "/" + rows.length + "개예요. 대비가 ＋인 묶음도 오른 게 아니라 덜 빠진 것일 수 있어요.");
     host.appendChild(ctx);
@@ -1049,6 +1060,13 @@ function renderThemes(){
           name.appendChild(el("span", "sub less", k + " 자체 " + s1(own) + "% · 덜 빠졌을 뿐"));
       });
       if(x.watch) name.appendChild(el("span", "sub fw", "지켜볼 후보"));
+      // 1년 위치: 1년 종가 범위에서 지금 어디쯤인지 (주달 '소외지수'와 같은 생각)
+      if(x.y_pos !== null && x.y_pos !== undefined){
+        const yp = Math.round(x.y_pos);
+        const tag = yearTag(x.group, x.y_pos);
+        name.appendChild(el("span", "sub" + (tag && tag[1] ? " fw" : ""),
+          "1년 위치 " + yp + "% · 최고 대비 " + s1(x.y_off) + "%" + (tag ? " · " + tag[0] : "")));
+      }
     } else if(thKey === "d1"){
       const big = x.fade_big;
       const sub = x.high > 0
