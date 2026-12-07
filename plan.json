@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 13:13",
+ "updated": "2026-12-08 07:34",
  "plans": [
   {
    "base_date": "20261204",
@@ -63,43 +63,103 @@
    "answer": "down",
    "base_d1": -5.01,
    "made": "2026-12-05 09:21",
-   "lock_at": "2026-12-07 09:00"
+   "lock_at": "2026-12-07 09:00",
+   "result": {
+    "date": "20261207",
+    "close": 5223.94,
+    "high": 5341.44,
+    "low": 5128.12,
+    "d1": -0.34,
+    "went": "down",
+    "mark": "hit",
+    "events": [
+     "P 아래 마감"
+    ]
+   }
+  },
+  {
+   "base_date": "20261207",
+   "base_close": 5223.94,
+   "levels": {
+    "p": 5231.17,
+    "r1": 5334.21,
+    "s1": 5120.89,
+    "low20": 4697.51
+   },
+   "lean": {
+    "up": 6,
+    "down": 3,
+    "side": 1,
+    "reasons": [
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "시장 폭",
+      "text": "하락 속 폭 버팀 — 지수 -0.34%인데 오른 종목 72%"
+     },
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "공매도 잔고 794억 감소 (12/3)"
+     },
+     {
+      "side": 1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "대차잔고 1.7조 감소 (12/4)"
+     },
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "외국인 공매도 거래대금 5,741억, 평소의 69% (12/7)"
+     },
+     {
+      "side": -1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "외국인 현물 5,946억 순매도 (12/7)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "매크로 역풍 6/10점 (높음)"
+     },
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "원/달러 1,313원 · 원화 강세"
+     }
+    ],
+    "skipped": []
+   },
+   "answer": "up",
+   "base_d1": -0.34,
+   "made": "2026-12-08 07:34",
+   "lock_at": "2026-12-08 09:00"
   }
  ],
  "score": {
-  "scored": 0,
-  "called": 0,
-  "hit": 0,
-  "rate": null,
+  "scored": 1,
+  "called": 1,
+  "hit": 1,
+  "rate": 100,
   "passed": 0,
-  "always_up": null,
-  "follow": null
+  "always_up": 0,
+  "follow": 100
  },
  "levels_stat": {
   "days": 120,
-  "inside": 40,
-  "touch_r1": 49,
+  "inside": 41,
+  "touch_r1": 48,
   "touch_s1": 49,
-  "r1_fail": 44,
+  "r1_fail": 45,
   "s1_save": 34
  },
- "big_move": {
-  "date": "20261204",
-  "d1": -5.01,
-  "side": "down",
-  "thr": 3.0,
-  "since": "20100104",
-  "n": 88,
-  "up1": 53,
-  "up1_pct": 60,
-  "med1": 0.3,
-  "n5": 88,
-  "up5_pct": 61,
-  "med5": 1.87,
-  "recent_n": 44,
-  "recent_up": 26,
-  "base_up_pct": 53
- },
+ "big_move": null,
  "settings": {
   "min_pts": 2,
   "ratio": 2.0,
