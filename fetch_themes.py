@@ -22,6 +22,13 @@ KRX 공식 업종(예: 전기전자)은 반도체·전력기기·부품이 한�
   이어짐:   오늘·3일·1주가 모두 ＋, 3일은 +1%p 이상
   폭: 3일 동안 코스피보다 강했던 종목 비율(꺾임·하루 급락은 약했던 종목) — 70% 이상 '넓음', 40% 이하 '좁음'(몇 종목만)
 
+상대 강도 레이더 — '무엇을 볼지'(상대 강도)와 '언제 살지'(시장 환경)를 나눠 보여 줘요.
+  시장 환경: 코스피 종가·20일선·50일선으로 조정 중 / 상승 시도 / 상승 추세 확인.
+  RS 점수 = 0.6 × 1개월 코스피 대비 + 0.4 × 3개월 코스피 대비 (%p).
+  주목 테마: 강세·유입 그룹 + 1개월 코스피 대비 +3%p 이상 + 1개월 자체 등락도 0 이상(덜 빠진 것 제외)
+            중 RS 점수 상위 3개. 처음 주목에 오른 날부터 20거래일 동안 '편입 후 코스피 대비'를 추적하고,
+            20거래일이 지나면 채점해요(코스피보다 강했나). 결과는 themes.json 의 rs 에 쌓여요.
+
 원자료: pykrx 일봉(시가·고가·저가·종가·등락률). 저장소 Secrets 의 KRX_ID / KRX_PW 를 씁니다.
 """
 
@@ -49,6 +56,11 @@ WATCH_DAYS = 5                   # '유입' 그룹을 이만큼 지키면 로테
 YEAR = 250                       # 1년 위치를 볼 거래일 수
 YEAR_MIN = 200                   # 종가가 이만큼은 있어야 1년 위치를 계산 (최근 상장 종목은 빠져요)
 PX_FILE = "theme_px.json"        # 묶음 종목 1년치 종가 보관
+RS_W1, RS_W3 = 0.6, 0.4         # RS 점수 가중치 (1개월, 3개월 코스피 대비)
+RS_MIN_REL1 = 3.0                # 주목 조건: 1개월 코스피 대비 이 %p 이상
+RS_TOP = 3                       # 주목 테마 수
+RS_TRACK_DAYS = 20               # 편입 후 이 거래일이 지나면 채점
+RS_KEEP_CLOSED = 30              # 채점 끝난 기록 보관 개수
 SPIKE = 3.0                      # 하루 급등·급락: 오늘 코스피 대비 이 %p 이상
 SPIKE_PRIOR = 1.5                #   그 전 3일은 이만큼 안쪽 (조용했다가 하루만 튐)
 TURN_3D = 1.0                    # 꺾임·이어짐: 3일 코스피 대비가 이 %p 이상
@@ -288,6 +300,138 @@ def build_themes(themes, quotes, names, old_hist, today, bench=None, year_px=Non
     return out, missing
 
 
+def market_regime(closes):
+    """코스피 종가 목록으로 시장 환경 한 줄. 자료가 모자라면 None."""
+    if len(closes) < 61:
+        return None
+    ma = lambda n, end=None: sum(closes[-n:] if end is None else closes[-n - end:-end]) / n
+    c, ma20, ma50, ma50_old = closes[-1], ma(20), ma(50), ma(50, 10)
+    up50 = ma50 > ma50_old
+    if c > ma50 and ma20 > ma50 and up50:
+        label = "상승 추세 확인"
+    elif c > ma20 or c > ma50:
+        label = "상승 시도"
+    else:
+        label = "조정 중"
+    return {"label": label, "close": round(c, 2), "ma20": round(ma20, 2), "ma50": round(ma50, 2),
+            "ma50_up": up50, "vs_ma50": round((c / ma50 - 1) * 100, 2)}
+
+
+def rs_score(m):
+    if m.get("rel1") is None or m.get("rel3") is None:
+        return None
+    return round(RS_W1 * m["rel1"] + RS_W3 * m["rel3"], 1)
+
+
+def rs_badges(m, kospi):
+    """주목 테마 옆에 붙일 짧은 표시."""
+    b = []
+    if (kospi.get("m3") or 0) < 0 and (m.get("m1") or 0) > 0:
+        b.append("조정장에서 상승")
+    y = m.get("y_pos")
+    if y is not None and y >= 80:
+        b.append("1년 고점권")
+    elif y is not None and y <= 20 and m.get("group") == "유입":
+        b.append("바닥권에서 유입")
+    tag = (m.get("shape") or {}).get("tag")
+    if tag:
+        b.append(tag)
+    return b
+
+
+def since_entry(entry_px, quotes):
+    """편입일 종가 대비 지금 종가 등락(%)의 중앙값. 분할 등으로 튄 종목(×0.4~×2.5 밖)은 빼요."""
+    xs = []
+    for t, c0 in (entry_px or {}).items():
+        q = quotes.get(t)
+        if not q or c0 <= 0:
+            continue
+        r = q["close"] / c0
+        if 0.4 <= r <= 2.5:
+            xs.append((r - 1) * 100)
+    return round(statistics.median(xs), 2) if xs else None
+
+
+def build_rs(themes_out, theme_list, quotes, indices, old_rs, today):
+    """상대 강도 레이더: 시장 환경, 주목 테마, 편입 후 추적과 20거래일 채점."""
+    kospi = next((i for i in indices if i["name"] == "코스피"), {})
+    old_rs = old_rs or {}
+    tickers = {th["name"]: th["tickers"] for th in theme_list}
+    by_name = {m["name"]: m for m in themes_out}
+
+    cands = []
+    for m in themes_out:
+        m["rs"] = rs_score(m)
+        ok = (m["rs"] is not None and m.get("group") in ("강세", "유입")
+              and (m.get("rel1") or 0) >= RS_MIN_REL1 and (m.get("m1") or -1) >= 0)
+        if ok:
+            cands.append(m)
+    cands.sort(key=lambda m: m["rs"], reverse=True)
+    top = cands[:RS_TOP]
+    prev_top = {x["name"]: x for x in old_rs.get("leaders", [])}
+    leaders = []
+    for m in top:
+        p = prev_top.get(m["name"])
+        if p and old_rs.get("date") == today:                # 같은 날 다시 돌면 날짜 수 유지
+            days = p.get("days", 1)
+        elif p:
+            days = p.get("days", 1) + 1
+        else:
+            days = 1
+        leaders.append({"name": m["name"], "rs": m["rs"], "group": m.get("group"), "group_days": m.get("group_days"),
+                        "rel1": m.get("rel1"), "rel3": m.get("rel3"), "m1": m.get("m1"), "m3": m.get("m3"),
+                        "y_pos": m.get("y_pos"), "badges": rs_badges(m, kospi), "days": days})
+
+    # 추적: 새로 주목에 오른 테마는 편입 기록을 만들고, 열린 기록은 하루씩 늘려요
+    tracks = [dict(t) for t in old_rs.get("tracks", [])]
+    closed = list(old_rs.get("closed", []))
+    score = dict(old_rs.get("score") or {"n": 0, "beat": 0, "sum_rel": 0.0})
+    new_day = old_rs.get("date") != today
+    new_today, graded_today = [], []
+    k_close = kospi.get("close")
+    for t in tracks:
+        if new_day and t.get("last") != today:
+            t["days"] = t.get("days", 0) + 1
+            t["last"] = today
+        t["since"] = since_entry(t.get("px"), quotes)
+        if k_close and t.get("k_close"):
+            t["k_since"] = round((k_close / t["k_close"] - 1) * 100, 2)
+        t["rel_since"] = round(t["since"] - t["k_since"], 2) if t.get("since") is not None and t.get("k_since") is not None else None
+        t["still"] = any(x["name"] == t["theme"] for x in leaders)
+    still_open = []
+    for t in tracks:
+        if t.get("days", 0) >= RS_TRACK_DAYS:
+            t["status"] = "채점 완료"
+            t["result"] = "강함" if (t.get("rel_since") or 0) > 0 else "약함"
+            t["closed"] = today
+            if t.get("rel_since") is not None:
+                score["n"] += 1
+                score["beat"] += 1 if t["rel_since"] > 0 else 0
+                score["sum_rel"] = round(score["sum_rel"] + t["rel_since"], 2)
+            graded_today.append({k: t.get(k) for k in ("theme", "entered", "rel_since", "result")})
+            closed.append({k: v for k, v in t.items() if k != "px"})
+        else:
+            still_open.append(t)
+    tracks = still_open
+    open_names = {t["theme"] for t in tracks}
+    for x in leaders:
+        if x["name"] in open_names:
+            continue
+        px = {t: quotes[t]["close"] for t in tickers.get(x["name"], []) if t in quotes}
+        tracks.append({"theme": x["name"], "entered": today, "last": today, "days": 0,
+                       "k_close": k_close, "px": px, "rs_at": x["rs"], "rel1_at": x["rel1"],
+                       "since": 0.0, "k_since": 0.0, "rel_since": 0.0, "still": True, "status": "추적 중"})
+        new_today.append(x["name"])
+    score["rate"] = round(score["beat"] / score["n"] * 100) if score["n"] else None
+    score["avg_rel"] = round(score["sum_rel"] / score["n"], 2) if score["n"] else None
+    return {"date": today, "regime": kospi.get("regime"),
+            "leaders": leaders, "candidates": len(cands),
+            "tracks": sorted(tracks, key=lambda t: t["entered"]),
+            "closed": closed[-RS_KEEP_CLOSED:], "score": score,
+            "new_today": new_today, "graded_today": graded_today,
+            "settings": {"w1": RS_W1, "w3": RS_W3, "min_rel1": RS_MIN_REL1, "top": RS_TOP, "track_days": RS_TRACK_DAYS}}
+
+
 def build_indices(idx):
     out = []
     for name, rows in idx.items():
@@ -305,6 +449,7 @@ def build_indices(idx):
                 item[key] = round((close / rows[-1 - n][2] - 1) * 100, 2)
         closes = [r[2] for r in rows]
         item["y_pos"], item["y_off"] = year_pos(closes)
+        item["regime"] = market_regime(closes)
         d3, p3 = ret(closes, 4, 1), ret(closes, 5, 2)
         item["d3"] = round(d3, 2) if d3 is not None else None
         item["p3"] = round(p3, 2) if p3 is not None else None
@@ -316,11 +461,13 @@ def build_indices(idx):
 def main():
     with open(LIST_FILE, encoding="utf-8") as f:
         themes = json.load(f)["themes"]
-    old_hist = {}
+    old_hist, old_rs = {}, {}
     if os.path.exists(OUT_FILE):
         try:
             with open(OUT_FILE, encoding="utf-8") as f:
-                old_hist = {m["name"]: m.get("history", []) for m in json.load(f).get("themes", [])}
+                old = json.load(f)
+            old_hist = {m["name"]: m.get("history", []) for m in old.get("themes", [])}
+            old_rs = old.get("rs") or {}
         except (ValueError, OSError, KeyError):
             pass
 
@@ -342,11 +489,16 @@ def main():
     indices = build_indices(idx)
     bench = next((i for i in indices if i["name"] == "코스피"), {})
     result, missing = build_themes(themes, quotes, names, old_hist, today, bench, year_px)
+    try:
+        rs = build_rs(result, themes, quotes, indices, old_rs, today)
+    except Exception as e:                       # 레이더는 덤이라 실패해도 나머지는 저장해요
+        print("  상대 강도 레이더를 건너뛰어요:", e)
+        rs = old_rs or None
     out = {"date": today, "week_ago": week_ago, "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
            "settings": {"week": WEEK, "fade_big": FADE_BIG, "fade_share": FADE_SHARE, "index_fade_big": INDEX_FADE_BIG,
                         "month": MONTH, "quarter": QUARTER, "watch_days": WATCH_DAYS, "year": YEAR,
                         "spike": SPIKE, "spike_prior": SPIKE_PRIOR, "turn_3d": TURN_3D, "wide": WIDE, "narrow": NARROW},
-           "indices": indices, "themes": result, "missing": missing}
+           "indices": indices, "themes": result, "missing": missing, "rs": rs}
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print("저장 완료:", today, "/ 묶음", len(result), "개")
@@ -358,6 +510,10 @@ def main():
               + (f"  | 1년 위치 {m['y_pos']:.0f}%" if m.get("y_pos") is not None else "")
               + (f"  | {m['shape']['tag']}" + (f"·폭 {m['shape']['breadth']}" if m['shape'].get('breadth') else "")
                  if (m.get("shape") or {}).get("tag") else ""))
+    if rs:
+        print("시장 환경:", (rs.get("regime") or {}).get("label"), "| 주목:",
+              ", ".join(f"{x['name']}(RS {x['rs']})" for x in rs["leaders"]) or "없음",
+              "| 새로 편입:", ", ".join(rs["new_today"]) or "없음", "| 채점:", rs["score"])
     if missing:
         print("  시세가 없는 종목(코드 확인 필요):", ", ".join(missing))
 

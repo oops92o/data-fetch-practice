@@ -59,6 +59,10 @@ def pct(v):
     return ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(v):.2f}%"
 
 
+def pp(v):
+    return ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(v):.1f}%p"
+
+
 def fg_label(v):
     return "극단적 공포" if v < 25 else "공포" if v < 45 else "중립" if v < 55 else "탐욕" if v < 75 else "극단적 탐욕"
 
@@ -70,7 +74,7 @@ def fg_avg(comps, keys):
 
 
 # ── 메시지 만들기 (인터넷 없이 돌아가는 순수 계산) ────────────────────
-def build(plan, market, fut, fg, nxt, now):
+def build(plan, market, fut, fg, nxt, now, themes=None):
     """(base_date, 보낼 글, 보낼 이유 목록, 자료가 덜 찼는지) 를 돌려줘요."""
     plans = (plan or {}).get("plans") or []
     if not plans:
@@ -150,6 +154,21 @@ def build(plan, market, fut, fg, nxt, now):
     if sc.get("called", 0) >= 5:
         lines.append(f"  누적 {sc['hit']}/{sc['called']} ({sc['rate']}%) · 늘 상승 {sc['always_up']}% · 오늘 방향 따라가기 {sc['follow']}%")
 
+    # ④-2 상대 강도 레이더: 새로 주목에 오른 테마, 20거래일 채점이 끝난 테마 (fetch_themes.py 의 rs)
+    rs = (themes or {}).get("rs") or {}
+    if rs.get("date") == base and (rs.get("new_today") or rs.get("graded_today")):
+        reg = (rs.get("regime") or {}).get("label")
+        lead = {x["name"]: x for x in rs.get("leaders", [])}
+        if rs.get("new_today"):
+            names = " · ".join(f"{n}(RS {lead[n]['rs']:.1f})" if n in lead else n for n in rs["new_today"])
+            lines.append(f"<b>🔭 주목 테마 편입</b> {names} — 20거래일 추적 시작" + (f" (시장 {reg})" if reg else ""))
+        for g in rs.get("graded_today", []):
+            lines.append(f"<b>🔭 채점</b> {g['theme']} {md(g['entered'])} 편입 → 20거래일 코스피 대비 {pp(g['rel_since'])} ({g['result']})")
+        sc = rs.get("score") or {}
+        if rs.get("graded_today") and sc.get("n"):
+            lines.append(f"  누적 {sc['n']}건 중 {sc['beat']}건 코스피보다 강함 ({sc['rate']}%, 평균 {pp(sc['avg_rel'])})")
+        reasons.append("주목 테마")
+
     # ⑤ 다음 거래일 답
     ans = {"up": "상승 마감", "down": "하락 마감", "pass": "보류"}[cur["answer"]]
     lv, ln = cur["levels"], cur.get("lean") or {}
@@ -176,7 +195,7 @@ def main():
     now = datetime.now(KST)
     state = load(STATE) or {"sent": []}
     base, text, reasons, stale = build(load("plan.json"), load("market.json"), load("futures.json"),
-                                       load("fear_greed.json"), load("nxt.json"), now)
+                                       load("fear_greed.json"), load("nxt.json"), now, themes=load("themes.json"))
     if not base:
         print("plan.json이 없어 건너뛰어요.")
         return
