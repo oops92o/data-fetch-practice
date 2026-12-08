@@ -404,6 +404,10 @@
   .hg-q4 .cell.on{background:var(--card); color:var(--ink); font-weight:700; outline:2px solid var(--ink);}
   .hg-qrun{font-size:12px; color:var(--sub); margin-top:6px;}
   .sum-quad{font-size:13px; margin:4px 0 2px;}
+  .sum-story{border-left:3px solid #d97706; background:var(--track); border-radius:6px; padding:8px 10px; margin:8px 0 4px; font-size:13px; line-height:1.6;}
+  .sum-story .st-h{display:flex; align-items:center; gap:6px; font-weight:700; margin-bottom:2px;}
+  .sum-story p{margin:2px 0;}
+  .sum-story .st-w{color:var(--sub); font-size:12.5px;}
   .hg-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0;}
   .hg-bar{height:8px; background:var(--track); border-radius:999px; overflow:hidden; margin:4px 0 2px;}
   .hg-bar div{height:100%; background:var(--sub);}
@@ -461,6 +465,7 @@
     <p>나누는 기준: 공포·탐욕 구성요소는 70점 이상이면 상승, 30점 이하면 하락(85·15를 넘으면 강). 시장 폭은 위 '시장 폭' 카드의 코스피 판정을 그대로 가져와요(좁은 상승·넓은 하락은 하락 쪽, 하락 속 폭 버팀·넓은 상승은 상승 쪽). 폭 기록이 아직 없을 때만 예전처럼 업종 수로 봐요(오른 업종 75% 이상 상승, 25% 이하 하락). 기관 현물은 3천억 원 이상(1조 이상이면 강), VKOSPI는 하루 5% 이상(10% 이상이면 강) 움직였을 때만 넣어요. 외국인 선물·공매도·대차는 아래 '외국인 선물' 카드의 판단을 그대로 가져와요.</p>
     <p><b>기간</b>: 항목마다 보는 기간이 달라서 꼬리표를 붙였어요. <b>오늘</b>은 하루 변화(현물·선물 매매, VKOSPI, 업종, 공매도·대차 증감), <b>몇 주</b>는 5~60일 흐름(매수 거래대금·외국인 수급 5일, 시장 폭 10일, 변동성 20일, 신고가 60일, 수급 포착 1주, 쌓아 둔 선물), <b>추세</b>는 몇 달 흐름(모멘텀 125일)이에요.</p>
     <p>맨 위 세 칸은 <b>같은 기간끼리만</b> 견준 결과예요(강 2점, 약 1점, 한쪽이 두 배 이상이면 우세). 단기는 상승인데 추세는 하락처럼 기간마다 답이 다를 수 있고, 그게 정상이에요. 서로 반박하는 게 아니라 다른 질문에 대한 답이에요.</p>
+    <p><b>🧭 수급 한 줄 해석</b>은 그날 숫자로 자동으로 쓰는 문장이에요. ① 현물을 누가 팔고 샀나(1천억 원 이상만), 지수 움직임이 삼성전자·SK하이닉스 몫이었나 → ② 선물 새 포지션이 그 움직임에 힘을 보탰나(미결제약정 4분면) → ③ 외국인은 현물+선물로 어느 편에 섰나 → ④ 외국인 선물이 지수와 반대편이면 어느 쪽이 맞았는지 확인할 기준. 수급 숫자는 '그날 누가 어느 편에 있었나'를 보여 줄 뿐 원인을 증명하진 않아서 '해석' 꼬리표를 붙였어요.</p>
     <p>자료마다 나오는 날이 달라서(공매도 잔고는 2영업일, 대차는 1영업일 늦음) 기준일이 다른 항목은 날짜를 붙였어요.</p>
   </details>
 </div>
@@ -2533,6 +2538,58 @@ function whoText(code, fday){
                 : "외국인은 선물을 팔았어요. 이날 선물을 산 쪽은 " + (buyers.join("·") || "—") + "이에요.";
   return {line: "선물 누가: " + parts.join(" · ") + " (순매수)", say};
 }
+// ── 수급 한 줄 해석: 현물(누가 팔고 샀나) → 선물 새 포지션(힘) → 외국인 자세 → 확인할 것 ──
+const ST_MIN = 1000;   // 현물 순매수·순매도가 이 억 원 이상인 주체만 이름을 불러요
+const ST_WHO = [["foreign", "외국인"], ["inst", "기관"], ["indiv", "개인"]];
+const eokT = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v)).replace("+", "");
+function flowStory(fday, quad, conc, hgDate){
+  if(!fday) return null;
+  const d1 = fday.kospi_chg, dir = d1 > 0 ? "상승" : d1 < 0 ? "하락" : "보합";
+  const spot = ST_WHO.map(([k, n]) => [n, fday["spot_" + k]]).filter(([, v]) => v !== undefined && v !== null);
+  const sells = spot.filter(([, v]) => v <= -ST_MIN), buys = spot.filter(([, v]) => v >= ST_MIN);
+  const lines = [];
+  // ① 무엇이 지수를 움직였나 (현물)
+  let s1 = "코스피 " + signed(d1) + " " + dir + ". 현물은 ";
+  const part = (xs, w) => xs.map(([n, v]) => n + " " + eokT(v)).join("·") + " " + w;
+  if(sells.length || buys.length) s1 += [sells.length ? part(sells, "순매도") : "", buys.length ? part(buys, "순매수") : ""].filter(Boolean).join(", ") + "였어요.";
+  else s1 += "어느 쪽도 크게 사고팔지 않았어요.";
+  if(conc && conc.date === fday.date && d1 && conc.heavy_pp && Math.sign(conc.heavy_pp) === Math.sign(d1)
+     && Math.abs(conc.heavy_pp) >= Math.abs(d1) * 0.5)
+    s1 += " 지수 " + dir + "의 대부분은 " + conc.heavy.map(x => x.name).join("·") + " 몫(" + (conc.heavy_pp > 0 ? "+" : "") + conc.heavy_pp.toFixed(2) + "%p)이고, 나머지 종목은 " + signed(conc.ex_heavy_d1) + "였어요.";
+  lines.push(s1);
+  // ② 선물 새 포지션이 힘을 보탰나
+  const fs = WHO.map(([k, n]) => [n, fday[k]]).filter(([, v]) => v !== undefined && v !== null);
+  const fSell = fs.filter(([, v]) => v < 0).map(([n]) => n).join("·"), fBuy = fs.filter(([, v]) => v > 0).map(([n]) => n).join("·");
+  if(quad && hgDate === fday.date){
+    const S2 = {
+      new_down: "선물 새 포지션이 늘며 하락에 힘을 보탰어요" + (fSell ? " (선물 매도: " + fSell + ")" : "") + ".",
+      new_up: "선물 새 포지션이 늘며 상승에 힘을 보탰어요" + (fBuy ? " (선물 매수: " + fBuy + ")" : "") + ".",
+      cover_rally: "선물 포지션이 줄며 올랐어요. 되사기(숏커버) 성격이라 힘은 약할 수 있어요.",
+      liquidation: "선물 포지션이 줄며 내렸어요. 정리 매도 성격이라 정리가 끝나면 멈출 수 있어요."};
+    if(S2[quad.code]) lines.push(S2[quad.code]);
+  }
+  // ③ 외국인은 어느 편에 섰나 (현물 + 선물)
+  const sf = fday.spot_foreign, ff = fday.fut_foreign;
+  if(sf !== undefined && ff !== undefined && sf !== null && ff !== null){
+    const tot = sf + ff;
+    const S3 = sf < 0 && ff > 0 ? "외국인은 현물을 팔고 선물을 샀어요(합산 " + eokT(tot) + "). " +
+                 (tot < 0 ? "노출을 줄이면서도 일부는 선물로 들고 있어요 — 반등 대비이거나 들고 있는 형태만 바꾼 것일 수 있어요."
+                          : "선물 매수가 더 커서 합산으로는 오히려 늘렸어요 — 반등 쪽에 무게가 실렸어요.")
+             : sf > 0 && ff > 0 ? "외국인은 현물·선물을 함께 샀어요(합산 " + eokT(tot) + ") — 상승 쪽에 무게가 실렸어요."
+             : sf < 0 && ff < 0 ? "외국인은 현물·선물을 함께 팔았어요(합산 " + eokT(tot) + ") — 하락 쪽에 무게가 실렸어요."
+             : sf > 0 && ff < 0 ? "외국인은 현물을 사고 선물을 팔았어요(합산 " + eokT(tot) + ") — 현물을 사면서 선물로 위험을 덜어 두는 모양이에요."
+             : "";
+    if(S3) lines.push(S3);
+  }
+  // ④ 확인할 것: 외국인 선물이 지수와 반대편이면 어느 쪽이 맞았는지 볼 기준을 적어 둬요
+  let watch = "";
+  if(ff !== undefined && ff !== null && d1 && Math.sign(ff) !== Math.sign(d1) && Math.abs(ff) >= ST_MIN / 2)
+    watch = d1 < 0 ? "확인할 것: 다음 며칠 지수가 오르며 미결제약정이 줄면 외국인 쪽이 맞은 것, 더 내리며 늘면 하락 쪽 힘이 이어지는 거예요."
+                   : "확인할 것: 다음 며칠 지수가 내리며 미결제약정이 줄면 외국인 쪽이 맞은 것, 더 오르며 늘면 상승 쪽 힘이 이어지는 거예요.";
+  if(quad && quad.expiry_week && quad.expiry) watch += (watch ? " " : "확인할 것: ") + "만기 주간이라 " + mdText(quad.expiry) + " 만기 다음 날부터 보는 게 깔끔해요.";
+  return {date: fday.date, lines, watch};
+}
+
 function quadBox(q, days, fday){
   const b = el("div", "hg-quad");
   b.appendChild(el("div", "qt", "오늘 움직임의 힘 · 코스피200 " + signed(q.k200_chg) + " · 미결제약정 " + qtyFmt(q.doi)));
@@ -2939,7 +2996,8 @@ function buildSummary([fg, mk, fut, hg, sg, mc, th]){
           "오늘 가장 강한 테마가 고점에서 " + pp(lead.fade) + " 내줬어요" + (lead.fade_run > 1 ? " · " + lead.fade_run + "일째" : ""), "day", null, "calc");
   }
   const fday = fut && hg ? (fut.days || []).find(d => d.date === hg.date) : null;
-  return {up, down, base, fg, mk, quad: hg && hg.today ? hg.today.quad : null, fday};
+  const fdayAny = fut ? (fut.days || []).slice(-1)[0] : null;      // 해석은 선물 자료의 마지막 날 기준
+  return {up, down, base, fg, mk, quad: hg && hg.today ? hg.today.quad : null, fday: fday || fdayAny, hgDate: hg ? hg.date : null};
 }
 
 const TAG = {data: "자료", calc: "계산", read: "해석"};
@@ -3000,6 +3058,17 @@ function drawSummary(sum){
     const who = whoText(quad.code, sum.fday);
     if(who && who.say) q.append(" · " + who.say);
     card.appendChild(q);
+  }
+  // 수급 한 줄 해석 (자동)
+  const st = flowStory(sum.fday, quad, mk && mk.concentration, sum.hgDate);
+  if(st && st.lines.length){
+    const box = el("div", "sum-story");
+    const hd = el("div", "st-h", "🧭 수급 한 줄 해석 · " + mdText(st.date));
+    hd.appendChild(tagEl("read"));
+    box.appendChild(hd);
+    st.lines.forEach(t => box.appendChild(el("p", "", t)));
+    if(st.watch) box.appendChild(el("p", "st-w", st.watch));
+    card.appendChild(box);
   }
 
   const item = x => {
