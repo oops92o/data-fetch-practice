@@ -502,6 +502,15 @@ def main():
             old_hist = {m["name"]: m.get("history", []) for m in old.get("themes", [])}
             old_rs = old.get("rs") or {}
             old_sp = old.get("spike") or {}
+            # 같은 날짜인데 장중(16시 전)에 만든 파일이면 그날 편입·판정은 덜 끝난 가격이라 버리고 다시 해요
+            if old.get("date") == datetime.now(KST).strftime("%Y%m%d") and (old.get("updated") or "")[11:16] < "16:00":
+                print("  같은 날 장중에 만든 결과라 오늘 편입·판정을 다시 해요")
+                today_s = old.get("date")
+                if old_rs:
+                    old_rs["tracks"] = [t for t in old_rs.get("tracks", []) if t.get("entered") != today_s]
+                    old_rs["leaders"], old_rs["date"] = [], None
+                if old_sp.get("date") == today_s:
+                    old_sp = {}
         except (ValueError, OSError, KeyError):
             pass
 

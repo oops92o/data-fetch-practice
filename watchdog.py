@@ -28,7 +28,7 @@ WAIT_UPSTREAM = 25 * 60   # 매크로 앞 작업들이 끝나기를 기다리는
 
 JOBS = [  # (워크플로 파일, 이름, 결과 날짜를 읽는 함수)
     ("daily_update.yml", "연기금", lambda: load("data.json").get("date")),
-    ("history_update.yml", "테마·시장", lambda: load("themes.json").get("date")),
+    ("history_update.yml", "테마·시장", lambda: full_day(load("themes.json"))),
     ("lending_update.yml", "대차·선물", lambda: load("futures.json").get("date")),
 ]
 MACRO = ("macro_update.yml", "다음 거래일 답·저녁 요약",
@@ -41,6 +41,14 @@ def load(path):
             return json.load(f)
     except (OSError, ValueError):
         return {}
+
+
+def full_day(d):
+    """장중(16시 전)에 만든 파일이면 그날 자료로 치지 않아요 → 전 거래일로 보고 다시 돌리게 해요."""
+    date, upd = d.get("date"), d.get("updated") or ""
+    if date and upd[:10].replace("-", "") == date and upd[11:16] < "16:00":
+        return str(int(date) - 1)
+    return date
 
 
 def last_trading_day(now):
