@@ -21,10 +21,23 @@ jobs:
         with:
           python-version: "3.11"
 
+      # 예약 실행이 몇 시간씩 밀려 장중에 돌면 '오늘' 날짜로 덜 끝난 숫자가 저장돼요(12/8 09:06·12:02 실행).
+      # 평일 08:30~16:30(한국시간)에 시작했으면 아무것도 하지 않고 끝내요. 손으로 돌린 실행은 그대로 해요.
+      - name: 장중이면 건너뛰기
+        id: gate
+        run: |
+          d=$(TZ=Asia/Seoul date +%u); h=$(TZ=Asia/Seoul date +%H%M)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$d" -le 5 ] && [ "$h" -ge 0830 ] && [ "$h" -lt 1630 ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            echo "장중(한국시간 $h)에 밀려 시작된 예약 실행이라 건너뛰어요. 저녁 실행이나 지킴이가 다시 돌려요."
+          fi
+
       - name: 라이브러리 설치
+        if: steps.gate.outputs.skip != '1'
         run: pip install pykrx
 
       - name: 20거래일 데이터 수집
+        if: steps.gate.outputs.skip != '1'
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
@@ -37,7 +50,7 @@ jobs:
           exit 1
 
       - name: 공포·탐욕 지수 계산
-        if: always()            # 앞 단계가 실패해도 이 단계는 시도해요
+        if: always() && steps.gate.outputs.skip != '1'   # 앞 단계가 실패해도 이 단계는 시도해요
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
@@ -50,7 +63,7 @@ jobs:
           exit 1
 
       - name: 지수·업종 등락 수집
-        if: always()
+        if: always() && steps.gate.outputs.skip != '1'
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
@@ -63,7 +76,7 @@ jobs:
           exit 1
 
       - name: 테마 묶음 등락 · 고점 대비 반납
-        if: always()
+        if: always() && steps.gate.outputs.skip != '1'
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
@@ -76,7 +89,7 @@ jobs:
           exit 1
 
       - name: 결과 커밋
-        if: always()            # 둘 중 하나만 성공해도 그 결과는 저장해요
+        if: always() && steps.gate.outputs.skip != '1'   # 하나만 성공해도 그 결과는 저장해요
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
