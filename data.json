@@ -10,7 +10,7 @@
     {
       "ticker": "267250",
       "name": "HD현대",
-      "amount_eok": 305.6,
+      "amount_eok": 306.4,
       "streak_days": 3
     },
     {
@@ -28,7 +28,7 @@
     {
       "ticker": "078930",
       "name": "GS",
-      "amount_eok": 191.3,
+      "amount_eok": 191.9,
       "streak_days": 8
     },
     {
@@ -46,7 +46,7 @@
     {
       "ticker": "018260",
       "name": "삼성에스디에스",
-      "amount_eok": 148.4,
+      "amount_eok": 148.3,
       "streak_days": 3
     },
     {
@@ -116,64 +116,64 @@
   ],
   "twin_buy": [
     {
-      "ticker": "003670",
-      "name": "포스코퓨처엠",
-      "pension_eok": 72.9,
-      "foreign_eok": 104.5
-    },
-    {
       "ticker": "018260",
       "name": "삼성에스디에스",
-      "pension_eok": 148.4,
-      "foreign_eok": 28.8
+      "pension_eok": 148.3,
+      "foreign_eok": 39.9
+    },
+    {
+      "ticker": "003670",
+      "name": "포스코퓨처엠",
+      "pension_eok": 72.5,
+      "foreign_eok": 104.3
     },
     {
       "ticker": "207940",
       "name": "삼성바이오로직스",
       "pension_eok": 39.2,
-      "foreign_eok": 131.8
+      "foreign_eok": 133.9
     },
     {
       "ticker": "006400",
       "name": "삼성SDI",
       "pension_eok": 136.8,
-      "foreign_eok": 7.2
+      "foreign_eok": 11.8
     },
     {
       "ticker": "316140",
       "name": "우리금융지주",
       "pension_eok": 26.6,
-      "foreign_eok": 108.7
+      "foreign_eok": 109.5
     },
     {
       "ticker": "004020",
       "name": "현대제철",
-      "pension_eok": 89.0,
-      "foreign_eok": 26.9
-    },
-    {
-      "ticker": "036930",
-      "name": "주성엔지니어링",
-      "pension_eok": 13.3,
-      "foreign_eok": 83.0
+      "pension_eok": 89.9,
+      "foreign_eok": 20.4
     },
     {
       "ticker": "247540",
       "name": "에코프로비엠",
       "pension_eok": 26.5,
-      "foreign_eok": 67.0
+      "foreign_eok": 68.3
+    },
+    {
+      "ticker": "036930",
+      "name": "주성엔지니어링",
+      "pension_eok": 13.1,
+      "foreign_eok": 77.1
     },
     {
       "ticker": "086520",
       "name": "에코프로",
       "pension_eok": 21.5,
-      "foreign_eok": 68.2
+      "foreign_eok": 68.6
     },
     {
       "ticker": "071050",
       "name": "한국금융지주",
       "pension_eok": 17.1,
-      "foreign_eok": 63.8
+      "foreign_eok": 64.1
     }
   ]
 }
