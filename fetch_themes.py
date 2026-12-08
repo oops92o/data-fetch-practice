@@ -17,6 +17,7 @@ KRX 공식 업종(예: 전기전자)은 반도체·전력기기·부품이 한�
 최근 며칠 모양 (1일·1주 탭 꼬리표) — 모두 '코스피 대비'(%p)로 판정해요. 시장 전체가 빠진 날 모든 묶음이
   '꺾임'으로 몰리지 않게요. 3일은 오늘 포함 3거래일, '그 전 3일'은 오늘을 뺀 직전 3거래일이에요.
   하루 급등: 오늘 +3%p 이상인데 그 전 3일은 +1.5%p 미만 (다음 날 이어지는지 확인)
+            → 다음 거래일에 코스피 대비 +1.5%p 이상 '이어감', −1.5%p 이하 '되돌림', 사이 '지킴'으로 판정·누적 (spike)
   하루 급락: 오늘 −3%p 이하인데 그 전 3일은 −1.5%p 초과
   꺾임:     1개월은 ＋인데 오늘과 3일이 −, 3일은 −1%p 이하
   이어짐:   오늘·3일·1주가 모두 ＋, 3일은 +1%p 이상
@@ -60,6 +61,8 @@ RS_W1, RS_W3 = 0.6, 0.4         # RS 점수 가중치 (1개월, 3개월 코스�
 RS_MIN_REL1 = 3.0                # 주목 조건: 1개월 코스피 대비 이 %p 이상
 RS_TOP = 3                       # 주목 테마 수
 RS_TRACK_DAYS = 20               # 편입 후 이 거래일이 지나면 채점
+SPIKE_NEXT = 1.5                 # 하루 급등 다음 날: 코스피 대비 이 %p 이상 이어감, 이하(−) 되돌림, 사이 지킴
+SPIKE_KEEP = 60                  # 다음 날 판정 기록 보관 개수
 RS_KEEP_CLOSED = 30              # 채점 끝난 기록 보관 개수
 SPIKE = 3.0                      # 하루 급등·급락: 오늘 코스피 대비 이 %p 이상
 SPIKE_PRIOR = 1.5                #   그 전 3일은 이만큼 안쪽 (조용했다가 하루만 튐)
@@ -432,6 +435,36 @@ def build_rs(themes_out, theme_list, quotes, indices, old_rs, today):
             "settings": {"w1": RS_W1, "w3": RS_W3, "min_rel1": RS_MIN_REL1, "top": RS_TOP, "track_days": RS_TRACK_DAYS}}
 
 
+def build_spike_check(themes_out, indices, old_sp, today):
+    """어제 '하루 급등' 꼬리표가 붙은 묶음이 오늘(다음 거래일) 이어갔나·지켰나·되돌렸나 (코스피 대비)."""
+    old_sp = old_sp or {}
+    kd1 = next((i.get("d1") for i in indices if i["name"] == "코스피"), None)
+    by = {m["name"]: m for m in themes_out}
+    results = list(old_sp.get("results", []))
+    stats = dict(old_sp.get("stats") or {"n": 0, "이어감": 0, "지킴": 0, "되돌림": 0})
+    today_res = []
+    if old_sp.get("date") == today:                     # 같은 날 다시 돌면 판정을 되풀이하지 않아요
+        pending = old_sp.get("pending", [])
+        today_res = old_sp.get("today", [])
+    else:
+        for e in old_sp.get("pending", []):
+            m = by.get(e["theme"])
+            if not m or m.get("d1") is None or kd1 is None:
+                continue
+            rel = round(m["d1"] - kd1, 2)
+            res = "이어감" if rel >= SPIKE_NEXT else "되돌림" if rel <= -SPIKE_NEXT else "지킴"
+            r = {"theme": e["theme"], "date": e["date"], "r1": e.get("r1"), "next": today, "next_rel": rel, "result": res}
+            results.append(r)
+            today_res.append(r)
+            stats["n"] += 1
+            stats[res] += 1
+        pending = [{"theme": m["name"], "date": today, "r1": (m.get("shape") or {}).get("r1")}
+                   for m in themes_out if (m.get("shape") or {}).get("tag") == "하루 급등"]
+    stats["back_pct"] = round(stats["되돌림"] / stats["n"] * 100) if stats["n"] else None
+    return {"date": today, "pending": pending, "today": today_res, "results": results[-SPIKE_KEEP:], "stats": stats,
+            "settings": {"next": SPIKE_NEXT}}
+
+
 def build_indices(idx):
     out = []
     for name, rows in idx.items():
@@ -461,13 +494,14 @@ def build_indices(idx):
 def main():
     with open(LIST_FILE, encoding="utf-8") as f:
         themes = json.load(f)["themes"]
-    old_hist, old_rs = {}, {}
+    old_hist, old_rs, old_sp = {}, {}, {}
     if os.path.exists(OUT_FILE):
         try:
             with open(OUT_FILE, encoding="utf-8") as f:
                 old = json.load(f)
             old_hist = {m["name"]: m.get("history", []) for m in old.get("themes", [])}
             old_rs = old.get("rs") or {}
+            old_sp = old.get("spike") or {}
         except (ValueError, OSError, KeyError):
             pass
 
@@ -494,11 +528,16 @@ def main():
     except Exception as e:                       # 레이더는 덤이라 실패해도 나머지는 저장해요
         print("  상대 강도 레이더를 건너뛰어요:", e)
         rs = old_rs or None
+    try:
+        spike = build_spike_check(result, indices, old_sp, today)
+    except Exception as e:
+        print("  하루 급등 다음 날 판정을 건너뛰어요:", e)
+        spike = old_sp or None
     out = {"date": today, "week_ago": week_ago, "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
            "settings": {"week": WEEK, "fade_big": FADE_BIG, "fade_share": FADE_SHARE, "index_fade_big": INDEX_FADE_BIG,
                         "month": MONTH, "quarter": QUARTER, "watch_days": WATCH_DAYS, "year": YEAR,
                         "spike": SPIKE, "spike_prior": SPIKE_PRIOR, "turn_3d": TURN_3D, "wide": WIDE, "narrow": NARROW},
-           "indices": indices, "themes": result, "missing": missing, "rs": rs}
+           "indices": indices, "themes": result, "missing": missing, "rs": rs, "spike": spike}
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print("저장 완료:", today, "/ 묶음", len(result), "개")
