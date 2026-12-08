@@ -408,6 +408,7 @@
   .sum-story .st-h{display:flex; align-items:center; gap:6px; font-weight:700; margin-bottom:2px;}
   .sum-story p{margin:2px 0;}
   .sum-story .st-w{color:var(--sub); font-size:12.5px;}
+  .sum-story .st-c{font-size:12.5px; background:var(--card); border-radius:4px; padding:3px 6px; margin-bottom:4px;}
   .hg-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0;}
   .hg-bar{height:8px; background:var(--track); border-radius:999px; overflow:hidden; margin:4px 0 2px;}
   .hg-bar div{height:100%; background:var(--sub);}
@@ -465,7 +466,7 @@
     <p>나누는 기준: 공포·탐욕 구성요소는 70점 이상이면 상승, 30점 이하면 하락(85·15를 넘으면 강). 시장 폭은 위 '시장 폭' 카드의 코스피 판정을 그대로 가져와요(좁은 상승·넓은 하락은 하락 쪽, 하락 속 폭 버팀·넓은 상승은 상승 쪽). 폭 기록이 아직 없을 때만 예전처럼 업종 수로 봐요(오른 업종 75% 이상 상승, 25% 이하 하락). 기관 현물은 3천억 원 이상(1조 이상이면 강), VKOSPI는 하루 5% 이상(10% 이상이면 강) 움직였을 때만 넣어요. 외국인 선물·공매도·대차는 아래 '외국인 선물' 카드의 판단을 그대로 가져와요.</p>
     <p><b>기간</b>: 항목마다 보는 기간이 달라서 꼬리표를 붙였어요. <b>오늘</b>은 하루 변화(현물·선물 매매, VKOSPI, 업종, 공매도·대차 증감), <b>몇 주</b>는 5~60일 흐름(매수 거래대금·외국인 수급 5일, 시장 폭 10일, 변동성 20일, 신고가 60일, 수급 포착 1주, 쌓아 둔 선물), <b>추세</b>는 몇 달 흐름(모멘텀 125일)이에요.</p>
     <p>맨 위 세 칸은 <b>같은 기간끼리만</b> 견준 결과예요(강 2점, 약 1점, 한쪽이 두 배 이상이면 우세). 단기는 상승인데 추세는 하락처럼 기간마다 답이 다를 수 있고, 그게 정상이에요. 서로 반박하는 게 아니라 다른 질문에 대한 답이에요.</p>
-    <p><b>🧭 수급 한 줄 해석</b>은 그날 숫자로 자동으로 쓰는 문장이에요. ① 현물을 누가 팔고 샀나(1천억 원 이상만), 지수 움직임이 삼성전자·SK하이닉스 몫이었나 → ② 선물 새 포지션이 그 움직임에 힘을 보탰나(미결제약정 4분면) → ③ 외국인은 현물+선물로 어느 편에 섰나 → ④ 외국인 선물이 지수와 반대편이면 어느 쪽이 맞았는지 확인할 기준. 수급 숫자는 '그날 누가 어느 편에 있었나'를 보여 줄 뿐 원인을 증명하진 않아서 '해석' 꼬리표를 붙였어요.</p>
+    <p><b>🧭 수급 한 줄 해석</b>은 그날 숫자로 자동으로 쓰는 문장이에요. ① 현물을 누가 팔고 샀나(1천억 원 이상만), 지수 움직임이 삼성전자·SK하이닉스 몫이었나 → ② 선물 새 포지션이 그 움직임에 힘을 보탰나(미결제약정 4분면) → ③ 외국인은 현물+선물로 어느 편에 섰나 → ④ 외국인 선물이 지수와 반대편이면 어느 쪽이 맞았는지 확인할 기준. 다음 날엔 맨 위 ✔ 줄이 그 기준의 답(오늘 지수가 외국인 쪽으로 갔나, 미결제약정은 어땠나)을 적어요. 외국인이 현물·선물 모두 지수와 반대로 움직인 날은 '오른(내린) 힘은 외국인 밖'이라고 적고 기관·개인 매매와 상승 종목 비율을 붙여요. 수급 숫자는 '그날 누가 어느 편에 있었나'를 보여 줄 뿐 원인을 증명하진 않아서 '해석' 꼬리표를 붙였어요.</p>
     <p>자료마다 나오는 날이 달라서(공매도 잔고는 2영업일, 대차는 1영업일 늦음) 기준일이 다른 항목은 날짜를 붙였어요.</p>
   </details>
 </div>
@@ -630,6 +631,7 @@
   <div class="card">
     <div class="th-idx" id="thIdx"></div>
     <div id="thList"></div>
+  <div class="rs-cap" id="thSpike" hidden></div>
   </div>
   <p class="note" id="thNote"></p>
   <details class="how">
@@ -1213,6 +1215,21 @@ function renderRS(t){
   box.hidden = false;
 }
 
+// 어제 '하루 급등' 꼬리표가 오늘 이어갔나 (fetch_themes.py 의 spike)
+function renderSpike(sp){
+  const box = document.getElementById("thSpike");
+  if(!sp || !sp.stats) return;
+  const s = sp.stats, parts = [];
+  if((sp.today || []).length)
+    parts.push("어제 하루 급등 → 오늘: " + sp.today.map(r => r.theme + " " + r.result + "(" + pp1(r.next_rel) + ")").join(", "));
+  if((sp.pending || []).length)
+    parts.push("오늘 하루 급등: " + sp.pending.map(r => r.theme).join(", ") + " → 내일 판정");
+  parts.push(s.n ? "누적 " + s.n + "건 · 이어감 " + s["이어감"] + " · 지킴 " + s["지킴"] + " · 되돌림 " + s["되돌림"] + " (되돌림 " + s.back_pct + "%)"
+                 : "하루 급등 다음 날 판정은 아직 쌓인 게 없어요");
+  box.textContent = "⚡ " + parts.join(" · ") + ". 다음 날 코스피 대비 ±" + sp.settings.next + "%p로 이어감·지킴·되돌림을 나눠요.";
+  box.hidden = false;
+}
+
 function indexFadeText(i){
   return i.name + " 고점 " + signed(i.high) + " → 종가 " + signed(i.d1) + (i.fade >= 0.05 ? " (" + pp(i.fade) + " 반납)" : " (고점 마감)");
 }
@@ -1233,6 +1250,7 @@ fetch("themes.json?t=" + Date.now())
     makeTabs("thTabs", tabs, key => { thKey = key; renderThemes(); });
     renderThemes();
     try { renderRS(t); } catch(e) { console.log("레이더 표시 실패", e); }
+    try { renderSpike(t.spike); } catch(e) { console.log("급등 판정 표시 실패", e); }
     document.getElementById("thNote").textContent = "기준일 " + prettyDate(t.date) +
       ". 묶음 안 종목 등락의 중앙값이에요. 묶음을 누르면 종목별 고점 → 종가가 펼쳐져요." +
       (t.missing && t.missing.length ? " 시세가 없는 종목: " + t.missing.join(", ") : "");
@@ -2542,7 +2560,7 @@ function whoText(code, fday){
 const ST_MIN = 1000;   // 현물 순매수·순매도가 이 억 원 이상인 주체만 이름을 불러요
 const ST_WHO = [["foreign", "외국인"], ["inst", "기관"], ["indiv", "개인"]];
 const eokT = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v)).replace("+", "");
-function flowStory(fday, quad, conc, hgDate){
+function flowStory(fday, quad, conc, hgDate, brDay, prevDay, hgDays){
   if(!fday) return null;
   const d1 = fday.kospi_chg, dir = d1 > 0 ? "상승" : d1 < 0 ? "하락" : "보합";
   const spot = ST_WHO.map(([k, n]) => [n, fday["spot_" + k]]).filter(([, v]) => v !== undefined && v !== null);
@@ -2568,17 +2586,33 @@ function flowStory(fday, quad, conc, hgDate){
       liquidation: "선물 포지션이 줄며 내렸어요. 정리 매도 성격이라 정리가 끝나면 멈출 수 있어요."};
     if(S2[quad.code]) lines.push(S2[quad.code]);
   }
-  // ③ 외국인은 어느 편에 섰나 (현물 + 선물)
+  // ③ 외국인은 어느 편에 섰나 (현물 + 선물). 지수와 엇갈리면 '오른(내린) 힘은 외국인 밖'으로 읽어요
   const sf = fday.spot_foreign, ff = fday.fut_foreign;
+  const br = brDay && brDay.date === fday.date && brDay.kospi ? brDay.kospi : null;
+  const brTxt = br && (br.up + br.down) ? "상승 종목 " + Math.round(br.up / (br.up + br.down) * 100) + "%" : "";
+  const others = side => ST_WHO.filter(([k]) => k !== "foreign")
+      .map(([k, n]) => [n, fday["spot_" + k]]).filter(([, v]) => v !== undefined && v !== null && v * side >= ST_MIN)
+      .map(([n, v]) => n + " " + eokT(v));
   if(sf !== undefined && ff !== undefined && sf !== null && ff !== null){
-    const tot = sf + ff;
-    const S3 = sf < 0 && ff > 0 ? "외국인은 현물을 팔고 선물을 샀어요(합산 " + eokT(tot) + "). " +
-                 (tot < 0 ? "노출을 줄이면서도 일부는 선물로 들고 있어요 — 반등 대비이거나 들고 있는 형태만 바꾼 것일 수 있어요."
-                          : "선물 매수가 더 커서 합산으로는 오히려 늘렸어요 — 반등 쪽에 무게가 실렸어요.")
-             : sf > 0 && ff > 0 ? "외국인은 현물·선물을 함께 샀어요(합산 " + eokT(tot) + ") — 상승 쪽에 무게가 실렸어요."
-             : sf < 0 && ff < 0 ? "외국인은 현물·선물을 함께 팔았어요(합산 " + eokT(tot) + ") — 하락 쪽에 무게가 실렸어요."
-             : sf > 0 && ff < 0 ? "외국인은 현물을 사고 선물을 팔았어요(합산 " + eokT(tot) + ") — 현물을 사면서 선물로 위험을 덜어 두는 모양이에요."
-             : "";
+    const tot = sf + ff, fSide = Math.sign(tot) || Math.sign(sf), iSide = Math.abs(d1) >= 0.5 ? Math.sign(d1) : 0;
+    let S3 = "";
+    if(iSide && fSide && fSide !== iSide && Math.sign(sf) === Math.sign(ff)){
+      // 외국인이 현물·선물 모두 지수와 반대로 움직인 날: 힘의 출처가 외국인 밖
+      const who = others(iSide).concat(brTxt ? [brTxt] : []);
+      S3 = "외국인은 현물·선물을 함께 " + (sf < 0 ? "팔았는데도" : "샀는데도") + " 지수가 " + (iSide > 0 ? "올랐어요" : "내렸어요") +
+           "(합산 " + eokT(tot) + "). " + (iSide > 0 ? "오른" : "내린") + " 힘은 외국인 밖" + (who.length ? "(" + who.join(", ") + ")" : "") + "이에요. " +
+           (iSide > 0 ? "외국인 매도가 이어지면 받침이 약한 상승일 수 있어요." : "외국인 매수가 이어지면 하락이 오래가지 않을 수 있어요.");
+    } else if(sf < 0 && ff > 0){
+      S3 = "외국인은 현물을 팔고 선물을 샀어요(합산 " + eokT(tot) + "). " +
+           (tot < 0 ? "노출을 줄이면서도 일부는 선물로 들고 있어요 — 반등 대비이거나 들고 있는 형태만 바꾼 것일 수 있어요."
+                    : "선물 매수가 더 커서 합산으로는 오히려 늘렸어요 — 반등 쪽에 무게가 실렸어요.");
+    } else if(sf > 0 && ff < 0){
+      S3 = "외국인은 현물을 사고 선물을 팔았어요(합산 " + eokT(tot) + ") — 현물을 사면서 선물로 위험을 덜어 두는 모양이에요.";
+    } else if(sf > 0 && ff > 0){
+      S3 = "외국인은 현물·선물을 함께 샀어요(합산 " + eokT(tot) + ") — 상승 쪽에 무게가 실렸어요.";
+    } else if(sf < 0 && ff < 0){
+      S3 = "외국인은 현물·선물을 함께 팔았어요(합산 " + eokT(tot) + ") — 하락 쪽에 무게가 실렸어요.";
+    }
     if(S3) lines.push(S3);
   }
   // ④ 확인할 것: 외국인 선물이 지수와 반대편이면 어느 쪽이 맞았는지 볼 기준을 적어 둬요
@@ -2587,7 +2621,21 @@ function flowStory(fday, quad, conc, hgDate){
     watch = d1 < 0 ? "확인할 것: 다음 며칠 지수가 오르며 미결제약정이 줄면 외국인 쪽이 맞은 것, 더 내리며 늘면 하락 쪽 힘이 이어지는 거예요."
                    : "확인할 것: 다음 며칠 지수가 내리며 미결제약정이 줄면 외국인 쪽이 맞은 것, 더 오르며 늘면 상승 쪽 힘이 이어지는 거예요.";
   if(quad && quad.expiry_week && quad.expiry) watch += (watch ? " " : "확인할 것: ") + "만기 주간이라 " + mdText(quad.expiry) + " 만기 다음 날부터 보는 게 깔끔해요.";
-  return {date: fday.date, lines, watch};
+  // ⓪ 어제 '확인할 것'의 답: 어제 외국인 선물이 지수와 반대편이었으면 오늘 누가 맞았나
+  let check = "";
+  const p = prevDay;
+  if(p && p.date < fday.date && p.fut_foreign !== undefined && p.kospi_chg &&
+     Math.sign(p.fut_foreign) !== Math.sign(p.kospi_chg) && Math.abs(p.fut_foreign) >= ST_MIN / 2 && d1){
+    const fwd = Math.sign(p.fut_foreign);                 // 외국인이 건 방향 (+ 반등, − 하락)
+    const today = (hgDays || []).find(r => r.date === fday.date);
+    const doi = today && today.doi !== undefined && today.doi !== null ? today.doi : null;
+    const won = Math.sign(d1) === fwd;
+    check = "어제 확인할 것 → 오늘: 어제 외국인은 선물을 " + (fwd > 0 ? "사서 반등" : "팔아서 하락") + " 쪽에 섰고, 오늘 코스피 " + signed(d1) + ". " +
+            (won ? "외국인 쪽이 맞았어요" : (fwd > 0 ? "하락" : "상승") + " 쪽 힘이 이어졌어요") +
+            (doi !== null ? " (미결제약정 " + qtyFmt(doi) + (won ? (doi < 0 ? ", 반대편이 정리하며 나간 모양" : ", 판은 오히려 커짐") : (doi > 0 ? ", 새 포지션도 늘어남" : "")) + ")" : "") + ".";
+    if(Math.sign(fday.fut_foreign) !== fwd && fday.fut_foreign) check += " 오늘 외국인 선물은 " + (fday.fut_foreign > 0 ? "매수" : "매도") + "로 돌아섰어요.";
+  }
+  return {date: fday.date, lines, watch, check};
 }
 
 function quadBox(q, days, fday){
@@ -2997,7 +3045,10 @@ function buildSummary([fg, mk, fut, hg, sg, mc, th]){
   }
   const fday = fut && hg ? (fut.days || []).find(d => d.date === hg.date) : null;
   const fdayAny = fut ? (fut.days || []).slice(-1)[0] : null;      // 해석은 선물 자료의 마지막 날 기준
-  return {up, down, base, fg, mk, quad: hg && hg.today ? hg.today.quad : null, fday: fday || fdayAny, hgDate: hg ? hg.date : null};
+  const fdays = fut ? (fut.days || []) : [];
+  const fUse = fday || fdayAny, fIdx = fUse ? fdays.indexOf(fUse) : -1;
+  return {up, down, base, fg, mk, quad: hg && hg.today ? hg.today.quad : null, fday: fUse, hgDate: hg ? hg.date : null,
+          fprev: fIdx > 0 ? fdays[fIdx - 1] : null, hgDays: hg ? (hg.days || []) : []};
 }
 
 const TAG = {data: "자료", calc: "계산", read: "해석"};
@@ -3060,12 +3111,14 @@ function drawSummary(sum){
     card.appendChild(q);
   }
   // 수급 한 줄 해석 (자동)
-  const st = flowStory(sum.fday, quad, mk && mk.concentration, sum.hgDate);
+  const brDays = mk && mk.breadth && mk.breadth.days ? mk.breadth.days : [];
+  const st = flowStory(sum.fday, quad, mk && mk.concentration, sum.hgDate, brDays[brDays.length - 1], sum.fprev, sum.hgDays);
   if(st && st.lines.length){
     const box = el("div", "sum-story");
     const hd = el("div", "st-h", "🧭 수급 한 줄 해석 · " + mdText(st.date));
     hd.appendChild(tagEl("read"));
     box.appendChild(hd);
+    if(st.check) box.appendChild(el("p", "st-c", "✔ " + st.check));
     st.lines.forEach(t => box.appendChild(el("p", "", t)));
     if(st.watch) box.appendChild(el("p", "st-w", st.watch));
     card.appendChild(box);
