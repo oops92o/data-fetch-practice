@@ -1,0 +1,34 @@
+name: 예약 실행 지킴이
+
+on:
+  schedule:
+    # 저녁 작업들이 다 끝났을 시각에 확인하고, 빠진 작업만 다시 돌려요. 지킴이 자신도 건너뛰어질 수 있어서 세 번 둬요.
+    - cron: "53 12 * * 1-5"   # 한국시간 21:53
+    - cron: "37 14 * * 1-5"   # 한국시간 23:37
+    - cron: "47 22 * * 1-5"   # 한국시간 다음 날 07:47 (화~토)
+  workflow_dispatch: {}
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write           # 빠진 워크플로를 workflow_dispatch 로 다시 실행하려면 필요해요
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 라이브러리 설치
+        run: pip install pykrx
+
+      - name: 빠진 작업 확인·다시 실행
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python watchdog.py
