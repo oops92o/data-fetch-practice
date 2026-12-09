@@ -36,6 +36,14 @@ jobs:
           done
           exit 1
 
+      - name: 미국 국채 10년물·30년물 입찰 결과
+        # 재무부 공개 API(키 불필요). 실패해도 다른 단계에는 영향 없어요.
+        if: always()
+        continue-on-error: true
+        run: |
+          pip install requests
+          python fetch_treasury.py
+
       - name: 오늘의 기준선 출제 · 채점
         # 시장 폭(19:40)·선물(20:20)·매크로 판정이 다 나온 뒤라 여기서 돌려요. 실패해도 매크로 결과는 저장해요.
         if: always()
@@ -73,6 +81,7 @@ jobs:
           if [ -f plan.json ]; then git add plan.json; fi
           if [ -f kospi_longrun.json ]; then git add kospi_longrun.json; fi
           if [ -f notify_daily.json ]; then git add notify_daily.json; fi
+          if [ -f treasury.json ]; then git add treasury.json; fi
           git commit -m "외국인 매크로 역풍 업데이트" || { echo "변경 없음"; exit 0; }
           # 다른 워크플로가 비슷한 시각에 커밋하면 push 가 거절될 수 있어서, 받아서 다시 올리기를 3번까지 해요
           for i in 1 2 3; do

@@ -417,6 +417,9 @@
   .sum-story .st-h{display:flex; align-items:center; gap:6px; font-weight:700; margin-bottom:2px;}
   .sum-story p{margin:2px 0;}
   .sum-story .st-w{color:var(--sub); font-size:12.5px;}
+  .tr-box{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px; line-height:1.6;}
+  .tr-box p{margin:3px 0;} .tr-box .st-h{display:flex; align-items:center; gap:6px; font-weight:700;}
+  .tr-box .st-w{color:var(--sub); font-size:12px;}
   .sum-story .st-c{font-size:12.5px; background:var(--card); border-radius:4px; padding:3px 6px; margin-bottom:4px;}
   .hg-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0;}
   .hg-bar{height:8px; background:var(--track); border-radius:999px; overflow:hidden; margin:4px 0 2px;}
@@ -2961,9 +2964,44 @@ function drawMacro(d){
     more.appendChild(el("p", "note", "코스피 5일 색은 '전체'보다 좋으면 빨강, 나쁘면 파랑이에요. 외국인 5일은 다음 5거래일 순매수 평균이에요. 기간이 겹친 날을 여러 번 세서 일수가 실제 독립 표본보다 커요. 20일 미만인 줄은 우연이 커서 흐리게 보여요."));
     card.appendChild(more);
   }
+  const trBox = el("div");                 // 미 국채 입찰 (treasury.json 이 있을 때만)
+  card.appendChild(trBox);
+  getJSON("treasury.json").then(t => drawTreasury(trBox, t)).catch(() => {});
   card.appendChild(el("p", "note", d.updated + " 갱신" + (d.failed && d.failed.length ? " · 못 받은 지표: " + d.failed.join(", ") : "") +
     ". 야후 파이낸스 일봉 기준이라 실시간 숫자와 조금 다를 수 있어요."));
   document.getElementById("macroArea").hidden = false;
+}
+
+// ── 미국 국채 10년물·30년물 입찰: 금리 '수준'은 위의 미 10년물, 여기선 그 금리를 '누가 얼마나 사 줬나(수요)' ──
+const TR_CLS = {"강함": "buy", "보통": "", "약함": "sell"};
+function drawTreasury(box, t){
+  if(!t || !t.latest) return;
+  const wrap = el("div", "tr-box");
+  const hd = el("div", "st-h", "🇺🇸 미 국채 입찰 (수요 · 참고)");
+  hd.appendChild(tagEl("data"));
+  wrap.appendChild(hd);
+  const md2 = s => (+s.slice(5, 7)) + "/" + (+s.slice(8, 10));
+  ["10", "30"].forEach(k => {
+    const a = t.latest[k];
+    if(!a) return;
+    const g = a.grade || {}, avg = g.avg || {};
+    const p = el("p", "");
+    p.append(k + "년물 " + md2(a.date) + (a.reopen ? "(재발행)" : "") + " " + a.high_yield.toFixed(3) + "%" +
+      (a.yield_chg_bp !== null && a.yield_chg_bp !== undefined ? " (직전 " + (a.yield_chg_bp > 0 ? "+" : "") + a.yield_chg_bp.toFixed(0) + "bp)" : "") +
+      " · 응찰 " + a.btc.toFixed(2) + "배" + (avg.btc ? "(평균 " + avg.btc.toFixed(2) + ")" : "") +
+      " · 간접 " + Math.round(a.indirect) + "%" + (avg.indirect ? "(" + Math.round(avg.indirect) + ")" : "") +
+      " · 딜러 " + Math.round(a.dealer) + "%" + (avg.dealer ? "(" + Math.round(avg.dealer) + ")" : "") + " → ");
+    p.appendChild(el("b", TR_CLS[g.label] || "", "수요 " + (g.label || "-")));
+    if(g.why && g.why.length) p.append(" (" + g.why.join(", ") + ")");
+    wrap.appendChild(p);
+  });
+  const up = (t.upcoming || []).slice(0, 2);
+  if(up.length) wrap.appendChild(el("p", "st-w", "다음 입찰: " + up.map(u => u.term + "년물 " + md2(u.date) + (u.amount_bn ? "(" + Math.round(u.amount_bn * 10) + "억 달러)" : "")).join(" · ")));
+  (t.warn || []).forEach(x => wrap.appendChild(el("p", "st-w", "⚠️ " + x)));
+  wrap.appendChild(el("p", "st-w", "입찰은 미국 오후 1시(한국 새벽 3시쯤)에 끝나요. 응찰률이 낮고, 해외 수요(간접)가 적고, 딜러가 많이 떠안으면 '수요 약함' — " +
+    "그 뒤엔 장기 금리가 튀기 쉬워 외국인 수급의 배경이 될 수 있어요. 역풍 점수에는 넣지 않은 참고 줄이고, 괄호는 직전 6회 평균이에요. " +
+    "시장 예상 대비 낙찰 금리(테일·스톱스루)는 공식 자료에 없어 빠져 있어요."));
+  box.appendChild(wrap);
 }
 
 fetch("macro.json?t=" + Date.now())

@@ -74,7 +74,25 @@ def fg_avg(comps, keys):
 
 
 # ── 메시지 만들기 (인터넷 없이 돌아가는 순수 계산) ────────────────────
-def build(plan, market, fut, fg, nxt, now, themes=None):
+def treasury_lines(tr, base):
+    """미 국채 10·30년물 입찰이 바로 전날(미국 날짜) 있었고 수요가 '약함'이면 한 줄 (눈여겨볼 이유로도 셈)."""
+    if not tr or not base:
+        return []
+    b = datetime.strptime(base, "%Y%m%d").date()
+    out = []
+    for k in ("10", "30"):
+        a = (tr.get("latest") or {}).get(k)
+        if not a or (a.get("grade") or {}).get("label") != "약함":
+            continue
+        gap = (b - datetime.strptime(a["date"], "%Y-%m-%d").date()).days
+        if gap == 1 or (gap == 3 and b.weekday() == 0):          # 한국 새벽에 끝난 입찰만 (월요일이면 금요일 입찰)
+            g = a["grade"]
+            out.append(f"<b>🇺🇸 미 국채 {k}년물 입찰 수요 약함</b> {a['high_yield']:.3f}% · 응찰 {a['btc']:.2f}배 · "
+                       f"간접 {a['indirect']:.0f}% · 딜러 {a['dealer']:.0f}% ({', '.join(g.get('why') or [])}) — 장기 금리가 튀기 쉬운 날")
+    return out
+
+
+def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None):
     """(base_date, 보낼 글, 보낼 이유 목록, 자료가 덜 찼는지) 를 돌려줘요."""
     plans = (plan or {}).get("plans") or []
     if not plans:
@@ -169,6 +187,12 @@ def build(plan, market, fut, fg, nxt, now, themes=None):
             lines.append(f"  누적 {sc['n']}건 중 {sc['beat']}건 코스피보다 강함 ({sc['rate']}%, 평균 {pp(sc['avg_rel'])})")
         reasons.append("주목 테마")
 
+    # ④-3 미 국채 입찰 수요 약함 (fetch_treasury.py 의 treasury.json)
+    tl = treasury_lines(treasury, base)
+    if tl:
+        lines += tl
+        reasons.append("미 국채 입찰 약함")
+
     # ⑤ 다음 거래일 답
     ans = {"up": "상승 마감", "down": "하락 마감", "pass": "보류"}[cur["answer"]]
     lv, ln = cur["levels"], cur.get("lean") or {}
@@ -195,7 +219,7 @@ def main():
     now = datetime.now(KST)
     state = load(STATE) or {"sent": []}
     base, text, reasons, stale = build(load("plan.json"), load("market.json"), load("futures.json"),
-                                       load("fear_greed.json"), load("nxt.json"), now, themes=load("themes.json"))
+                                       load("fear_greed.json"), load("nxt.json"), now, themes=load("themes.json"), treasury=load("treasury.json"))
     if not base:
         print("plan.json이 없어 건너뛰어요.")
         return
