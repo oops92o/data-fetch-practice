@@ -8,7 +8,8 @@
   ①이 크고 ③이 0 근처면 '후행'. ③이 같은 방향으로 뚜렷하면 '정보도 있음'.
 
 방법
-  - 네이버 금융 리서치(종목분석) 목록에서 종목별 리포트를 모으고, 리포트 화면에서 목표가·투자의견을 읽어요.
+  - 한경 컨센서스(기업 리포트) 목록에서 종목별 리포트의 작성일·적정가격(목표가)·투자의견·증권사를 읽어요.
+    (처음엔 네이버 금융 리서치를 썼는데, 네이버 증권 PC 화면이 새 앱 구조로 바뀌어 목록이 HTML 에 없어요 → 12/9 첫 실행에서 0건)
   - 같은 증권사의 직전 목표가와 비교해 상향(+1% 초과)·하향(−1% 미만)·유지로 나눠요.
   - 같은 날 여러 증권사가 같은 방향으로 바꾸면 한 사건으로 묶은 결과도 따로 봐요(겹침 줄이기).
   - 고점 이후 첫 하향은 고점 대비 몇 % 빠진 뒤였나도 봐요(풀다가 본 장면).
@@ -33,6 +34,10 @@ KST = timezone(timedelta(hours=9))
 LIST_URL = "https://finance.naver.com/research/company_list.naver"
 READ_URL = "https://finance.naver.com/research/company_read.naver"
 HEADERS = {"User-Agent": "Mozilla/5.0 (personal research script)", "Referer": "https://finance.naver.com/research/"}
+HK_URL = "https://consensus.hankyung.com/analysis/list"
+HK_HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
+              "Referer": "https://consensus.hankyung.com/"}
+BROKER_WORDS = ("증권", "투자", "리서치", "자산", "금융", "Securities", "Research", "Investment")
 PAUSE = 0.6                 # 요청 사이 쉬는 시간(초)
 UP, DOWN = 1.0, -1.0        # 직전 목표가 대비 % 변화가 이보다 크면 상향, 작으면 하향
 PRE, POSTS = 60, (20, 60)   # 발표 전·후 거래일 수
@@ -79,6 +84,74 @@ def parse_read(html):
     o = re.search(r"투자의견.*?<em[^>]*class=\"coment\"[^>]*>(.*?)</em>", html, re.S)
     op = re.sub(r"<[^>]+>", "", o.group(1)).strip() if o else None
     return (tp if tp and tp > 0 else None), op
+
+
+def parse_hk(html):
+    """한경 컨센서스 목록에서 (날짜, 제목, 목표가, 의견, 증권사)를 뽑아요. 표 칸 순서가 조금 바뀌어도 읽도록 칸 내용으로 찾아요.
+    보통 순서: 작성일 | 제목 | 적정가격 | 투자의견 | 작성자 | 제공출처 | …"""
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        tds = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip() for t in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(tds) < 5:
+            continue
+        di = next((i for i, t in enumerate(tds) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t)), None)
+        if di is None:
+            continue
+        rest = tds[di + 1:]
+        tpi = next((i for i, t in enumerate(rest) if re.fullmatch(r"[\d,]{3,}", t)), None)
+        if tpi is None:
+            continue
+        tp = int(rest[tpi].replace(",", ""))
+        broker = next((t for t in rest[tpi + 1:] if any(w in t for w in BROKER_WORDS) and len(t) <= 20), "")
+        rows.append({"nid": f"hk{tds[di]}{broker}{tp}", "date": tds[di].replace("-", ""), "title": rest[0][:60],
+                     "tp": tp if tp > 0 else None, "opinion": rest[tpi + 1] if tpi + 1 < len(rest) else "", "broker": broker})
+    return rows
+
+
+def collect_hk(code, since, cache_path):
+    """한경 컨센서스에서 기간 안 리포트를 모아요 (목록에 목표가가 있어 리포트 화면은 안 열어요)."""
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    sd = f"{since[:4]}-{since[4:6]}-{since[6:]}"
+    reports, page = [], 1
+    while page < 100:
+        params = {"sdate": sd, "edate": today, "now_page": page, "search_value": "", "report_type": "CO",
+                  "pagenum": 80, "search_text": code, "business_code": ""}
+        html = ""
+        for i in range(3):
+            try:
+                r = requests.get(HK_URL, params=params, headers=HK_HEADERS, timeout=20)
+                r.raise_for_status()
+                r.encoding = r.apparent_encoding or "euc-kr"
+                html = r.text
+                break
+            except Exception as e:
+                print(f"    한경 요청 실패({i + 1}/3): {e}")
+                time.sleep(5)
+        time.sleep(PAUSE)
+        rows = parse_hk(html)
+        if not rows:
+            if page == 1:
+                i0 = html.find("<table")
+                print("  한경 목록을 못 읽었어요. 표 앞부분:", re.sub(r"\s+", " ", html[max(0, i0):i0 + 1200] if i0 >= 0 else html[:800]))
+            break
+        new = [r for r in rows if r["date"] >= since and r["nid"] not in {x["nid"] for x in reports}]
+        if not new:
+            break
+        reports += new
+        if len(rows) < 80:
+            break
+        page += 1
+    reports = [r for r in reports if r.get("tp")]
+    no_broker = sum(1 for r in reports if not r["broker"])
+    print(f"  {code}: 한경 리포트 {len(reports)}건 (목록 {page}쪽, 증권사 못 읽음 {no_broker}건)")
+    if reports:
+        print("  예:", reports[0])
+    with open(cache_path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["nid", "date", "broker", "tp", "opinion", "title"])
+        w.writeheader()
+        for r in sorted(reports, key=lambda r: r["date"]):
+            w.writerow({k: r.get(k) for k in w.fieldnames})
+    return sorted(reports, key=lambda r: (r["date"], r["nid"]))
 
 
 def collect(code, since, cache_path):
@@ -306,7 +379,10 @@ def main():
     for item in codes:
         code, _, name = item.strip().partition(":")
         print(f"[{name or code}]")
-        reports = collect(code, since, os.path.join(OUT_DIR, f"reports_{code}.csv"))
+        path = os.path.join(OUT_DIR, f"reports_{code}.csv")
+        reports = collect_hk(code, since, path)
+        if not reports:                                  # 한경이 안 되면 네이버(옛 화면)를 한 번 더 시도
+            reports = collect(code, since, path)
         if not reports:
             print("  리포트가 없어 건너뛰어요")
             continue
@@ -318,7 +394,8 @@ def main():
                                                   "post20", "post60", "gap")} for e in revs]
         print(json.dumps(res["by_kind"]["하향"], ensure_ascii=False))
     if not results:
-        sys.exit("분석할 리포트가 없어요")
+        print("분석할 리포트가 없어요 — 위 로그의 '목록을 못 읽었어요' 앞부분을 확인해 주세요")
+        return
     with open(os.path.join(OUT_DIR, "target_price.json"), "w", encoding="utf-8") as f:
         json.dump({"since": since, "results": results, "events": all_revs}, f, ensure_ascii=False, indent=1)
     md = report(results, since)
