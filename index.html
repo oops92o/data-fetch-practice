@@ -418,6 +418,12 @@
   .sum-story p{margin:2px 0;}
   .sum-story .st-w{color:var(--sub); font-size:12.5px;}
   .tp-rem{border-left:3px solid #6f42c1; background:var(--track); border-radius:6px; padding:8px 10px; margin-top:10px; font-size:12.5px; line-height:1.6;}
+  .tp-mine{margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed var(--line, #ccc);}
+  .tp-mh{font-weight:700; margin-bottom:2px;}
+  .tp-v{font-weight:600;} .tp-v.warn{color:#d9480f;} .tp-v.bad{color:#c92a2a;} .tp-v.ok{color:#1971c2;}
+  .tp-ev{font-size:12px; margin:2px 0;}
+  .tp-tag{display:inline-block; padding:0 5px; border-radius:4px; background:rgba(127,127,127,.15); font-size:11.5px;}
+  .tp-tag.warn{background:rgba(217,72,15,.13); color:#d9480f;} .tp-tag.bad{background:rgba(201,42,42,.13); color:#c92a2a;} .tp-tag.ok{background:rgba(25,113,194,.13); color:#1971c2;}
   .tp-rem p{margin:3px 0;} .tp-rem .st-h{font-weight:700; margin-bottom:2px;} .tp-rem .st-w{color:var(--sub); font-size:12px;}
   .tr-box{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px; line-height:1.6;}
   .tr-box p{margin:3px 0;} .tr-box .st-h{display:flex; align-items:center; gap:6px; font-weight:700;}
@@ -2202,9 +2208,66 @@ function lookExtra(t, s){
 // ── 매수 전 리마인드: 목표가 뉴스 읽는 법 (study/target_price.json — 목표주가 후행성 분석 결과) ──
 let TP_P = null;
 const loadTP = () => (TP_P = TP_P || getJSON("study/target_price.json"));
+let TPR_P = null;
+const loadTPR = () => (TPR_P = TPR_P || getJSON("study/tp_recent.json"));
+const tpWon = v => v >= 10000 ? (v / 10000).toFixed(v >= 1000000 ? 0 : 1).replace(/\.0$/, "") + "만" : v.toLocaleString();
+const sgn = (v, d = 0) => (v > 0 ? "+" : "") + v.toFixed(d);
+// 사건 하나를 규칙으로 판정: [꼬리표, 등급(warn/bad/ok/'')]
+function tpJudge(e){
+  if(e.k === "상향"){
+    if(e.pre === null) return ["전 60일 주가 없음", ""];
+    if(e.pre >= 20) return ["① 이미 " + sgn(e.pre) + "% 오른 뒤 상향", "warn"];
+    if(e.pre < 0) return ["전 60일 " + sgn(e.pre) + "% — 빠진 상태에서 상향(①과 다른 경우)", "ok"];
+    return ["전 60일 " + sgn(e.pre) + "%", ""];
+  }
+  if(e.fh === null) return ["고점 위치 없음", ""];
+  if(e.fh <= -30) return ["② 1년 고점 대비 " + e.fh.toFixed(0) + "%에서 나온 뒷북 하향", "ok"];
+  if(e.fh > -15) return ["⚠ 고점 근처(" + e.fh.toFixed(0) + "%) 하향 — 드문 경우", "bad"];
+  return ["1년 고점 대비 " + e.fh.toFixed(0) + "%", ""];
+}
+function tpMine(host, r, t){
+  host.innerHTML = "";
+  const s = (r.stocks || {})[t];
+  const n = (r.covered || {})[t] || 0;
+  host.appendChild(el("div", "tp-mh", "🔎 이 종목 최근 " + r.recent_days + "일 목표가 변경 · 한경 컨센서스 " + mdText(r.last_report) + "까지"));
+  if(!s){
+    host.appendChild(el("p", "", n
+      ? "리포트 " + n + "건이 있었지만 같은 증권사 기준으로 목표가를 올리거나 내린 건 없었어요(유지). 규칙 ③: 하향이 없다고 안전한 건 아니에요."
+      : "최근 " + r.recent_days + "일 동안 한경 컨센서스에 이 종목 리포트가 없어요(증권사가 잘 다루지 않는 종목). 규칙을 적용할 목표가 뉴스가 없어요."));
+    return;
+  }
+  const ev = s.ev, ups = ev.filter(e => e.k === "상향").length, dns = ev.length - ups;
+  const last = ev[ev.length - 1];
+  const d60 = (() => { const x = new Date(); x.setDate(x.getDate() - 60); return x.toISOString().slice(0, 10).replace(/-/g, ""); })();
+  const nearDown = ev.filter(e => e.k === "하향" && e.fh !== null && e.fh > -15 && e.d >= d60).pop();
+  let verdict, cls;
+  if(nearDown){
+    verdict = "⚠ " + mdText(nearDown.d) + " 고점 근처(" + nearDown.fh.toFixed(0) + "%)에서 하향이 나왔어요. 분석에서 드문 경우라, '하향 뒤 오히려 나았다'(규칙 ②)를 기대하기 어려워요."; cls = "bad";
+  } else if(last.k === "상향" && last.pre !== null && last.pre >= 20){
+    verdict = "최근 상향(" + mdText(last.d) + ")은 이미 " + sgn(last.pre) + "% 오른 뒤 나왔어요 → 규칙 ①: 상향 뉴스만 보고 따라 사지 않기."; cls = "warn";
+  } else if(last.k === "하향" && last.fh !== null && last.fh <= -30){
+    verdict = "최근 하향(" + mdText(last.d) + ")은 1년 고점 대비 " + last.fh.toFixed(0) + "%에서 나온 뒷북이에요 → 규칙 ②: 하향 뉴스만 보고 던지지 않기."; cls = "ok";
+  } else {
+    verdict = "최근 변경(" + mdText(last.d) + " " + last.k + ")은 규칙 ①·②의 전형적인 모습과 달라요 — 아래 숫자만 참고하세요."; cls = "";
+  }
+  host.appendChild(el("p", "tp-v " + cls, "상향 " + ups + "건 · 하향 " + dns + "건 — " + verdict));
+  const ul = el("div", "tp-list");
+  ev.slice().reverse().forEach(e => {
+    const [tag, g] = tpJudge(e);
+    const row = el("div", "tp-ev");
+    row.appendChild(el("span", "", mdText(e.d) + " " + e.b + " " + e.k + " " + sgn(e.chg, 1) + "% (" + tpWon(e.prev) + "→" + tpWon(e.tp) + ") "));
+    row.appendChild(el("span", "tp-tag " + g, tag));
+    if(e.p20 !== null) row.appendChild(el("span", "st-w", " · 이후 20일 코스피 대비 " + sgn(e.p20, 1) + "%p"));
+    ul.appendChild(row);
+  });
+  host.appendChild(ul);
+}
 function tpReminder(t){
   const box = el("div", "tp-rem");
   box.appendChild(el("div", "st-h", "🧾 매수 전 리마인드 · 목표가 뉴스"));
+  const mine = el("div", "tp-mine", "이 종목 목표가 변경 찾는 중…");
+  box.appendChild(mine);
+  loadTPR().then(r => tpMine(mine, r, t)).catch(() => { mine.textContent = "최근 목표가 변경 자료(study/tp_recent.json)를 불러오지 못했어요."; });
   const body = el("div", "", "불러오는 중…");
   box.appendChild(body);
   loadTP().then(d => {
@@ -2218,14 +2281,6 @@ function tpReminder(t){
     rule("② 목표가 하향은 매도 신호가 아니에요 — 1년 고점 대비 중앙값 " + v(dn.from_high, "median") + "%에서 나온 뒷북이었고, "
          + "그 뒤 20일은 오히려 비슷하게 빠지던 날보다 " + v(dn.edge20, "median") + "%p 나았어요.");
     rule("③ '아무도 목표가를 안 내린다'는 안전 신호가 아니에요 — 고점 전 6개월엔 거의 모든 종목이 하향 0건이었어요.");
-    // 이 종목의 최근 목표가 변경 (분석 대상 종목일 때만)
-    const evs = (d.events || {})[t];
-    if(evs && evs.length){
-      const last = evs.filter(e => e.kind !== "유지").slice(-3).reverse();
-      if(last.length) body.appendChild(el("p", "st-w", "이 종목 최근 변경: " + last.map(e =>
-        mdText(e.date) + " " + e.broker + " " + e.kind + " " + (e.chg > 0 ? "+" : "") + e.chg + "%"
-        + (e.from_high !== null && e.from_high !== undefined ? "(그날 고점 대비 " + e.from_high.toFixed(0) + "%)" : "")).join(" · ")));
-    }
     body.appendChild(el("p", "st-w", "근거: 코스피 시총 상위 " + (d.results.length - 1) + "종목, " + d.since.slice(0, 4) + "년 이후 한경 컨센서스 목표가 수정 "
       + all.revisions + "건. 한 번의 큰 상승·하락 순환 결과라 ②는 더 쌓아서 다시 확인할 예정이에요."));
   }).catch(() => { body.textContent = "① 목표가 상향 = 이미 오른 뒤 ② 목표가 하향 = 이미 빠진 뒤 ③ 하향이 없다고 안전한 건 아님 (분석 파일을 못 불러왔어요)"; });
