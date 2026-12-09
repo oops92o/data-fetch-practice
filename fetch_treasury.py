@@ -63,6 +63,9 @@ def make_row(date, term, tips, hy, btc, acc, offer, ind, direct, dealer):
     if not t or tips == "Yes" or hy is None or btc is None:
         return None
     parts = [num(ind), num(direct), num(dealer)]
+    if parts[2] is None and parts[0] is not None and parts[1] is not None and num(acc):
+        dealer = num(acc) - parts[0] - parts[1]       # 딜러 칸이 없으면 경쟁입찰 낙찰액에서 나머지 둘을 빼요
+        parts[2] = dealer
     denom = sum(parts) if all(v is not None for v in parts) else num(acc)
     if not denom:
         return None
@@ -82,6 +85,17 @@ def pick(x, *names):
     return None
 
 
+def awarded(x, role):
+    """TreasuryDirect 는 주체별 낙찰액을 '<주체>BiddersCompetitiveParAwarded' 같은 이름으로 줘요.
+    role: indirect / direct / primarydealer. 경쟁입찰 낙찰액(비경쟁 제외)을 찾고, 옛 이름(…Accepted)도 받아요."""
+    for k, v in x.items():
+        kl = k.lower()
+        if kl.startswith(role) and "noncompetitive" not in kl and kl.endswith(("competitiveparawarded", "accepted")) \
+                and "bids" not in kl and v not in (None, ""):
+            return v
+    return None
+
+
 def fetch_treasurydirect(now):
     """TreasuryDirect: 입찰 당일 결과가 올라와요. 못 쓴 이유를 세어 로그에 남겨요."""
     rows = []
@@ -96,22 +110,22 @@ def fetch_treasurydirect(now):
             term = pick(x, "securityTerm", "originalSecurityTerm")
             row = make_row(pick(x, "auctionDate") or "", term, pick(x, "tips", "inflationIndexSecurity"),
                            pick(x, "highYield", "averageMedianYield"), pick(x, "bidToCoverRatio"),
-                           pick(x, "totalAccepted", "competitiveAccepted"), pick(x, "offeringAmount", "offeringAmt"),
-                           pick(x, "indirectBidderAccepted"), pick(x, "directBidderAccepted"),
-                           pick(x, "primaryDealerAccepted"))
+                           pick(x, "totalAccepted", "competitiveAccepted", "offeringAmount"),   # 딜러 칸이 없을 때만 씀 (발행액은 근사)
+                           pick(x, "offeringAmount", "offeringAmt"),
+                           awarded(x, "indirect"), awarded(x, "direct"), awarded(x, "primarydealer"))
             if row:
                 rows.append(row)
                 continue
             if bucket(term):                           # 10·30년물인데 못 쓴 경우만 이유를 세요
                 k = ("결과 비어 있음" if not pick(x, "highYield") else
-                     "낙찰액 없음" if not (pick(x, "totalAccepted", "competitiveAccepted") or pick(x, "indirectBidderAccepted")) else
+                     "낙찰액 없음" if not (pick(x, "totalAccepted", "competitiveAccepted") or awarded(x, "indirect")) else
                      "응찰률 없음" if not pick(x, "bidToCoverRatio") else "물가연동/기타")
                 why[k] = why.get(k, 0) + 1
                 sample = sample or x
         print(f"  TreasuryDirect {typ}: {len(data)}건 중 10·30년물 {len(rows) - n0}건 사용 · 못 쓴 이유 {why}")
         if sample and len(rows) == n0:
             keep = {k: v for k, v in sample.items() if any(s in k.lower() for s in
-                    ("term", "accepted", "tendered", "tips", "offering", "bidder", "dealer", "indirect"))}
+                    ("primary", "dealer", "awarded", "competitiveaccepted", "totalaccepted"))}
             print("  예시 레코드:", json.dumps(keep, ensure_ascii=False)[:900])
     if not rows:
         raise ValueError("10·30년물 결과가 하나도 없어요")
