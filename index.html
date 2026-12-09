@@ -1222,11 +1222,17 @@ function renderSpike(sp){
   const s = sp.stats, parts = [];
   if((sp.today || []).length)
     parts.push("어제 하루 급등 → 오늘: " + sp.today.map(r => r.theme + " " + r.result + "(" + pp1(r.next_rel) + ")").join(", "));
+  const discTxt = r => (r.disc || []).length ? " (공시: " + r.disc.map(x => x.corp + " " + x.title).join(" / ") + ")" : " (공시 없음 · 테마 동반?)";
   if((sp.pending || []).length)
-    parts.push("오늘 하루 급등: " + sp.pending.map(r => r.theme).join(", ") + " → 내일 판정");
+    parts.push("오늘 하루 급등: " + sp.pending.map(r => r.theme + discTxt(r)).join(", ") + " → 내일 판정");
   parts.push(s.n ? "누적 " + s.n + "건 · 이어감 " + s["이어감"] + " · 지킴 " + s["지킴"] + " · 되돌림 " + s["되돌림"] + " (되돌림 " + s.back_pct + "%)"
                  : "하루 급등 다음 날 판정은 아직 쌓인 게 없어요");
-  box.textContent = "⚡ " + parts.join(" · ") + ". 다음 날 코스피 대비 ±" + sp.settings.next + "%p로 이어감·지킴·되돌림을 나눠요.";
+  const bd = sp.by_disc || {};
+  const g = k => bd[k] && bd[k].n ? k + " " + bd[k].n + "건: 이어감 " + bd[k]["이어감"] + "·지킴 " + bd[k]["지킴"] + "·되돌림 " + bd[k]["되돌림"] : null;
+  const split = [g("공시 있음"), g("공시 없음")].filter(Boolean);
+  if(split.length) parts.push(split.join(" / "));
+  box.textContent = "⚡ " + parts.join(" · ") + ". 다음 날 코스피 대비 ±" + sp.settings.next + "%p로 이어감·지킴·되돌림을 나누고, "
+    + "묶음 종목에 공시가 있었던 급등과 없었던 급등을 따로 세요(자기 재료가 있으면 더 이어지나?).";
   box.hidden = false;
 }
 
