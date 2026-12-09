@@ -69,32 +69,39 @@ def collect_all(rows, since):
     """since(YYYYMMDD) 이후 전 종목 리포트를 받아 rows(key→행)에 더해요. 새로 더한 개수를 돌려줘요."""
     sd = f"{since[:4]}-{since[4:6]}-{since[6:]}"
     ed = datetime.now(KST).strftime("%Y-%m-%d")
-    added, page, empty_streak = 0, 1, 0
-    while page <= 600:
+    added, page, known_streak, prev_dates = 0, 1, 0, None
+    while page <= 800:
         html = fetch_page(sd, ed, page)
         time.sleep(PAUSE)
-        got = parse_hk(html)
-        if not got:
+        # 쪽 넘김 판단은 목표가 없는 줄까지 포함한 '날짜 칸'으로 해요 (목표가 있는 줄만 세면 80건보다 적어 1쪽에서 멈춰요)
+        dates = [d.replace("-", "") for d in re.findall(r"<td[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*</td>", html)]
+        if not dates:
             if page == 1:
                 i0 = html.find("<table")
                 print("  한경 목록을 못 읽었어요. 표 앞부분:", re.sub(r"\s+", " ", html[max(0, i0):i0 + 800] if i0 >= 0 else html[:600]))
             break
-        new = 0
+        if dates == prev_dates:                      # 쪽 번호를 무시하고 같은 쪽을 주면 멈춤
+            print("  같은 쪽이 반복돼 멈춰요")
+            break
+        prev_dates = dates
+        got = parse_hk(html)
+        new = known = 0
         for g in got:
             m = TITLE_RE.match(g["title"] or "")
             if not m or not g.get("tp") or not g["broker"] or g["date"] < since:
                 continue
             key = f"{g['date']}{m.group(2)}{g['broker']}{g['tp']}"
             if key in rows:
+                known += 1
                 continue
             rows[key] = {"key": key, "date": g["date"], "code": m.group(2), "name": m.group(1).strip()[:20],
                          "broker": g["broker"], "tp": g["tp"], "opinion": (g.get("opinion") or "")[:10]}
             new += 1
         added += new
-        empty_streak = empty_streak + 1 if new == 0 else 0
+        known_streak = known_streak + 1 if (known and not new) else 0
         if page % 20 == 0:
-            print(f"  {page}쪽까지 · 새로 {added}건 · 마지막 날짜 {got[-1]['date']}")
-        if len(got) < 80 or empty_streak >= 3:      # 마지막 쪽이거나, 이미 받은 구간에 들어섰으면 멈춤
+            print(f"  {page}쪽까지 · 새로 {added}건 · 이 쪽 날짜 {min(dates)}~{max(dates)}")
+        if min(dates) < since or known_streak >= 3:  # 기간 시작보다 옛날로 넘어갔거나, 이미 받은 구간에 들어섰으면 멈춤
             break
         page += 1
     print(f"  한경 목록 {page}쪽 · 새 리포트 {added}건")
@@ -143,10 +150,11 @@ def main():
     today = now.strftime("%Y%m%d")
     cutoff = (now - timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
     rows = load_cache()
-    if rows:
+    first = min((r["date"] for r in rows.values()), default=None)
+    if first and first <= (now - timedelta(days=KEEP_DAYS - 30)).strftime("%Y%m%d"):
         last = max(r["date"] for r in rows.values())
         since = (datetime.strptime(last, "%Y%m%d") - timedelta(days=10)).strftime("%Y%m%d")
-    else:
+    else:                                            # 처음이거나 보관분이 짧으면 400일치를 다시 받아요
         since = cutoff
     print(f"한경 컨센서스 전 종목 리포트: {since}부터 (보관 {len(rows)}건)")
     collect_all(rows, since)
