@@ -1,0 +1,49 @@
+name: 목표주가 후행성 분석
+
+# 한 번씩 손으로 돌리는 분석이에요 (예약 실행 없음). 결과는 study/ 폴더에 저장돼요.
+on:
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: "종목코드:이름 (쉼표로 여러 개)"
+        default: "005930:삼성전자,000660:SK하이닉스"
+      years:
+        description: "몇 년치 리포트"
+        default: "3"
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 라이브러리 설치
+        run: pip install pykrx requests
+
+      - name: 리포트 모으기 · 분석
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          CODES: ${{ github.event.inputs.codes }}
+          YEARS: ${{ github.event.inputs.years }}
+        run: python study_target_price.py
+
+      - name: 결과 커밋
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add study/ || true
+          git commit -m "목표주가 후행성 분석 결과" || { echo "변경 없음"; exit 0; }
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 20
+          done
+          exit 1
