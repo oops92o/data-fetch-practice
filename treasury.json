@@ -1,116 +1,60 @@
 {
- "updated": "2026-12-09 17:30",
- "source": "Fiscal Data (늦게 반영)",
+ "updated": "2026-12-09 17:37",
+ "source": "TreasuryDirect",
  "latest": {
   "10": {
-   "date": "2026-10-07",
+   "date": "2026-12-08",
    "term": 10,
-   "label": "9-Year 10-Month",
+   "label": "9-Year 11-Month",
    "reopen": true,
-   "high_yield": 5.3,
-   "btc": 2.77,
+   "high_yield": 4.977,
+   "btc": 2.64,
    "amount_bn": 39.0,
-   "indirect": 80.34,
-   "direct": 17.12,
-   "dealer": 2.54,
+   "indirect": 73.41,
+   "direct": 22.59,
+   "dealer": 4.0,
    "grade": {
-    "label": "강함",
-    "score": 3,
+    "label": "보통",
+    "score": 1,
     "why": [
-     "응찰률 평균 위",
-     "해외 수요(간접) 많음",
      "딜러 떠안은 물량 적음"
     ],
     "avg": {
-     "btc": 2.54,
-     "indirect": 74.15,
-     "dealer": 8.82
+     "btc": 2.6,
+     "indirect": 76.2,
+     "dealer": 7.08
     }
    },
-   "yield_chg_bp": 46.6
+   "yield_chg_bp": -4.3
   },
   "30": {
-   "date": "2026-10-08",
+   "date": "2026-11-12",
    "term": 30,
-   "label": "29-Year 10-Month",
-   "reopen": true,
-   "high_yield": 5.618,
-   "btc": 2.54,
-   "amount_bn": 22.0,
-   "indirect": 72.32,
-   "direct": 20.89,
-   "dealer": 6.79,
+   "label": "30-Year",
+   "reopen": false,
+   "high_yield": 5.441,
+   "btc": 2.36,
+   "amount_bn": 25.0,
+   "indirect": 68.11,
+   "direct": 20.5,
+   "dealer": 11.39,
    "grade": {
-    "label": "강함",
-    "score": 3,
+    "label": "보통",
+    "score": -1,
     "why": [
-     "응찰률 평균 위",
-     "해외 수요(간접) 많음",
-     "딜러 떠안은 물량 적음"
+     "응찰률 평균 아래"
     ],
     "avg": {
-     "btc": 2.41,
-     "indirect": 69.13,
-     "dealer": 10.3
+     "btc": 2.44,
+     "indirect": 70.49,
+     "dealer": 9.49
     }
    },
-   "yield_chg_bp": 31.0
+   "yield_chg_bp": -17.7
   }
  },
  "auctions": {
   "10": [
-   {
-    "date": "2024-11-05",
-    "term": 10,
-    "label": "10-Year",
-    "reopen": false,
-    "high_yield": 4.347,
-    "btc": 2.58,
-    "amount_bn": 42.0,
-    "indirect": 61.66,
-    "direct": 23.62,
-    "dealer": 14.72,
-    "grade": {
-     "label": "보통",
-     "score": 0,
-     "why": [
-      "응찰률 평균 위",
-      "해외 수요(간접) 적음"
-     ],
-     "avg": {
-      "btc": 2.53,
-      "indirect": 71.26,
-      "dealer": 13.48
-     }
-    },
-    "yield_chg_bp": 28.1
-   },
-   {
-    "date": "2024-12-11",
-    "term": 10,
-    "label": "9-Year 11-Month",
-    "reopen": true,
-    "high_yield": 4.235,
-    "btc": 2.7,
-    "amount_bn": 39.0,
-    "indirect": 69.99,
-    "direct": 19.5,
-    "dealer": 10.51,
-    "grade": {
-     "label": "강함",
-     "score": 2,
-     "why": [
-      "응찰률 평균 위",
-      "딜러 떠안은 물량 적음"
-     ],
-     "avg": {
-      "btc": 2.54,
-      "indirect": 70.62,
-      "dealer": 13.32
-     }
-    },
-    "yield_chg_bp": -11.2
-   },
    {
     "date": "2025-01-07",
     "term": 10,
@@ -682,36 +626,61 @@
      }
     },
     "yield_chg_bp": 46.6
-   }
-  ],
-  "30": [
+   },
    {
-    "date": "2024-11-06",
-    "term": 30,
-    "label": "30-Year",
+    "date": "2026-11-10",
+    "term": 10,
+    "label": "10-Year",
     "reopen": false,
-    "high_yield": 4.608,
+    "high_yield": 5.02,
+    "btc": 2.46,
+    "amount_bn": 42.0,
+    "indirect": 61.23,
+    "direct": 29.0,
+    "dealer": 9.77,
+    "grade": {
+     "label": "약함",
+     "score": -3,
+     "why": [
+      "응찰률 평균 아래",
+      "해외 수요(간접) 적음",
+      "딜러 떠안은 물량 많음"
+     ],
+     "avg": {
+      "btc": 2.59,
+      "indirect": 76.65,
+      "dealer": 7.45
+     }
+    },
+    "yield_chg_bp": -28.0
+   },
+   {
+    "date": "2026-12-08",
+    "term": 10,
+    "label": "9-Year 11-Month",
+    "reopen": true,
+    "high_yield": 4.977,
     "btc": 2.64,
-    "amount_bn": 25.0,
-    "indirect": 62.73,
-    "direct": 27.09,
-    "dealer": 10.18,
+    "amount_bn": 39.0,
+    "indirect": 73.41,
+    "direct": 22.59,
+    "dealer": 4.0,
     "grade": {
      "label": "보통",
      "score": 1,
      "why": [
-      "응찰률 평균 위",
-      "해외 수요(간접) 적음",
       "딜러 떠안은 물량 적음"
      ],
      "avg": {
-      "btc": 2.4,
-      "indirect": 68.1,
-      "dealer": 15.32
+      "btc": 2.6,
+      "indirect": 76.2,
+      "dealer": 7.08
      }
     },
-    "yield_chg_bp": 21.9
-   },
+    "yield_chg_bp": -4.3
+   }
+  ],
+  "30": [
    {
     "date": "2024-12-12",
     "term": 30,
@@ -1298,14 +1267,43 @@
      }
     },
     "yield_chg_bp": 31.0
+   },
+   {
+    "date": "2026-11-12",
+    "term": 30,
+    "label": "30-Year",
+    "reopen": false,
+    "high_yield": 5.441,
+    "btc": 2.36,
+    "amount_bn": 25.0,
+    "indirect": 68.11,
+    "direct": 20.5,
+    "dealer": 11.39,
+    "grade": {
+     "label": "보통",
+     "score": -1,
+     "why": [
+      "응찰률 평균 아래"
+     ],
+     "avg": {
+      "btc": 2.44,
+      "indirect": 70.49,
+      "dealer": 9.49
+     }
+    },
+    "yield_chg_bp": -17.7
    }
   ]
  },
- "upcoming": [],
- "warn": [
-  "10년물 마지막 입찰이 2026-10-07 — API 반영이 늦거나 필터를 확인해야 해요",
-  "30년물 마지막 입찰이 2026-10-08 — API 반영이 늦거나 필터를 확인해야 해요"
+ "upcoming": [
+  {
+   "date": "2026-12-10",
+   "term": 30,
+   "label": "29-Year 11-Month",
+   "amount_bn": 22.0
+  }
  ],
+ "warn": [],
  "settings": {
   "avg_n": 6,
   "btc_gap": 0.05,
