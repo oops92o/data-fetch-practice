@@ -1,6 +1,6 @@
 {
  "version": 1,
- "date": "20261208",
+ "date": "20261209",
  "product": "코스피200 선물 (정규+야간)",
  "settings": {
   "fut_flat": 500,
@@ -10,29 +10,12 @@
   "quad": "both_sell",
   "label": "현물·선물 동시 매도",
   "meaning": "하락 쪽 확신이 커요",
-  "fut_streak": -1,
-  "fut_5d": 13220.3,
-  "spot_5d": -9942.6,
-  "follow": {
-   "prev_date": "20261207",
-   "result": "failed"
-  }
+  "fut_streak": -2,
+  "fut_5d": 10908.6,
+  "spot_5d": -29265.2,
+  "follow": null
  },
  "days": [
-  {
-   "date": "20261125",
-   "fut_foreign": 7623.0,
-   "fut_foreign_qty": 4245,
-   "fut_inst": -7897.5,
-   "fut_indiv": -75.9,
-   "spot_foreign": -18192.6,
-   "spot_inst": 4539.5,
-   "spot_indiv": 13521.0,
-   "quad": "fut_only",
-   "label": "현물 매도 · 선물 매수",
-   "vkospi": 58.52,
-   "kospi_chg": -6.16
-  },
   {
    "date": "20261126",
    "fut_foreign": 3455.1,
@@ -158,25 +141,39 @@
    "label": "현물·선물 동시 매도",
    "vkospi": 51.27,
    "kospi_chg": 2.0
+  },
+  {
+   "date": "20261209",
+   "fut_foreign": -1666.5,
+   "fut_foreign_qty": -857,
+   "fut_inst": 1860.0,
+   "fut_indiv": -194.3,
+   "spot_foreign": -9126.1,
+   "spot_inst": -3771.9,
+   "spot_indiv": 3395.5,
+   "quad": "both_sell",
+   "label": "현물·선물 동시 매도",
+   "vkospi": 49.76,
+   "kospi_chg": -1.27
   }
  ],
  "vkospi": {
-  "date": "20261208",
-  "value": 51.27,
-  "zone": "extreme",
-  "zone_label": "금융위기급",
-  "chg1": 0.47,
-  "chg5": 0.25,
-  "chg20": -6.92,
+  "date": "20261209",
+  "value": 49.76,
+  "zone": "high",
+  "zone_label": "높음",
+  "chg1": -1.51,
+  "chg5": 1.93,
+  "chg20": -3.0,
   "high52": 96.94,
   "low52": 25.05,
-  "pct_rank": 41,
-  "daily_range": 3.24,
-  "month_range": 14.8,
-  "kospi_chg": 2.0,
+  "pct_rank": 36,
+  "daily_range": 3.15,
+  "month_range": 14.4,
+  "kospi_chg": -1.27,
   "kospi_in_range": true,
-  "cap_vs20": 0.39,
-  "cap_if30": 1.71,
+  "cap_vs20": 0.4,
+  "cap_if30": 1.66,
   "note": [
    "bad",
    "변동성↑ → 한도 축소 → 매도의 악순환 구간이에요"
@@ -184,8 +181,8 @@
   "turn": {
    "peak": 59.7,
    "peak_date": "20261127",
-   "drop": -14.1,
-   "days_since": 7,
+   "drop": -16.6,
+   "days_since": 8,
    "code": "turn",
    "label": "꺾임 확인 (고점 대비 10% 이상 하락)",
    "crosses": [
@@ -198,13 +195,18 @@
      "date": "20261207",
      "line": 50,
      "dir": "up"
+    },
+    {
+     "date": "20261209",
+     "line": 50,
+     "dir": "down"
     }
    ],
-   "next_line": 50
+   "next_line": 40
   },
   "long": {
    "base": "2016~2025",
-   "above_pct": 99.6,
+   "above_pct": 99.5,
    "median": 16.99,
    "p90": 25.27,
    "max": 69.24,
@@ -212,10 +214,6 @@
    "year_low": 25.05
   },
   "series": [
-   {
-    "date": "20260910",
-    "v": 47.28
-   },
    {
     "date": "20260911",
     "v": 46.28
@@ -451,12 +449,16 @@
    {
     "date": "20261208",
     "v": 51.27
+   },
+   {
+    "date": "20261209",
+    "v": 49.76
    }
   ]
  },
  "corr": {
   "since": "20261001",
-  "end": "20261208",
+  "end": "20261209",
   "level": 0.97,
   "daily20": {
    "r": 0.8,
@@ -464,7 +466,7 @@
    "n": 20
   },
   "daily60": {
-   "r": 0.71,
+   "r": 0.72,
    "hit": 78,
    "n": 60
   },
