@@ -60,7 +60,7 @@ def make_row(date, term, tips, hy, btc, acc, offer, ind, direct, dealer):
     세 값이 다 없을 때만 총 낙찰액(acc) 대비로 계산해요."""
     t = bucket(term)
     hy, btc = num(hy), num(btc)
-    if not t or tips == "Yes" or hy is None or btc is None:
+    if not t or tips == "Yes" or hy is None or btc is None or len(date or "") < 10:
         return None
     parts = [num(ind), num(direct), num(dealer)]
     if parts[2] is None and parts[0] is not None and parts[1] is not None and num(acc):
@@ -108,7 +108,8 @@ def fetch_treasurydirect(now):
         why, sample, n0 = {}, None, len(rows)
         for x in data:
             term = pick(x, "securityTerm", "originalSecurityTerm")
-            row = make_row(pick(x, "auctionDate") or "", term, pick(x, "tips", "inflationIndexSecurity"),
+            # 입찰일 칸이 비어 있어서 경쟁입찰 마감일(=입찰일)을 같이 봐요
+            row = make_row(pick(x, "auctionDate", "competitiveAuctionCloseDate") or "", term, pick(x, "tips", "inflationIndexSecurity"),
                            pick(x, "highYield", "averageMedianYield"), pick(x, "bidToCoverRatio"),
                            pick(x, "totalAccepted", "competitiveAccepted", "offeringAmount"),   # 딜러 칸이 없을 때만 씀 (발행액은 근사)
                            pick(x, "offeringAmount", "offeringAmt"),
@@ -208,7 +209,7 @@ def fetch_upcoming(now):
             r = requests.get(TD + "announced", params={"format": "json", "type": typ, "days": 30}, timeout=30)
             r.raise_for_status()
             for x in r.json():
-                d = (x.get("auctionDate") or "")[:10]
+                d = (pick(x, "auctionDate", "competitiveAuctionCloseDate") or "")[:10]
                 t = bucket(x.get("securityTerm"))
                 if t and d >= today and x.get("tips") != "Yes":
                     up.append({"date": d, "term": t, "label": x.get("securityTerm"),
