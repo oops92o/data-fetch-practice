@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09 14:00",
+ "updated": "2026-12-09 16:34",
  "plans": [
   {
    "base_date": "20261204",
@@ -203,22 +203,71 @@
    "answer": "down",
    "base_d1": 2.0,
    "made": "2026-12-09 07:39",
-   "lock_at": "2026-12-09 09:00"
+   "lock_at": "2026-12-09 09:00",
+   "result": {
+    "date": "20261209",
+    "close": 5260.88,
+    "high": 5309.76,
+    "low": 5227.81,
+    "d1": -1.27,
+    "went": "down",
+    "mark": "hit",
+    "events": [
+     "P 위 마감"
+    ]
+   }
+  },
+  {
+   "base_date": "20261209",
+   "base_close": 5260.88,
+   "levels": {
+    "p": 5266.15,
+    "r1": 5304.49,
+    "s1": 5222.54,
+    "low20": 4697.51
+   },
+   "lean": {
+    "up": 1,
+    "down": 1,
+    "side": 0,
+    "reasons": [
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "매크로 역풍 6/10점 (높음)"
+     },
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "원/달러 1,321원 · 원화 강세"
+     }
+    ],
+    "skipped": [
+     "시장 폭: 자료가 20261208 기준이라 뺐어요",
+     "선물·공매도: 자료가 20261208 기준이라 뺐어요"
+    ]
+   },
+   "answer": "pass",
+   "base_d1": -1.27,
+   "made": "2026-12-09 16:34",
+   "lock_at": "2026-12-10 09:00"
   }
  ],
  "score": {
-  "scored": 2,
-  "called": 2,
-  "hit": 2,
+  "scored": 3,
+  "called": 3,
+  "hit": 3,
   "rate": 100,
   "passed": 0,
-  "always_up": 50,
-  "follow": 50
+  "always_up": 33,
+  "follow": 33
  },
  "levels_stat": {
   "days": 120,
   "inside": 42,
-  "touch_r1": 48,
+  "touch_r1": 47,
   "touch_s1": 50,
   "r1_fail": 46,
   "s1_save": 35
