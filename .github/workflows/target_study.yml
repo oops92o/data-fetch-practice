@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       codes:
-        description: "종목코드:이름 (쉼표로 여러 개)"
-        default: "005930:삼성전자,000660:SK하이닉스"
+        description: "종목코드:이름 (쉼표로 여러 개) 또는 TOP20 (코스피 시가총액 상위 20)"
+        default: "TOP20"
       years:
         description: "몇 년치 리포트"
         default: "3"
