@@ -18,6 +18,8 @@ KRX 공식 업종(예: 전기전자)은 반도체·전력기기·부품이 한�
   '꺾임'으로 몰리지 않게요. 3일은 오늘 포함 3거래일, '그 전 3일'은 오늘을 뺀 직전 3거래일이에요.
   하루 급등: 오늘 +3%p 이상인데 그 전 3일은 +1.5%p 미만 (다음 날 이어지는지 확인)
             → 다음 거래일에 코스피 대비 +1.5%p 이상 '이어감', −1.5%p 이하 '되돌림', 사이 '지킴'으로 판정·누적 (spike)
+            → 묶음 종목에 전 거래일 이후 공시(공시 알리미)가 있었나로 나눠 따로 집계 (by_disc):
+              '자기 재료가 있는 급등은 이어지고, 테마로 같이 오른 급등은 되돌린다'는 가설을 우리 숫자로 확인
   하루 급락: 오늘 −3%p 이하인데 그 전 3일은 −1.5%p 초과
   꺾임:     1개월은 ＋인데 오늘과 3일이 −, 3일은 −1%p 이하
   이어짐:   오늘·3일·1주가 모두 ＋, 3일은 +1%p 이상
@@ -435,13 +437,25 @@ def build_rs(themes_out, theme_list, quotes, indices, old_rs, today):
             "settings": {"w1": RS_W1, "w3": RS_W3, "min_rel1": RS_MIN_REL1, "top": RS_TOP, "track_days": RS_TRACK_DAYS}}
 
 
-def build_spike_check(themes_out, indices, old_sp, today):
+def spike_disclosures(m, disc, since):
+    """묶음 종목의 공시(공시 알리미 disclosures.json) 중 since(전 거래일) 이후 것. 정정 공시는 빼요."""
+    codes = {r["ticker"] for r in m.get("members", [])}
+    out = [{"corp": x.get("corp"), "title": " ".join((x.get("title") or "").split())[:40], "tag": x.get("tag"),
+            "url": x.get("url")}
+           for x in disc if x.get("code") in codes and (x.get("date") or "") >= since and not x.get("fix")]
+    return out[:3]
+
+
+def build_spike_check(themes_out, indices, old_sp, today, disc=None, prev_day=None):
     """어제 '하루 급등' 꼬리표가 붙은 묶음이 오늘(다음 거래일) 이어갔나·지켰나·되돌렸나 (코스피 대비)."""
     old_sp = old_sp or {}
     kd1 = next((i.get("d1") for i in indices if i["name"] == "코스피"), None)
     by = {m["name"]: m for m in themes_out}
     results = list(old_sp.get("results", []))
     stats = dict(old_sp.get("stats") or {"n": 0, "이어감": 0, "지킴": 0, "되돌림": 0})
+    # 풀다 가설 채점용: 자기 재료(공시)가 있던 급등 vs 공시 없이 테마로 같이 오른 급등
+    empty = {"n": 0, "이어감": 0, "지킴": 0, "되돌림": 0}
+    by_disc = {k: dict((old_sp.get("by_disc") or {}).get(k) or empty) for k in ("공시 있음", "공시 없음")}
     today_res = []
     if old_sp.get("date") == today:                     # 같은 날 다시 돌면 판정을 되풀이하지 않아요
         pending = old_sp.get("pending", [])
@@ -453,15 +467,23 @@ def build_spike_check(themes_out, indices, old_sp, today):
                 continue
             rel = round(m["d1"] - kd1, 2)
             res = "이어감" if rel >= SPIKE_NEXT else "되돌림" if rel <= -SPIKE_NEXT else "지킴"
-            r = {"theme": e["theme"], "date": e["date"], "r1": e.get("r1"), "next": today, "next_rel": rel, "result": res}
+            r = {"theme": e["theme"], "date": e["date"], "r1": e.get("r1"), "next": today, "next_rel": rel, "result": res,
+                 "disc": e.get("disc", [])}
+            g = by_disc["공시 있음" if e.get("disc") else "공시 없음"]
+            g["n"] += 1
+            g[res] += 1
             results.append(r)
             today_res.append(r)
             stats["n"] += 1
             stats[res] += 1
-        pending = [{"theme": m["name"], "date": today, "r1": (m.get("shape") or {}).get("r1")}
+        pending = [{"theme": m["name"], "date": today, "r1": (m.get("shape") or {}).get("r1"),
+                    "disc": spike_disclosures(m, disc or [], prev_day or today)}
                    for m in themes_out if (m.get("shape") or {}).get("tag") == "하루 급등"]
     stats["back_pct"] = round(stats["되돌림"] / stats["n"] * 100) if stats["n"] else None
-    return {"date": today, "pending": pending, "today": today_res, "results": results[-SPIKE_KEEP:], "stats": stats,
+    for g in by_disc.values():
+        g["go_pct"] = round(g["이어감"] / g["n"] * 100) if g["n"] else None
+        g["back_pct"] = round(g["되돌림"] / g["n"] * 100) if g["n"] else None
+    return {"date": today, "pending": pending, "today": today_res, "results": results[-SPIKE_KEEP:], "stats": stats, "by_disc": by_disc,
             "settings": {"next": SPIKE_NEXT}}
 
 
@@ -538,7 +560,11 @@ def main():
         print("  상대 강도 레이더를 건너뛰어요:", e)
         rs = old_rs or None
     try:
-        spike = build_spike_check(result, indices, old_sp, today)
+        disc = []
+        if os.path.exists("disclosures.json"):          # 공시 알리미 결과 (없으면 '공시 없음'으로만 집계)
+            with open("disclosures.json", encoding="utf-8") as f:
+                disc = json.load(f).get("items", [])
+        spike = build_spike_check(result, indices, old_sp, today, disc, days[-2] if len(days) > 1 else None)
     except Exception as e:
         print("  하루 급등 다음 날 판정을 건너뛰어요:", e)
         spike = old_sp or None
