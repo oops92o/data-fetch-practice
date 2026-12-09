@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09 16:39",
+ "updated": "2026-12-09 17:30",
  "source": "Fiscal Data (늦게 반영)",
  "latest": {
   "10": {
@@ -10,9 +10,9 @@
    "high_yield": 5.3,
    "btc": 2.77,
    "amount_bn": 39.0,
-   "indirect": 77.8,
-   "direct": 16.58,
-   "dealer": 2.46,
+   "indirect": 80.34,
+   "direct": 17.12,
+   "dealer": 2.54,
    "grade": {
     "label": "강함",
     "score": 3,
@@ -23,8 +23,8 @@
     ],
     "avg": {
      "btc": 2.54,
-     "indirect": 66.43,
-     "dealer": 7.74
+     "indirect": 74.15,
+     "dealer": 8.82
     }
    },
    "yield_chg_bp": 46.6
@@ -37,9 +37,9 @@
    "high_yield": 5.618,
    "btc": 2.54,
    "amount_bn": 22.0,
-   "indirect": 70.45,
-   "direct": 20.35,
-   "dealer": 6.62,
+   "indirect": 72.32,
+   "direct": 20.89,
+   "dealer": 6.79,
    "grade": {
     "label": "강함",
     "score": 3,
@@ -50,8 +50,8 @@
     ],
     "avg": {
      "btc": 2.41,
-     "indirect": 61.78,
-     "dealer": 9.07
+     "indirect": 69.13,
+     "dealer": 10.3
     }
    },
    "yield_chg_bp": 31.0
@@ -67,9 +67,9 @@
     "high_yield": 4.347,
     "btc": 2.58,
     "amount_bn": 42.0,
-    "indirect": 49.39,
-    "direct": 18.92,
-    "dealer": 11.79,
+    "indirect": 61.66,
+    "direct": 23.62,
+    "dealer": 14.72,
     "grade": {
      "label": "보통",
      "score": 0,
@@ -79,8 +79,8 @@
      ],
      "avg": {
       "btc": 2.53,
-      "indirect": 65.87,
-      "dealer": 12.31
+      "indirect": 71.26,
+      "dealer": 13.48
      }
     },
     "yield_chg_bp": 28.1
@@ -93,20 +93,20 @@
     "high_yield": 4.235,
     "btc": 2.7,
     "amount_bn": 39.0,
-    "indirect": 69.36,
-    "direct": 19.33,
-    "dealer": 10.42,
+    "indirect": 69.99,
+    "direct": 19.5,
+    "dealer": 10.51,
     "grade": {
      "label": "강함",
      "score": 2,
      "why": [
       "응찰률 평균 위",
-      "해외 수요(간접) 많음"
+      "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.54,
-      "indirect": 64.44,
-      "dealer": 11.95
+      "indirect": 70.62,
+      "dealer": 13.32
      }
     },
     "yield_chg_bp": -11.2
@@ -119,19 +119,20 @@
     "high_yield": 4.68,
     "btc": 2.53,
     "amount_bn": 39.0,
-    "indirect": 50.17,
-    "direct": 18.78,
-    "dealer": 12.78,
+    "indirect": 61.39,
+    "direct": 22.97,
+    "dealer": 15.64,
     "grade": {
-     "label": "보통",
-     "score": -1,
+     "label": "약함",
+     "score": -2,
      "why": [
-      "해외 수요(간접) 적음"
+      "해외 수요(간접) 적음",
+      "딜러 떠안은 물량 많음"
      ],
      "avg": {
       "btc": 2.55,
-      "indirect": 63.98,
-      "dealer": 11.82
+      "indirect": 69.85,
+      "dealer": 13.14
      }
     },
     "yield_chg_bp": 44.5
@@ -144,20 +145,19 @@
     "high_yield": 4.632,
     "btc": 2.48,
     "amount_bn": 42.0,
-    "indirect": 55.82,
-    "direct": 10.62,
-    "dealer": 11.58,
+    "indirect": 71.55,
+    "direct": 13.61,
+    "dealer": 14.84,
     "grade": {
-     "label": "약함",
-     "score": -2,
+     "label": "보통",
+     "score": -1,
      "why": [
-      "응찰률 평균 아래",
-      "해외 수요(간접) 적음"
+      "응찰률 평균 아래"
      ],
      "avg": {
       "btc": 2.54,
-      "indirect": 62.66,
-      "dealer": 12.3
+      "indirect": 68.81,
+      "dealer": 13.82
      }
     },
     "yield_chg_bp": -4.8
@@ -170,19 +170,17 @@
     "high_yield": 4.31,
     "btc": 2.59,
     "amount_bn": 39.0,
-    "indirect": 66.14,
-    "direct": 19.14,
-    "dealer": 12.83,
+    "indirect": 67.41,
+    "direct": 19.51,
+    "dealer": 13.08,
     "grade": {
      "label": "보통",
-     "score": 1,
-     "why": [
-      "해외 수요(간접) 많음"
-     ],
+     "score": 0,
+     "why": [],
      "avg": {
       "btc": 2.57,
-      "indirect": 62.73,
-      "dealer": 11.73
+      "indirect": 69.71,
+      "dealer": 13.31
      }
     },
     "yield_chg_bp": -32.2
@@ -195,9 +193,9 @@
     "high_yield": 4.435,
     "btc": 2.67,
     "amount_bn": 39.0,
-    "indirect": 75.14,
-    "direct": 1.2,
-    "dealer": 9.15,
+    "indirect": 87.9,
+    "direct": 1.4,
+    "dealer": 10.7,
     "grade": {
      "label": "강함",
      "score": 3,
@@ -208,8 +206,8 @@
      ],
      "avg": {
       "btc": 2.56,
-      "indirect": 61.22,
-      "dealer": 12.19
+      "indirect": 68.27,
+      "dealer": 13.79
      }
     },
     "yield_chg_bp": 12.5
@@ -222,20 +220,19 @@
     "high_yield": 4.342,
     "btc": 2.6,
     "amount_bn": 42.0,
-    "indirect": 52.43,
-    "direct": 14.64,
-    "dealer": 6.57,
+    "indirect": 71.19,
+    "direct": 19.88,
+    "dealer": 8.93,
     "grade": {
      "label": "보통",
-     "score": 0,
+     "score": 1,
      "why": [
-      "해외 수요(간접) 적음",
       "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.59,
-      "indirect": 61.0,
-      "dealer": 11.43
+      "indirect": 69.98,
+      "dealer": 13.25
      }
     },
     "yield_chg_bp": -9.3
@@ -248,20 +245,20 @@
     "high_yield": 4.421,
     "btc": 2.52,
     "amount_bn": 39.0,
-    "indirect": 69.09,
-    "direct": 20.06,
-    "dealer": 8.77,
+    "indirect": 70.56,
+    "direct": 20.48,
+    "dealer": 8.96,
     "grade": {
      "label": "보통",
      "score": 0,
      "why": [
       "응찰률 평균 아래",
-      "해외 수요(간접) 많음"
+      "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.59,
-      "indirect": 61.51,
-      "dealer": 10.55
+      "indirect": 71.57,
+      "dealer": 12.28
      }
     },
     "yield_chg_bp": 7.9
@@ -274,9 +271,9 @@
     "high_yield": 4.362,
     "btc": 2.61,
     "amount_bn": 39.0,
-    "indirect": 58.35,
-    "direct": 21.14,
-    "dealer": 9.7,
+    "indirect": 65.42,
+    "direct": 23.7,
+    "dealer": 10.87,
     "grade": {
      "label": "보통",
      "score": 0,
@@ -286,8 +283,8 @@
      ],
      "avg": {
       "btc": 2.56,
-      "indirect": 61.47,
-      "dealer": 10.28
+      "indirect": 71.67,
+      "dealer": 12.03
      }
     },
     "yield_chg_bp": -5.9
@@ -300,9 +297,9 @@
     "high_yield": 4.255,
     "btc": 2.35,
     "amount_bn": 42.0,
-    "indirect": 47.79,
-    "direct": 14.59,
-    "dealer": 12.02,
+    "indirect": 64.23,
+    "direct": 19.61,
+    "dealer": 16.16,
     "grade": {
      "label": "약함",
      "score": -3,
@@ -313,8 +310,8 @@
      ],
      "avg": {
       "btc": 2.58,
-      "indirect": 62.83,
-      "dealer": 9.77
+      "indirect": 72.34,
+      "dealer": 11.23
      }
     },
     "yield_chg_bp": -10.7
@@ -327,9 +324,9 @@
     "high_yield": 4.033,
     "btc": 2.65,
     "amount_bn": 39.0,
-    "indirect": 82.88,
-    "direct": 12.62,
-    "dealer": 4.2,
+    "indirect": 83.13,
+    "direct": 12.66,
+    "dealer": 4.21,
     "grade": {
      "label": "강함",
      "score": 3,
@@ -340,8 +337,8 @@
      ],
      "avg": {
       "btc": 2.56,
-      "indirect": 61.49,
-      "dealer": 9.84
+      "indirect": 71.12,
+      "dealer": 11.45
      }
     },
     "yield_chg_bp": -22.2
@@ -354,19 +351,20 @@
     "high_yield": 4.117,
     "btc": 2.48,
     "amount_bn": 39.0,
-    "indirect": 65.46,
-    "direct": 23.62,
-    "dealer": 8.91,
+    "indirect": 66.8,
+    "direct": 24.1,
+    "dealer": 9.09,
     "grade": {
-     "label": "보통",
-     "score": -1,
+     "label": "약함",
+     "score": -2,
      "why": [
-      "응찰률 평균 아래"
+      "응찰률 평균 아래",
+      "해외 수요(간접) 적음"
      ],
      "avg": {
       "btc": 2.57,
-      "indirect": 64.28,
-      "dealer": 8.4
+      "indirect": 73.74,
+      "dealer": 9.97
      }
     },
     "yield_chg_bp": 8.4
@@ -379,9 +377,9 @@
     "high_yield": 4.074,
     "btc": 2.43,
     "amount_bn": 42.0,
-    "indirect": 57.77,
-    "direct": 19.45,
-    "dealer": 9.01,
+    "indirect": 67.0,
+    "direct": 22.55,
+    "dealer": 10.45,
     "grade": {
      "label": "약함",
      "score": -2,
@@ -391,8 +389,8 @@
      ],
      "avg": {
       "btc": 2.54,
-      "indirect": 62.67,
-      "dealer": 8.36
+      "indirect": 70.22,
+      "dealer": 9.7
      }
     },
     "yield_chg_bp": -4.3
@@ -405,19 +403,17 @@
     "high_yield": 4.175,
     "btc": 2.55,
     "amount_bn": 39.0,
-    "indirect": 70.06,
-    "direct": 20.91,
-    "dealer": 8.79,
+    "indirect": 70.24,
+    "direct": 20.96,
+    "dealer": 8.81,
     "grade": {
      "label": "보통",
-     "score": 1,
-     "why": [
-      "해외 수요(간접) 많음"
-     ],
+     "score": 0,
+     "why": [],
      "avg": {
       "btc": 2.51,
-      "indirect": 63.56,
-      "dealer": 8.77
+      "indirect": 69.52,
+      "dealer": 9.96
      }
     },
     "yield_chg_bp": 10.1
@@ -430,20 +426,19 @@
     "high_yield": 4.173,
     "btc": 2.55,
     "amount_bn": 39.0,
-    "indirect": 53.84,
-    "direct": 18.94,
-    "dealer": 4.52,
+    "indirect": 69.65,
+    "direct": 24.51,
+    "dealer": 5.85,
     "grade": {
      "label": "보통",
-     "score": 0,
+     "score": 1,
      "why": [
-      "해외 수요(간접) 적음",
       "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.51,
-      "indirect": 63.72,
-      "dealer": 8.77
+      "indirect": 69.47,
+      "dealer": 9.93
      }
     },
     "yield_chg_bp": -0.2
@@ -456,9 +451,9 @@
     "high_yield": 4.177,
     "btc": 2.39,
     "amount_bn": 42.0,
-    "indirect": 50.1,
-    "direct": 17.14,
-    "dealer": 10.38,
+    "indirect": 64.54,
+    "direct": 22.08,
+    "dealer": 13.38,
     "grade": {
      "label": "약함",
      "score": -3,
@@ -469,8 +464,8 @@
      ],
      "avg": {
       "btc": 2.5,
-      "indirect": 62.97,
-      "dealer": 7.91
+      "indirect": 70.17,
+      "dealer": 9.1
      }
     },
     "yield_chg_bp": 0.4
@@ -483,9 +478,9 @@
     "high_yield": 4.217,
     "btc": 2.45,
     "amount_bn": 39.0,
-    "indirect": 74.29,
-    "direct": 12.8,
-    "dealer": 12.69,
+    "indirect": 74.45,
+    "direct": 12.83,
+    "dealer": 12.72,
     "grade": {
      "label": "보통",
      "score": -1,
@@ -496,8 +491,8 @@
      ],
      "avg": {
       "btc": 2.51,
-      "indirect": 63.35,
-      "dealer": 7.63
+      "indirect": 70.23,
+      "dealer": 8.63
      }
     },
     "yield_chg_bp": 4.0
@@ -510,9 +505,9 @@
     "high_yield": 4.282,
     "btc": 2.43,
     "amount_bn": 39.0,
-    "indirect": 55.37,
-    "direct": 20.24,
-    "dealer": 9.15,
+    "indirect": 65.32,
+    "direct": 23.88,
+    "dealer": 10.8,
     "grade": {
      "label": "약함",
      "score": -2,
@@ -522,8 +517,8 @@
      ],
      "avg": {
       "btc": 2.48,
-      "indirect": 61.92,
-      "dealer": 9.05
+      "indirect": 68.78,
+      "dealer": 10.05
      }
     },
     "yield_chg_bp": 6.5
@@ -536,9 +531,9 @@
     "high_yield": 4.468,
     "btc": 2.4,
     "amount_bn": 42.0,
-    "indirect": 51.52,
-    "direct": 19.39,
-    "dealer": 9.65,
+    "indirect": 63.95,
+    "direct": 24.07,
+    "dealer": 11.98,
     "grade": {
      "label": "약함",
      "score": -2,
@@ -548,8 +543,8 @@
      ],
      "avg": {
       "btc": 2.47,
-      "indirect": 60.24,
-      "dealer": 9.09
+      "indirect": 68.53,
+      "dealer": 10.34
      }
     },
     "yield_chg_bp": 18.6
@@ -562,9 +557,9 @@
     "high_yield": 4.538,
     "btc": 2.57,
     "amount_bn": 39.0,
-    "indirect": 78.04,
-    "direct": 12.3,
-    "dealer": 9.44,
+    "indirect": 78.21,
+    "direct": 12.32,
+    "dealer": 9.46,
     "grade": {
      "label": "강함",
      "score": 2,
@@ -574,8 +569,8 @@
      ],
      "avg": {
       "btc": 2.46,
-      "indirect": 59.2,
-      "dealer": 9.2
+      "indirect": 68.03,
+      "dealer": 10.59
      }
     },
     "yield_chg_bp": 7.0
@@ -588,9 +583,9 @@
     "high_yield": 4.58,
     "btc": 2.59,
     "amount_bn": 39.0,
-    "indirect": 73.67,
-    "direct": 9.7,
-    "dealer": 7.03,
+    "indirect": 81.49,
+    "direct": 10.73,
+    "dealer": 7.78,
     "grade": {
      "label": "강함",
      "score": 3,
@@ -601,8 +596,8 @@
      ],
      "avg": {
       "btc": 2.46,
-      "indirect": 60.53,
-      "dealer": 9.3
+      "indirect": 69.35,
+      "dealer": 10.7
      }
     },
     "yield_chg_bp": 4.2
@@ -615,20 +610,21 @@
     "high_yield": 4.683,
     "btc": 2.53,
     "amount_bn": 42.0,
-    "indirect": 60.98,
-    "direct": 11.66,
-    "dealer": 6.84,
+    "indirect": 76.73,
+    "direct": 14.67,
+    "dealer": 8.6,
     "grade": {
      "label": "강함",
-     "score": 2,
+     "score": 3,
      "why": [
       "응찰률 평균 위",
+      "해외 수요(간접) 많음",
       "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.47,
-      "indirect": 63.83,
-      "dealer": 9.72
+      "indirect": 71.33,
+      "dealer": 11.02
      }
     },
     "yield_chg_bp": 10.3
@@ -641,9 +637,9 @@
     "high_yield": 4.834,
     "btc": 2.71,
     "amount_bn": 39.0,
-    "indirect": 78.98,
-    "direct": 16.46,
-    "dealer": 4.3,
+    "indirect": 79.18,
+    "direct": 16.51,
+    "dealer": 4.31,
     "grade": {
      "label": "강함",
      "score": 3,
@@ -654,8 +650,8 @@
      ],
      "avg": {
       "btc": 2.5,
-      "indirect": 65.64,
-      "dealer": 9.13
+      "indirect": 73.36,
+      "dealer": 10.22
      }
     },
     "yield_chg_bp": 15.1
@@ -668,9 +664,9 @@
     "high_yield": 5.3,
     "btc": 2.77,
     "amount_bn": 39.0,
-    "indirect": 77.8,
-    "direct": 16.58,
-    "dealer": 2.46,
+    "indirect": 80.34,
+    "direct": 17.12,
+    "dealer": 2.54,
     "grade": {
      "label": "강함",
      "score": 3,
@@ -681,8 +677,8 @@
      ],
      "avg": {
       "btc": 2.54,
-      "indirect": 66.43,
-      "dealer": 7.74
+      "indirect": 74.15,
+      "dealer": 8.82
      }
     },
     "yield_chg_bp": 46.6
@@ -697,9 +693,9 @@
     "high_yield": 4.608,
     "btc": 2.64,
     "amount_bn": 25.0,
-    "indirect": 50.36,
-    "direct": 21.74,
-    "dealer": 8.17,
+    "indirect": 62.73,
+    "direct": 27.09,
+    "dealer": 10.18,
     "grade": {
      "label": "보통",
      "score": 1,
@@ -710,8 +706,8 @@
      ],
      "avg": {
       "btc": 2.4,
-      "indirect": 62.99,
-      "dealer": 14.01
+      "indirect": 68.1,
+      "dealer": 15.32
      }
     },
     "yield_chg_bp": 21.9
@@ -724,20 +720,19 @@
     "high_yield": 4.535,
     "btc": 2.39,
     "amount_bn": 22.0,
-    "indirect": 65.98,
-    "direct": 18.94,
-    "dealer": 14.26,
+    "indirect": 66.53,
+    "direct": 19.1,
+    "dealer": 14.37,
     "grade": {
      "label": "보통",
-     "score": 0,
+     "score": -1,
      "why": [
-      "응찰률 평균 아래",
-      "해외 수요(간접) 많음"
+      "응찰률 평균 아래"
      ],
      "avg": {
       "btc": 2.44,
-      "indirect": 61.8,
-      "dealer": 13.1
+      "indirect": 67.74,
+      "dealer": 14.46
      }
     },
     "yield_chg_bp": -7.3
@@ -750,21 +745,19 @@
     "high_yield": 4.913,
     "btc": 2.52,
     "amount_bn": 22.0,
-    "indirect": 54.54,
-    "direct": 16.96,
-    "dealer": 10.36,
+    "indirect": 66.63,
+    "direct": 20.71,
+    "dealer": 12.66,
     "grade": {
      "label": "보통",
      "score": 1,
      "why": [
-      "응찰률 평균 위",
-      "해외 수요(간접) 적음",
-      "딜러 떠안은 물량 적음"
+      "응찰률 평균 위"
      ],
      "avg": {
       "btc": 2.42,
-      "indirect": 61.75,
-      "dealer": 13.27
+      "indirect": 67.41,
+      "dealer": 14.57
      }
     },
     "yield_chg_bp": 37.8
@@ -777,20 +770,21 @@
     "high_yield": 4.748,
     "btc": 2.33,
     "amount_bn": 25.0,
-    "indirect": 50.96,
-    "direct": 14.55,
-    "dealer": 12.8,
+    "indirect": 65.08,
+    "direct": 18.58,
+    "dealer": 16.34,
     "grade": {
      "label": "약함",
-     "score": -2,
+     "score": -3,
      "why": [
       "응찰률 평균 아래",
-      "해외 수요(간접) 적음"
+      "해외 수요(간접) 적음",
+      "딜러 떠안은 물량 많음"
      ],
      "avg": {
       "btc": 2.46,
-      "indirect": 62.14,
-      "dealer": 12.72
+      "indirect": 68.39,
+      "dealer": 14.04
      }
     },
     "yield_chg_bp": -16.5
@@ -803,20 +797,21 @@
     "high_yield": 4.623,
     "btc": 2.37,
     "amount_bn": 22.0,
-    "indirect": 59.34,
-    "direct": 22.24,
-    "dealer": 16.58,
+    "indirect": 60.45,
+    "direct": 22.65,
+    "dealer": 16.89,
     "grade": {
      "label": "약함",
-     "score": -2,
+     "score": -3,
      "why": [
       "응찰률 평균 아래",
+      "해외 수요(간접) 적음",
       "딜러 떠안은 물량 많음"
      ],
      "avg": {
       "btc": 2.46,
-      "indirect": 61.51,
-      "dealer": 12.18
+      "indirect": 68.35,
+      "dealer": 13.56
      }
     },
     "yield_chg_bp": -12.5
@@ -829,9 +824,9 @@
     "high_yield": 4.813,
     "btc": 2.43,
     "amount_bn": 22.0,
-    "indirect": 52.94,
-    "direct": 22.09,
-    "dealer": 10.52,
+    "indirect": 61.88,
+    "direct": 25.82,
+    "dealer": 12.3,
     "grade": {
      "label": "보통",
      "score": -1,
@@ -840,8 +835,8 @@
      ],
      "avg": {
       "btc": 2.46,
-      "indirect": 60.08,
-      "dealer": 12.36
+      "indirect": 66.98,
+      "dealer": 13.77
      }
     },
     "yield_chg_bp": 19.0
@@ -854,9 +849,9 @@
     "high_yield": 4.819,
     "btc": 2.31,
     "amount_bn": 25.0,
-    "indirect": 43.37,
-    "direct": 20.04,
-    "dealer": 10.25,
+    "indirect": 58.88,
+    "direct": 27.21,
+    "dealer": 13.92,
     "grade": {
      "label": "약함",
      "score": -2,
@@ -866,8 +861,8 @@
      ],
      "avg": {
       "btc": 2.45,
-      "indirect": 55.69,
-      "dealer": 12.12
+      "indirect": 63.88,
+      "dealer": 13.79
      }
     },
     "yield_chg_bp": 0.6
@@ -880,19 +875,19 @@
     "high_yield": 4.844,
     "btc": 2.43,
     "amount_bn": 22.0,
-    "indirect": 63.91,
-    "direct": 22.97,
-    "dealer": 11.19,
+    "indirect": 65.16,
+    "direct": 23.42,
+    "dealer": 11.41,
     "grade": {
      "label": "보통",
      "score": 1,
      "why": [
-      "해외 수요(간접) 많음"
+      "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.39,
-      "indirect": 54.52,
-      "dealer": 12.46
+      "indirect": 63.24,
+      "dealer": 14.41
      }
     },
     "yield_chg_bp": 2.5
@@ -905,17 +900,19 @@
     "high_yield": 4.889,
     "btc": 2.38,
     "amount_bn": 22.0,
-    "indirect": 53.4,
-    "direct": 24.47,
-    "dealer": 11.45,
+    "indirect": 59.78,
+    "direct": 27.4,
+    "dealer": 12.82,
     "grade": {
      "label": "보통",
-     "score": 0,
-     "why": [],
+     "score": -1,
+     "why": [
+      "해외 수요(간접) 적음"
+     ],
      "avg": {
       "btc": 2.4,
-      "indirect": 54.18,
-      "dealer": 11.95
+      "indirect": 63.01,
+      "dealer": 13.92
      }
     },
     "yield_chg_bp": 4.5
@@ -928,20 +925,20 @@
     "high_yield": 4.813,
     "btc": 2.27,
     "amount_bn": 25.0,
-    "indirect": 44.37,
-    "direct": 17.17,
-    "dealer": 13.01,
+    "indirect": 59.52,
+    "direct": 23.03,
+    "dealer": 17.46,
     "grade": {
      "label": "약함",
      "score": -2,
      "why": [
       "응찰률 평균 아래",
-      "해외 수요(간접) 적음"
+      "딜러 떠안은 물량 많음"
      ],
      "avg": {
       "btc": 2.38,
-      "indirect": 53.99,
-      "dealer": 12.13
+      "indirect": 61.87,
+      "dealer": 13.95
      }
     },
     "yield_chg_bp": -7.6
@@ -954,20 +951,19 @@
     "high_yield": 4.651,
     "btc": 2.38,
     "amount_bn": 22.0,
-    "indirect": 61.91,
-    "direct": 27.96,
-    "dealer": 9.94,
+    "indirect": 62.03,
+    "direct": 28.01,
+    "dealer": 9.96,
     "grade": {
-     "label": "강함",
-     "score": 2,
+     "label": "보통",
+     "score": 1,
      "why": [
-      "해외 수요(간접) 많음",
       "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.37,
-      "indirect": 52.89,
-      "dealer": 12.17
+      "indirect": 60.95,
+      "dealer": 14.13
      }
     },
     "yield_chg_bp": -16.2
@@ -980,9 +976,9 @@
     "high_yield": 4.734,
     "btc": 2.38,
     "amount_bn": 22.0,
-    "indirect": 63.17,
-    "direct": 26.32,
-    "dealer": 8.49,
+    "indirect": 64.47,
+    "direct": 26.86,
+    "dealer": 8.66,
     "grade": {
      "label": "강함",
      "score": 2,
@@ -992,8 +988,8 @@
      ],
      "avg": {
       "btc": 2.37,
-      "indirect": 53.32,
-      "dealer": 11.06
+      "indirect": 61.21,
+      "dealer": 12.98
      }
     },
     "yield_chg_bp": 8.3
@@ -1006,20 +1002,21 @@
     "high_yield": 4.694,
     "btc": 2.29,
     "amount_bn": 25.0,
-    "indirect": 61.29,
-    "direct": 12.52,
-    "dealer": 12.53,
+    "indirect": 70.99,
+    "direct": 14.5,
+    "dealer": 14.51,
     "grade": {
      "label": "보통",
-     "score": 0,
+     "score": -1,
      "why": [
       "응찰률 평균 아래",
-      "해외 수요(간접) 많음"
+      "해외 수요(간접) 많음",
+      "딜러 떠안은 물량 많음"
      ],
      "avg": {
       "btc": 2.36,
-      "indirect": 55.02,
-      "dealer": 10.72
+      "indirect": 61.64,
+      "dealer": 12.37
      }
     },
     "yield_chg_bp": -4.0
@@ -1032,19 +1029,17 @@
     "high_yield": 4.773,
     "btc": 2.36,
     "amount_bn": 22.0,
-    "indirect": 65.22,
-    "direct": 23.4,
-    "dealer": 11.13,
+    "indirect": 65.38,
+    "direct": 23.46,
+    "dealer": 11.16,
     "grade": {
      "label": "보통",
-     "score": 1,
-     "why": [
-      "해외 수요(간접) 많음"
-     ],
+     "score": 0,
+     "why": [],
      "avg": {
       "btc": 2.35,
-      "indirect": 58.01,
-      "dealer": 11.1
+      "indirect": 63.66,
+      "dealer": 12.47
      }
     },
     "yield_chg_bp": 7.9
@@ -1057,20 +1052,20 @@
     "high_yield": 4.825,
     "btc": 2.42,
     "amount_bn": 22.0,
-    "indirect": 51.64,
-    "direct": 16.46,
-    "dealer": 9.24,
+    "indirect": 66.77,
+    "direct": 21.28,
+    "dealer": 11.95,
     "grade": {
-     "label": "보통",
-     "score": 0,
+     "label": "강함",
+     "score": 2,
      "why": [
       "응찰률 평균 위",
-      "해외 수요(간접) 적음"
+      "해외 수요(간접) 많음"
      ],
      "avg": {
       "btc": 2.34,
-      "indirect": 58.23,
-      "dealer": 11.09
+      "indirect": 63.7,
+      "dealer": 12.43
      }
     },
     "yield_chg_bp": 5.2
@@ -1083,21 +1078,21 @@
     "high_yield": 4.75,
     "btc": 2.66,
     "amount_bn": 25.0,
-    "indirect": 54.41,
-    "direct": 18.81,
-    "dealer": 4.58,
+    "indirect": 69.94,
+    "direct": 24.18,
+    "dealer": 5.88,
     "grade": {
-     "label": "보통",
-     "score": 1,
+     "label": "강함",
+     "score": 3,
      "why": [
       "응찰률 평균 위",
-      "해외 수요(간접) 적음",
+      "해외 수요(간접) 많음",
       "딜러 떠안은 물량 적음"
      ],
      "avg": {
       "btc": 2.35,
-      "indirect": 57.93,
-      "dealer": 10.72
+      "indirect": 64.86,
+      "dealer": 12.28
      }
     },
     "yield_chg_bp": -7.5
@@ -1110,19 +1105,19 @@
     "high_yield": 4.871,
     "btc": 2.45,
     "amount_bn": 22.0,
-    "indirect": 63.31,
-    "direct": 27.18,
-    "dealer": 9.34,
+    "indirect": 63.41,
+    "direct": 27.23,
+    "dealer": 9.36,
     "grade": {
      "label": "보통",
-     "score": 1,
+     "score": -1,
      "why": [
-      "해외 수요(간접) 많음"
+      "해외 수요(간접) 적음"
      ],
      "avg": {
       "btc": 2.42,
-      "indirect": 59.61,
-      "dealer": 9.32
+      "indirect": 66.6,
+      "dealer": 10.35
      }
     },
     "yield_chg_bp": 12.1
@@ -1135,19 +1130,17 @@
     "high_yield": 4.876,
     "btc": 2.39,
     "amount_bn": 22.0,
-    "indirect": 54.41,
-    "direct": 20.56,
-    "dealer": 9.86,
+    "indirect": 64.14,
+    "direct": 24.23,
+    "dealer": 11.62,
     "grade": {
      "label": "보통",
-     "score": -1,
-     "why": [
-      "해외 수요(간접) 적음"
-     ],
+     "score": 0,
+     "why": [],
      "avg": {
       "btc": 2.43,
-      "indirect": 59.84,
-      "dealer": 9.22
+      "indirect": 66.83,
+      "dealer": 10.25
      }
     },
     "yield_chg_bp": 0.5
@@ -1160,20 +1153,19 @@
     "high_yield": 5.046,
     "btc": 2.3,
     "amount_bn": 25.0,
-    "indirect": 53.69,
-    "direct": 17.52,
-    "dealer": 9.4,
+    "indirect": 66.6,
+    "direct": 21.74,
+    "dealer": 11.66,
     "grade": {
-     "label": "약함",
-     "score": -2,
+     "label": "보통",
+     "score": -1,
      "why": [
-      "응찰률 평균 아래",
-      "해외 수요(간접) 적음"
+      "응찰률 평균 아래"
      ],
      "avg": {
       "btc": 2.43,
-      "indirect": 58.38,
-      "dealer": 9.45
+      "indirect": 66.77,
+      "dealer": 10.75
      }
     },
     "yield_chg_bp": 17.0
@@ -1186,20 +1178,21 @@
     "high_yield": 5.02,
     "btc": 2.33,
     "amount_bn": 22.0,
-    "indirect": 59.84,
-    "direct": 25.26,
-    "dealer": 14.72,
+    "indirect": 59.95,
+    "direct": 25.31,
+    "dealer": 14.74,
     "grade": {
      "label": "약함",
-     "score": -2,
+     "score": -3,
      "why": [
       "응찰률 평균 아래",
+      "해외 수요(간접) 적음",
       "딜러 떠안은 물량 많음"
      ],
      "avg": {
       "btc": 2.43,
-      "indirect": 57.11,
-      "dealer": 8.93
+      "indirect": 66.04,
+      "dealer": 10.27
      }
     },
     "yield_chg_bp": -2.6
@@ -1212,9 +1205,9 @@
     "high_yield": 5.058,
     "btc": 2.44,
     "amount_bn": 22.0,
-    "indirect": 70.26,
-    "direct": 11.03,
-    "dealer": 9.08,
+    "indirect": 77.74,
+    "direct": 12.21,
+    "dealer": 10.05,
     "grade": {
      "label": "보통",
      "score": 1,
@@ -1223,8 +1216,8 @@
      ],
      "avg": {
       "btc": 2.42,
-      "indirect": 56.22,
-      "dealer": 9.52
+      "indirect": 65.13,
+      "dealer": 10.87
      }
     },
     "yield_chg_bp": 3.8
@@ -1237,19 +1230,17 @@
     "high_yield": 5.216,
     "btc": 2.39,
     "amount_bn": 25.0,
-    "indirect": 53.15,
-    "direct": 17.21,
-    "dealer": 9.15,
+    "indirect": 66.85,
+    "direct": 21.64,
+    "dealer": 11.51,
     "grade": {
      "label": "보통",
-     "score": -1,
-     "why": [
-      "해외 수요(간접) 적음"
-     ],
+     "score": 0,
+     "why": [],
      "avg": {
       "btc": 2.43,
-      "indirect": 59.32,
-      "dealer": 9.5
+      "indirect": 66.96,
+      "dealer": 10.55
      }
     },
     "yield_chg_bp": 15.8
@@ -1262,9 +1253,9 @@
     "high_yield": 5.308,
     "btc": 2.61,
     "amount_bn": 22.0,
-    "indirect": 79.33,
-    "direct": 18.27,
-    "dealer": 2.2,
+    "indirect": 79.48,
+    "direct": 18.31,
+    "dealer": 2.21,
     "grade": {
      "label": "강함",
      "score": 3,
@@ -1275,8 +1266,8 @@
      ],
      "avg": {
       "btc": 2.38,
-      "indirect": 59.11,
-      "dealer": 10.26
+      "indirect": 66.45,
+      "dealer": 11.49
      }
     },
     "yield_chg_bp": 9.2
@@ -1289,9 +1280,9 @@
     "high_yield": 5.618,
     "btc": 2.54,
     "amount_bn": 22.0,
-    "indirect": 70.45,
-    "direct": 20.35,
-    "dealer": 6.62,
+    "indirect": 72.32,
+    "direct": 20.89,
+    "dealer": 6.79,
     "grade": {
      "label": "강함",
      "score": 3,
@@ -1302,8 +1293,8 @@
      ],
      "avg": {
       "btc": 2.41,
-      "indirect": 61.78,
-      "dealer": 9.07
+      "indirect": 69.13,
+      "dealer": 10.3
      }
     },
     "yield_chg_bp": 31.0
