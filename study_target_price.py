@@ -42,6 +42,8 @@ PAUSE = 0.6                 # 요청 사이 쉬는 시간(초)
 UP, DOWN = 1.0, -1.0        # 직전 목표가 대비 % 변화가 이보다 크면 상향, 작으면 하향
 PRE, POSTS = 60, (20, 60)   # 발표 전·후 거래일 수
 OUT_DIR = "study"
+KEYS = ("pre", "day0", "post20", "post60", "edge20", "edge60", "abs_pre", "abs_post20", "from_high", "gap")
+TOP_N = 20                  # CODES=TOP20 이면 코스피 시가총액 상위 몇 종목
 
 
 # ── 1. 리포트 모으기 ─────────────────────────────────────────────────────
@@ -234,6 +236,14 @@ def window(days, px, kx, i0, i1):
     return round(((px[b] / px[a]) - (kx[b] / kx[a])) * 100, 2)
 
 
+def window_abs(days, px, i0, i1):
+    """종목 자체 수익률(%). 코스피를 빼지 않아요 — 삼성전자·SK하이닉스처럼 코스피의 큰 몫인 종목은
+    코스피 대비로 보면 같이 빠진 만큼 하락이 가려지기 때문이에요."""
+    if i0 < 0 or i1 >= len(days) or i0 >= i1:
+        return None
+    return round((px[days[i1]] / px[days[i0]] - 1) * 100, 2)
+
+
 def event_returns(ev, days, px, kx):
     """발표일(휴장이면 다음 거래일)을 t 로: 전 60일(t−61→t−1), 당일(t−1→t), 후 20·60일(t→t+N)."""
     t = next((i for i, d in enumerate(days) if d >= ev["date"]), None)
@@ -242,6 +252,10 @@ def event_returns(ev, days, px, kx):
     out = {"pre": window(days, px, kx, t - PRE - 1, t - 1), "day0": window(days, px, kx, t - 1, t)}
     for n in POSTS:
         out[f"post{n}"] = window(days, px, kx, t, t + n)
+    out["abs_pre"] = window_abs(days, px, t - PRE - 1, t - 1)
+    out["abs_post20"] = window_abs(days, px, t, t + POSTS[0])
+    hi = max(px[d] for d in days[max(0, t - 250):t + 1])
+    out["from_high"] = round((px[days[t]] / hi - 1) * 100, 1)       # 발표일 주가가 1년 고점 대비 몇 %인가
     out["gap"] = round((ev["tp"] / px[days[t]] - 1) * 100, 1)      # 목표가가 그날 주가보다 몇 % 위인가
     return out
 
@@ -309,13 +323,41 @@ def analyze(code, name, reports, days, px, kx):
     res = {"code": code, "name": name, "reports": len(reports), "revisions": len(revs), "by_kind": {}, "clustered": {}}
     for kind in ("하향", "상향", "유지"):
         evs = [e for e in revs if e["kind"] == kind]
-        res["by_kind"][kind] = {k: summarize(evs, k) for k in ("pre", "day0", "post20", "post60", "edge20", "edge60", "gap")}
+        res["by_kind"][kind] = {k: summarize(evs, k) for k in KEYS}
         res["clustered"][kind] = {k: summarize(cluster(evs), k) for k in ("pre", "day0", "post20", "post60", "edge20", "edge60")}
     res["peak"] = first_cut_after_peak(revs, days, px)
     return res, revs
 
 
+def pooled(all_revs, n_codes):
+    """모든 종목의 사건을 합친 결과 — 규칙을 만들 때는 이걸 기준으로 봐요 (종목 하나는 표본이 작아요)."""
+    evs = [e for es in all_revs.values() for e in es]
+    res = {"code": "ALL", "name": f"전체 {n_codes}종목 합산", "reports": None, "revisions": len(evs), "by_kind": {}, "clustered": {}}
+    for kind in ("하향", "상향", "유지"):
+        ks = [e for e in evs if e["kind"] == kind]
+        res["by_kind"][kind] = {k: summarize(ks, k) for k in KEYS}
+        # 같은 종목·같은 날·같은 방향은 한 번만
+        seen, cl = set(), []
+        for code, es in all_revs.items():
+            for e in es:
+                if e["kind"] == kind and (code, e["date"]) not in seen:
+                    seen.add((code, e["date"]))
+                    cl.append(e)
+        res["clustered"][kind] = {k: summarize(cl, k) for k in KEYS}
+    # 규칙 후보: 하향이 '고점 대비 많이 빠진 뒤'였는지에 따라 이후가 다른가
+    downs = [e for e in evs if e["kind"] == "하향" and e.get("from_high") is not None]
+    res["rules"] = {
+        "하향, 고점 대비 −30% 넘게 빠진 뒤": {k: summarize([e for e in downs if e["from_high"] <= -30], k) for k in ("edge20", "abs_post20")},
+        "하향, 고점 근처(−15% 이내)": {k: summarize([e for e in downs if e["from_high"] > -15], k) for k in ("edge20", "abs_post20")},
+    }
+    return res
+
+
 # ── 4. 보고서 ────────────────────────────────────────────────────────────
+def pct(s, key="mean"):
+    return "—" if not s else f"{s[key]:+.1f}%"
+
+
 def fmt(s, key="mean"):
     return "—" if not s else f"{s[key]:+.1f}%p"
 
@@ -325,24 +367,33 @@ def report(results, since):
          "모든 수익률은 **코스피 대비(%p)**. '전 60일'은 발표 전날까지 60거래일, '후 20·60일'은 발표일 종가부터.", "",
          "읽는 법: 하향 전 60일이 크게 마이너스이고 후 20·60일이 0 근처면 **후행**(이미 빠진 뒤에 내림). "
          "후 20·60일도 같은 방향으로 뚜렷하면 **정보도 있음**.", "",
+         "'절대'는 코스피를 빼지 않은 종목 자체 수익률이에요(코스피의 큰 몫인 대형주는 코스피 대비로 보면 하락이 가려져요). "
+         "'1년 고점 대비'는 발표일 주가가 1년 고점에서 얼마나 내려와 있었나(중앙값)예요.", "",
          "'고유'는 발표 전 60일이 비슷하게 움직였던(±5%p) **아무 날**의 이후 수익률을 뺀 값이에요. "
          "빠지던 주식은 원래 더 빠지기도(모멘텀) 하니까, 그 몫을 덜어내야 목표가 수정 자체의 정보만 남아요.", ""]
     for r in results:
-        L += [f"## {r['name']} ({r['code']}) — 리포트 {r['reports']}건, 직전 대비 비교 {r['revisions']}건", "",
-              "| 구분 | 건수 | 전 60일 | 발표 당일 | 후 20일 | 후 60일 | 후 20일 고유 | 후 60일 고유 | 목표가 괴리 |",
-              "|---|---|---|---|---|---|---|---|---|"]
+        head = (f"## {r['name']} — 직전 대비 비교 {r['revisions']}건 (규칙은 이 표를 기준으로)" if r["code"] == "ALL" else
+                f"## {r['name']} ({r['code']}) — 리포트 {r['reports']}건, 직전 대비 비교 {r['revisions']}건")
+        L += [head, "",
+              "| 구분 | 건수 | 전 60일 | 발표 당일 | 후 20일 | 후 60일 | 후 20일 고유 | 후 60일 고유 | 절대 전 60일 | 절대 후 20일 | 1년 고점 대비 | 목표가 괴리 |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for kind in ("하향", "상향", "유지"):
             b = r["by_kind"][kind]
             n = (b["pre"] or b["day0"] or {}).get("n", 0)
             gap = "—" if not b["gap"] else "+%.0f%%" % b["gap"]["median"]
             L.append(f"| {kind} | {n} | {fmt(b['pre'])} | {fmt(b['day0'])} | {fmt(b['post20'])} | {fmt(b['post60'])} | "
-                     f"{fmt(b['edge20'])} | {fmt(b['edge60'])} | {gap} |")
+                     f"{fmt(b['edge20'])} | {fmt(b['edge60'])} | {pct(b['abs_pre'])} | {pct(b['abs_post20'])} | "
+                     f"{pct(b['from_high'], 'median')} | {gap} |")
         L += ["", "같은 날 같은 방향은 한 번만 센 결과 (여러 증권사가 몰려 바꾼 날을 겹쳐 세지 않게):", "",
               "| 구분 | 사건 수 | 전 60일 | 발표 당일 | 후 20일 | 후 60일 | 후 20일 고유 |", "|---|---|---|---|---|---|---|"]
         for kind in ("하향", "상향"):
             c = r["clustered"][kind]
             n = (c["pre"] or c["day0"] or {}).get("n", 0)
             L.append(f"| {kind} | {n} | {fmt(c['pre'])} | {fmt(c['day0'])} | {fmt(c['post20'])} | {fmt(c['post60'])} | {fmt(c['edge20'])} |")
+        for name, rr in (r.get("rules") or {}).items():
+            e, a = rr["edge20"], rr["abs_post20"]
+            L.append(f"- 규칙 후보 · {name}: {e['n'] if e else 0}건, 후 20일 고유 {fmt(e)}, 절대 후 20일 {pct(a)} "
+                     f"(절대 하락 비율 {a['neg_pct'] if a else '—'}%)")
         p = r.get("peak") or {}
         if p:
             L += ["", f"고점 {p['peak'][:4]}-{p['peak'][4:6]}-{p['peak'][6:]} ({p['peak_px']:,.0f}원) 전 6개월: "
@@ -371,6 +422,17 @@ def report(results, since):
 
 def main():
     codes = (os.environ.get("CODES") or "005930:삼성전자,000660:SK하이닉스").split(",")
+    if codes[0].strip().upper().startswith("TOP"):          # TOP20 → 코스피 시가총액 상위 20 (우선주 제외)
+        from pykrx import stock
+        n = int(codes[0].strip()[3:] or TOP_N)
+        for back in range(10):
+            d = (datetime.now(KST) - timedelta(days=back)).strftime("%Y%m%d")
+            cap = stock.get_market_cap(d, market="KOSPI")
+            if len(cap) and cap["시가총액"].sum() > 0:
+                break
+        top = [t for t in cap.sort_values("시가총액", ascending=False).index if t.endswith("0")][:n]
+        codes = [f"{t}:{stock.get_market_ticker_name(t)}" for t in top]
+        print("대상:", ", ".join(codes))
     years = float(os.environ.get("YEARS") or 3)
     now = datetime.now(KST)
     since = (now - timedelta(days=int(years * 365))).strftime("%Y%m%d")
@@ -390,9 +452,10 @@ def main():
         days, px, kx = prices(code, start, now.strftime("%Y%m%d"))
         res, revs = analyze(code, name or code, reports, days, px, kx)
         results.append(res)
-        all_revs[code] = [{k: e.get(k) for k in ("date", "broker", "prev_tp", "tp", "chg", "kind", "pre", "day0",
-                                                  "post20", "post60", "gap")} for e in revs]
+        all_revs[code] = [{k: e.get(k) for k in ("date", "broker", "prev_tp", "tp", "chg", "kind") + KEYS} for e in revs]
         print(json.dumps(res["by_kind"]["하향"], ensure_ascii=False))
+    if results:
+        results.insert(0, pooled(all_revs, len(results)))
     if not results:
         print("분석할 리포트가 없어요 — 위 로그의 '목록을 못 읽었어요' 앞부분을 확인해 주세요")
         return
