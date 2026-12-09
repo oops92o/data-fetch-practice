@@ -319,6 +319,15 @@
   .fut-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:8px;}
   .fut-grid .idx .v{font-size:16px;}
   .fut-line{font-size:13px; padding:4px 0;}
+  /* 읽는 순서 ①~④: 배경으로 강조 */
+  .step{background:#fff7e6; border-radius:8px; position:relative;}
+  .fut-line.step{padding:6px 8px 6px 30px; margin:4px 0;}
+  .idx.step{outline:2px solid #f0c36d;}
+  .step-n{display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%;
+          background:#d97706; color:#fff; font-size:11px; font-weight:700; margin-right:4px; vertical-align:1px;}
+  .fut-line.step > .step-n{position:absolute; left:7px; top:7px;}
+  .fut-steps{font-size:12px; color:var(--sub); margin:0 0 6px;}
+  .fut-tbl.step{padding:6px 8px; margin:6px 0;}
   .fut-row{display:grid; grid-template-columns:44px 1fr 1fr 74px; gap:6px; font-size:12.5px;
            padding:6px 0; border-top:1px solid var(--line); align-items:center; font-variant-numeric:tabular-nums;}
   .fut-row.head{color:var(--sub); font-size:11.5px;}
@@ -2407,59 +2416,85 @@ fetch("futures.json?t=" + Date.now())
     const card = document.getElementById("futCard");
     const sm = d.summary;
     const last = d.days[d.days.length - 1];
+    // 외국인 방향과 지수가 엇갈린 날은 제목 풀이를 바꿔요 (12/8: 외국인 동시 매도인데 코스피 +2%)
+    let meaning = sm.meaning;
+    const kc = last.kospi_chg;
+    if(kc !== undefined && kc !== null){
+      if(sm.quad === "both_sell" && kc >= 0.5)
+        meaning = "그런데 코스피는 " + signed(kc) + " 올랐어요 — 오른 힘은 외국인 밖(기관·개인)이에요. 외국인 매도가 이어지면 받침이 약한 상승일 수 있어요";
+      else if(sm.quad === "both_buy" && kc <= -0.5)
+        meaning = "그런데 코스피는 " + signed(kc) + " 내렸어요 — 외국인 매수보다 다른 쪽 매도가 컸어요. 외국인 매수가 이어지면 하락이 오래가지 않을 수 있어요";
+    }
     card.append(el("div", "fut-head " + FUT_CLS[sm.quad], sm.label),
-                el("div", "fut-mean", sm.meaning));
+                el("div", "fut-mean", meaning));
+    const stepN = n => el("span", "step-n", String(n));
+    const steps = el("div", "fut-steps");
+    steps.append("읽는 순서 ", stepN(1), "오늘 현물 → ", stepN(2), "날짜별 표(며칠째?) → ", stepN(3), "어제 선물 베팅이 현물로 이어졌나 → ", stepN(4), "합산 노출. ",
+                 "①~③이 며칠 '매수'로 이어지면 본격적인 상승 베팅으로 볼 수 있어요.");
+    card.appendChild(steps);
+    let exEl = null, followEl = null;          // ③·④는 표 뒤로 옮겨 읽는 순서대로 놓아요
 
     const grid = el("div", "fut-grid");
     [["오늘 현물", last.spot_foreign], ["오늘 선물", last.fut_foreign],
      ["5일 현물", sm.spot_5d], ["5일 선물", sm.fut_5d]].forEach(([k, v]) => {
       const box = el("div", "idx");
-      box.append(el("div", "k", k), el("div", "v " + cls(v || 0), eokText(v)));
+      const kEl = el("div", "k", k);
+      if(k === "오늘 현물"){ box.classList.add("step"); kEl.prepend(stepN(1)); }
+      box.append(kEl, el("div", "v " + cls(v || 0), eokText(v)));
       grid.appendChild(box);
     });
     card.appendChild(grid);
     // 합산 노출: 현물을 팔아도 선물을 샀으면 코스피 전체에 대한 노출은 그대로일 수 있어요
     if(last.spot_foreign !== null && last.spot_foreign !== undefined && last.fut_foreign !== null && last.fut_foreign !== undefined){
       const tot = last.spot_foreign + last.fut_foreign;
-      const ex = el("div", "fut-line");
+      const ex = el("div", "fut-line step");
+      ex.appendChild(stepN(4));
       ex.append("합산 노출 " + mdText(last.date) + ": 현물 " + eokText(last.spot_foreign) + " + 선물 " + eokText(last.fut_foreign) + " = ");
       ex.appendChild(el("b", cls(tot), eokText(tot)));
       ex.appendChild(tagEl("calc"));
       if(last.spot_foreign * last.fut_foreign < 0 && Math.abs(last.spot_foreign) >= 5000 && Math.abs(last.fut_foreign) >= 5000)
         ex.appendChild(el("div", "note", "현물과 선물이 반대로 크게 움직였어요. 현물만 보면 '투매'처럼 보여도 지수 전체 노출은 덜 줄었을 수 있어요. " +
           "다만 선물은 하룻밤에도 정리할 수 있어서, 오래 가는 신호로는 현물이 더 무거워요."));
-      card.appendChild(ex);
+      card.appendChild(ex); exEl = ex;
     }
     const nxtBox = el("div");          // NXT 포함 추정은 nxt.json이 오면 여기에 채워요
     card.appendChild(nxtBox);
     getJSON("nxt.json").then(n => drawNxt(nxtBox, n, d.days)).catch(() => {});
 
-    if(sm.fut_streak){
-      const n = Math.abs(sm.fut_streak);
-      card.appendChild(el("div", "fut-line",
-        "선물 " + (sm.fut_streak > 0 ? "순매수" : "순매도") + " " + n + "일째"));
-    }
     if(sm.follow){
       const t = {followed:["현물도 따라 샀어요 → 반등 베팅이었을 가능성↑", "buy"],
                  not_yet:["현물은 아직 중립이에요 → 더 지켜봐야 해요", ""],
                  failed:["현물은 계속 팔았어요 → 하루짜리 베팅·헤지 정리였을 가능성↑", "sell"]}[sm.follow.result];
-      const line = el("div", "fut-line");
+      const line = el("div", "fut-line step");
+      line.appendChild(stepN(3));
       line.append("어제(" + prettyDate(sm.follow.prev_date).slice(5) + ") 선물 베팅 → 오늘 현물: ");
       line.appendChild(el("b", t[1], t[0]));
-      card.appendChild(line);
+      card.appendChild(line); followEl = line;
     }
 
+    // ② 날짜별 표 + 현물 며칠째
+    const tbl = el("div", "fut-tbl step");
+    const sp = d.days.map(r => r.spot_foreign).filter(v => v !== null && v !== undefined);
+    let run = 0;
+    for(let i = sp.length - 1; i >= 0 && sp[i] && Math.sign(sp[i]) === Math.sign(sp[sp.length - 1]); i--) run++;
+    const cap = el("div", "fut-line");
+    cap.append(stepN(2), "현물 ");
+    if(sp.length && sp[sp.length - 1]) cap.appendChild(el("b", cls(sp[sp.length - 1]), (sp[sp.length - 1] > 0 ? "순매수" : "순매도") + " " + run + "일째"));
+    cap.append(" · 선물 " + (sm.fut_streak ? (sm.fut_streak > 0 ? "순매수 " : "순매도 ") + Math.abs(sm.fut_streak) + "일째" : "—"));
+    tbl.appendChild(cap);
+    card.appendChild(tbl);
     const head = el("div", "fut-row head");
     head.append(el("div", "", "날짜"), el("div", "", "현물"), el("div", "", "선물"), el("div", "", "모양"));
-    card.appendChild(head);
+    tbl.appendChild(head);
     d.days.slice(-5).reverse().forEach(r => {
       const row = el("div", "fut-row");
       row.append(el("div", "", prettyDate(r.date).slice(5)),
                  el("div", "amt " + cls(r.spot_foreign || 0), eokText(r.spot_foreign)),
                  el("div", "amt " + cls(r.fut_foreign || 0), eokText(r.fut_foreign)),
                  el("div", FUT_CLS[r.quad], FUT_SHORT[r.quad] || r.label));
-      card.appendChild(row);
+      tbl.appendChild(row);
     });
+    [followEl, exEl, nxtBox].forEach(n => { if(n) card.appendChild(n); });   // ① 칸 → ② 표 → ③ → ④ → NXT 순서
     card.appendChild(el("p", "note", "기준일 " + prettyDate(d.date) + " · " + d.product + " · 단위 억 원"));
     document.getElementById("futArea").hidden = false;
   })
