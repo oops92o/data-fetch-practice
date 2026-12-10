@@ -15,6 +15,8 @@ futures.json 의 expiry 칸을 채우고, 채점 기록은 expiry_log.json 에 �
 """
 import json
 import os
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta
 
 EXP_DAYS = 20          # 만기 전 며칠 누적을 볼지
@@ -102,6 +104,11 @@ def build(fut, nxt, hedge, log):
         r = next(x for x in rows if x["date"] == d)
         entry = {"date": d, "setup": st, "arb": arb.get(d), "spot": r.get("spot_foreign"),
                  "kospi_chg": r.get("kospi_chg"), "result": grade((st or {}).get("expect"), arb.get(d))}
+        old = next((x for x in log if x["date"] == d), {})
+        if old.get("notified") and old.get("result") == entry["result"]:
+            entry["notified"] = True                # 같은 결과로 다시 채점해도 알림은 한 번만
+        if "next" in old:
+            entry["next"] = old["next"]
         log = [x for x in log if x["date"] != d] + [entry]
 
     # 만기 다음 날: 만기일 등락을 지켰나
@@ -128,12 +135,44 @@ def build(fut, nxt, hedge, log):
     return out, log
 
 
+def send_grade(e, record):
+    """저녁 요약은 차익 숫자(20:10 뒤)보다 먼저 나가서, 채점이 끝나면 이 한 줄을 따로 보내요. 한 번만."""
+    token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    st = e.get("setup") or {}
+    word = {"buy": "장 마감 차익 프로그램 매수", "sell": "장 마감 차익 프로그램 매도"}.get(st.get("expect"))
+    if not word or e.get("result") is None or e.get("notified"):
+        return False
+    mark = {"hit": "✅ 맞음", "miss": "❌ 반대", "flat": "△ 중립"}[e["result"]]
+    eok = lambda v: f"{v:+,.0f}억".replace("+", "+").replace("-", "−")
+    d = e["date"]
+    text = (f"<b>📅 동시만기 채점 · {int(d[4:6])}/{int(d[6:])}</b>\n"
+            f"예상 '{word}' → 실제 차익 프로그램 {eok(e['arb'])} {mark}"
+            + (f" (누적 {record['hit']}/{record['n']})" if record.get("n") else "")
+            + (f"\n외국인 현물 {eok(e['spot'])} — 청산 매수가 다른 매도에 묻히면 외국인 합계는 반대로 보일 수 있어요" if e.get("spot") is not None and e["spot"] * e["arb"] < 0 else "")
+            + "\n내일은 만기일 등락을 지켰는지 봐요")
+    print(text)
+    if os.getenv("DRY_RUN") or not token or not chat:
+        print("(텔레그램 시크릿이 없어 보내지 않았어요)")
+        return False
+    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML"}).encode()
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=30) as r:
+        ok = json.load(r).get("ok")
+    return bool(ok)
+
+
 def main():
     fut = load("futures.json")
     if not fut:
         print("futures.json 이 없어요")
         return
     block, log = build(fut, load("nxt.json"), load("hedge_history.json"), load(LOG, []) or [])
+    if log and block:
+        try:
+            if send_grade(log[-1], block.get("record") or {}):
+                log[-1]["notified"] = True
+                block["notified"] = True
+        except Exception as e:
+            print("  채점 알림 실패(다음 실행에서 다시):", e)
     fut["expiry"] = block
     with open("futures.json", "w", encoding="utf-8") as f:
         json.dump(fut, f, ensure_ascii=False, indent=1)
