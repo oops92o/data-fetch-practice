@@ -10,9 +10,10 @@
    "kind": "sell_arb",
    "expect": "buy"
   },
-  "arb": null,
-  "spot": -4539.6,
+  "arb": 9606.5,
+  "spot": -5501.3,
   "kospi_chg": 1.71,
-  "result": null
+  "result": "hit",
+  "notified": true
  }
 ]

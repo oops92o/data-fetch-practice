@@ -12,7 +12,7 @@
   "meaning": "하락 쪽 확신이 커요",
   "fut_streak": -3,
   "fut_5d": 5299.4,
-  "spot_5d": -40294.3,
+  "spot_5d": -41256.0,
   "follow": null
  },
  "days": [
@@ -202,17 +202,17 @@
    "fut_foreign_qty": -1672,
    "fut_inst": 3421.3,
    "fut_indiv": -15.7,
-   "spot_foreign": -4539.6,
-   "spot_inst": 1457.7,
-   "spot_indiv": -6457.2,
+   "spot_foreign": -5501.3,
+   "spot_inst": 1007.6,
+   "spot_indiv": -5042.7,
    "quad": "both_sell",
    "label": "현물·선물 동시 매도",
    "big": {
-    "삼성전자": 471.0,
-    "삼성전자우": -450.7,
-    "SK하이닉스": -4412.9
+    "삼성전자": 507.1,
+    "삼성전자우": -442.8,
+    "SK하이닉스": -5190.1
    },
-   "spot_foreign_ex": -147.0,
+   "spot_foreign_ex": -375.5,
    "vkospi": 47.09,
    "kospi_chg": 1.71
   }
@@ -521,7 +521,7 @@
   "end": "20261210",
   "level": 0.96,
   "daily20": {
-   "r": 0.8,
+   "r": 0.79,
    "hit": 75,
    "n": 20
   },
@@ -557,13 +557,14 @@
    "kind": "sell_arb",
    "expect": "buy"
   },
-  "arb": null,
-  "spot": -4539.6,
+  "arb": 9606.5,
+  "spot": -5501.3,
   "kospi_chg": 1.71,
-  "result": null,
+  "result": "hit",
   "record": {
-   "n": 0,
-   "hit": 0
-  }
+   "n": 1,
+   "hit": 1
+  },
+  "notified": true
  }
 }
