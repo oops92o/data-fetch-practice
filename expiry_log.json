@@ -1,0 +1,18 @@
+[
+ {
+  "date": "20261210",
+  "setup": {
+   "from": "20261112",
+   "to": "20261209",
+   "n": 20,
+   "fut": 23808,
+   "spot": -28347,
+   "kind": "sell_arb",
+   "expect": "buy"
+  },
+  "arb": null,
+  "spot": -4544.2,
+  "kospi_chg": 1.71,
+  "result": null
+ }
+]
