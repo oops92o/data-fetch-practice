@@ -97,6 +97,9 @@ jobs:
       - name: 동시만기 체크 (외국인 반대 누적 → 만기일 차익 프로그램 채점)
         if: always()
         continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python expiry.py
 
       - name: 어제 급등주, 오늘은? (종목 단위 급등 다음 날 추적)
