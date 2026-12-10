@@ -94,6 +94,20 @@ jobs:
           done
           exit 1
 
+      - name: 동시만기 체크 (외국인 반대 누적 → 만기일 차익 프로그램 채점)
+        if: always()
+        continue-on-error: true
+        run: python expiry.py
+
+      - name: 어제 급등주, 오늘은? (종목 단위 급등 다음 날 추적)
+        if: always()
+        continue-on-error: true
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+        timeout-minutes: 15
+        run: python fetch_spikes.py
+
       - name: 수급 포착 (대차 + 연기금·외국인 겹쳐 보기)
         if: always()
         run: python signals.py
@@ -118,7 +132,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          for f in lending.json lending_history.json signals.json futures.json hedge.json hedge_history.json expiry_log.json lookup.json signal_log.json nxt.json vkospi_longrun.json; do
+          for f in lending.json lending_history.json signals.json futures.json hedge.json hedge_history.json expiry_log.json spikes.json spike_log.json lookup.json signal_log.json nxt.json vkospi_longrun.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git commit -m "대차잔고 업데이트" || echo "변경 없음"

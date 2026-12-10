@@ -76,6 +76,28 @@ def spot_by_day(days):
     return out
 
 
+BIG = {"005930": "삼성전자", "005935": "삼성전자우", "000660": "SK하이닉스"}
+
+
+def big_foreign(days):
+    """날짜별 대형 반도체 3종목 외국인 순매수(억): {"20261210": {"SK하이닉스": -4275.0, ...}}
+    '순수외인' = 외국인 현물 − 이 3종목. 외국인 숫자가 한두 종목에 쏠렸는지 봐요 (풀다 카드의 '순수외인'과 같은 생각).
+    실패해도 나머지는 살아 있게 빈 값을 돌려줘요."""
+    from pykrx import stock
+
+    out = {}
+    for code, name in BIG.items():
+        try:
+            df = stock.get_market_trading_value_by_date(days[0], days[-1], code)
+            for idx, row in df.iterrows():
+                out.setdefault(idx.strftime("%Y%m%d"), {})[name] = round(row.get("외국인합계", 0) / EOK, 1)
+        except Exception as e:
+            print(f"  {name} 외국인 수급 실패(순수외인 생략):", e)
+            return {}
+        time.sleep(0.3)
+    return out
+
+
 def last_closed_day():
     """수급 확정치가 나오는 저녁 6시(한국시간) 전이면 오늘은 '아직 진행 중'으로 보고 빼요.
     GitHub 예약 실행이 늦어져 장중에 돌면, 반쪽짜리 오늘 숫자가 들어가는 걸 막으려는 거예요."""
@@ -184,104 +206,6 @@ def quad(spot, fut):
     if key in QUAD:
         return QUAD[key]
     return ("mixed", "뚜렷하지 않음", "한쪽이 중립 범위 안이라 방향을 말하기 어려워요")
-
-
-# ── 3-2. 동시만기 체크 ──────────────────────────────────────────────
-# 외국인이 한 달 동안 '현물 매도 + 선물 매수'를 쌓았다면, 그중 일부는 차익거래(매도차익) 포지션일 수 있어요.
-# 만기일에 이걸 청산하면 선물은 저절로 정산되고, 판 현물을 다시 사야 해서 장 마감 무렵 현물 매수가 나와요.
-# 반대('현물 매수 + 선물 매도' 누적 = 매수차익)면 만기일에 현물 매도가 나와요.
-# 다만 이 누적이 정말 차익 포지션인지는 자료로 알 수 없고, 다음 월물로 넘기면(롤오버) 청산이 안 나와요.
-# 그래서 '가능성' 한 줄로만 띄우고, 만기일 외국인 현물이 실제로 그쪽이었는지 채점해 쌓아요.
-EXP_DAYS = 20          # 만기 전 며칠 누적을 볼지
-EXP_MIN = 5000         # 선물·현물 누적이 각각 ±이 금액(억)을 넘어야 '차익형'으로 봐요
-EXP_LOG = "expiry_log.json"
-
-
-def expiry_day(year, month):
-    """코스피200 선물 만기일 = 그 달 둘째 목요일."""
-    d = datetime(year, month, 1)
-    d += timedelta(days=(3 - d.weekday()) % 7 + 7)
-    return d.strftime("%Y%m%d")
-
-
-def next_quarter_expiry(after):
-    """after(YYYYMMDD) 이후(같은 날 포함) 가장 가까운 분기 만기일(3·6·9·12월)."""
-    y = int(after[:4])
-    for yy in (y, y + 1):
-        for m in (3, 6, 9, 12):
-            e = expiry_day(yy, m)
-            if e >= after:
-                return e
-    return None
-
-
-def bdays_between(a, b):
-    """a 다음 날부터 b까지 평일 수 (휴장일은 모르니 평일로만 셈)."""
-    da, db = datetime.strptime(a, "%Y%m%d"), datetime.strptime(b, "%Y%m%d")
-    n, d = 0, da
-    while d < db:
-        d += timedelta(days=1)
-        n += d.weekday() < 5
-    return n
-
-
-def exp_setup(hist, upto):
-    """upto(포함)까지 EXP_DAYS 거래일의 외국인 선물·현물 누적과 모양."""
-    keys = [k for k in sorted(hist) if k <= upto][-EXP_DAYS:]
-    fut = round(sum((hist[k].get("fut_eok") or 0) for k in keys))
-    spot = round(sum((hist[k].get("spot_foreign") or 0) for k in keys))
-    if fut >= EXP_MIN and spot <= -EXP_MIN:
-        kind, expect = "sell_arb", "buy"
-    elif fut <= -EXP_MIN and spot >= EXP_MIN:
-        kind, expect = "buy_arb", "sell"
-    else:
-        kind, expect = "none", None
-    return {"from": keys[0] if keys else None, "to": upto, "n": len(keys), "fut": fut, "spot": spot,
-            "kind": kind, "expect": expect}
-
-
-def expiry_block(rows):
-    """만기 전날엔 미리보기, 만기일엔 채점, 만기 뒤 5거래일까지는 지난 결과를 보여줘요."""
-    try:
-        hist = {}
-        if os.path.exists("hedge_history.json"):
-            with open("hedge_history.json", encoding="utf-8") as f:
-                hist = json.load(f).get("days", {})
-        for r in rows:                         # 오늘 막 받은 날도 넣어요 (hedge 는 이 스크립트 뒤에 돌아요)
-            hist[r["date"]] = {**hist.get(r["date"], {}), "fut_eok": r["fut_foreign"], "spot_foreign": r["spot_foreign"]}
-        log = []
-        if os.path.exists(EXP_LOG):
-            with open(EXP_LOG, encoding="utf-8") as f:
-                log = json.load(f)
-        today = rows[-1]["date"]
-        exp = next_quarter_expiry(today)
-        out = {"settings": {"days": EXP_DAYS, "min": EXP_MIN}}
-        if exp == today:
-            prev = [k for k in sorted(hist) if k < today]
-            setup = exp_setup(hist, prev[-1]) if prev else None
-            spot = rows[-1]["spot_foreign"]
-            res = None
-            if setup and setup["expect"] and spot is not None:
-                want = 1 if setup["expect"] == "buy" else -1
-                sd = side(spot, SPOT_FLAT)
-                res = "hit" if sd == want else ("miss" if sd == -want else "flat")
-            entry = {"date": today, "setup": setup, "spot": spot, "kospi_chg": rows[-1].get("kospi_chg"), "result": res}
-            log = [x for x in log if x["date"] != today] + [entry]
-            with open(EXP_LOG, "w", encoding="utf-8") as f:
-                json.dump(log, f, ensure_ascii=False, indent=1)
-            out.update({"mode": "today", **entry})
-        elif exp and bdays_between(today, exp) == 1:
-            out.update({"mode": "tomorrow", "date": exp, "setup": exp_setup(hist, today)})
-        elif log and bdays_between(log[-1]["date"], today) <= 5:
-            out.update({"mode": "after", **log[-1]})
-        else:
-            return None
-        graded = [x for x in log if x.get("result") in ("hit", "miss", "flat")]
-        out["record"] = {"n": len(graded), "hit": sum(x["result"] == "hit" for x in graded)}
-        return out
-    except Exception as e:
-        print("  만기 체크 실패(나머지는 그대로 저장):", e)
-        return None
 
 
 # ── 4. 외국인 수급과 코스피는 얼마나 같이 움직이나 ──────────────────────
@@ -496,6 +420,7 @@ def main():
     days = recent_trading_days(DAYS + 1)   # 전날 비교용으로 하루 더
     print("거래일:", days[0], "~", days[-1])
     spot = spot_by_day(days)
+    big = big_foreign(days)
 
     rows = []
     for d in days:
@@ -513,6 +438,10 @@ def main():
             "spot_foreign": s.get("외국인"), "spot_inst": s.get("기관"), "spot_indiv": s.get("개인"),
             "quad": code, "label": label,
         })
+        b = big.get(d)
+        if b and len(b) == len(BIG) and s.get("외국인") is not None:
+            rows[-1]["big"] = b
+            rows[-1]["spot_foreign_ex"] = round(s["외국인"] - sum(b.values()), 1)
         print(f"  {d}: 선물 외국인 {fo.get('eok')}억 / 현물 외국인 {s.get('외국인')}억 → {label}")
         time.sleep(0.5)
 
@@ -554,7 +483,6 @@ def main():
         "vkospi": vkospi_block(rows),
         "corr": corr_block(rows[-1]["date"]),
     }
-    data["expiry"] = expiry_block(rows)     # vkospi_block 이 kospi_chg 를 붙인 뒤에 불러요
     with open("futures.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print("저장 완료:", data["date"], label)

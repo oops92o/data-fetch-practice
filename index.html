@@ -654,6 +654,7 @@
     <div class="th-idx" id="thIdx"></div>
     <div id="thList"></div>
   <div class="rs-cap" id="thSpike" hidden></div>
+  <div class="rs-cap" id="stkSpike" hidden></div>
   </div>
   <p class="note" id="thNote"></p>
   <details class="how">
@@ -1257,6 +1258,34 @@ function renderSpike(sp){
     + "묶음 종목에 공시가 있었던 급등과 없었던 급등을 따로 세요(자기 재료가 있으면 더 이어지나?).";
   box.hidden = false;
 }
+
+// 어제 급등주(+10%·300억), 오늘은? — 종목 단위 (fetch_spikes.py 의 spikes.json)
+function renderStkSpike(sp){
+  const box = document.getElementById("stkSpike");
+  if(!sp || !sp.stats) return;
+  const S = sp.settings, st = sp.stats;
+  box.appendChild(el("b", "", "🚀 어제 급등주, 오늘은? (+" + S.up + "%·" + S.val_eok + "억 넘은 종목, 다음 날 ±" + S.next + "%로 판정)"));
+  const p = sp.prev;
+  if(p && p.summary && p.summary.n){
+    const s = p.summary;
+    const line = el("div", "");
+    line.append(mdText(p.date) + " 급등 " + s.n + "종목 → " + mdText(sp.date) + " 평균 ");
+    line.appendChild(el("b", cls(s.avg), (s.avg > 0 ? "+" : "") + s.avg + "%"));
+    line.append(" · 이어감 " + s["이어감"] + " · 지킴 " + s["지킴"] + " · 되돌림 " + s["되돌림"]);
+    box.appendChild(line);
+    const lst = el("div", "st-w");
+    lst.textContent = p.rows.filter(r => r.next !== null).slice(0, 12).map(r => r.n + " " + (r.next > 0 ? "+" : "") + r.next.toFixed(1) + "%").join(" · ");
+    box.appendChild(lst);
+  }
+  const fmt = (lab, x) => x && x.n ? lab + " " + x.n + "건: 다음 날 평균 " + (x.avg > 0 ? "+" : "") + x.avg + "% · 이어감 " + x.cont_pct + "% · 되돌림 " + x.back_pct + "%" : null;
+  const base = [fmt("누적", st.all), fmt("상한가", st.limit), fmt("상한가 아님", st.nolimit), fmt("거래대금 " + S.big_val_eok + "억+", st.bigval)].filter(Boolean);
+  if(base.length) box.appendChild(el("div", "", base.join(" / ")));
+  if(sp.today && sp.today.length)
+    box.appendChild(el("div", "st-w", "오늘 급등 " + sp.today_n + "종목 → 내일 판정: " + sp.today.slice(0, 10).map(r => r.n + " +" + r.chg.toFixed(1) + "%").join(" · ") + (sp.today_n > 10 ? " …" : "")));
+  box.appendChild(el("div", "note", "기록 " + mdText(sp.since) + "부터 " + sp.days_logged + "거래일. 오른 걸 보고 따라 사기 전에 '보통 다음 날 어땠나'를 먼저 보세요."));
+  box.hidden = false;
+}
+getJSON("spikes.json").then(renderStkSpike).catch(() => {});
 
 function indexFadeText(i){
   return i.name + " 고점 " + signed(i.high) + " → 종가 " + signed(i.d1) + (i.fade >= 0.05 ? " (" + pp(i.fade) + " 반납)" : " (고점 마감)");
@@ -2541,6 +2570,21 @@ fetch("futures.json?t=" + Date.now())
       grid.appendChild(box);
     });
     card.appendChild(grid);
+    // 순수외인: 외국인 현물에서 대형 반도체 3종목(삼성전자·우·SK하이닉스)을 뺀 값
+    if(last.spot_foreign_ex !== undefined && last.big){
+      const bigSum = Object.values(last.big).reduce((a, b) => a + b, 0);
+      const pe = el("div", "fut-line");
+      pe.append("순수외인(삼전·삼전우·닉스 빼고) ");
+      pe.appendChild(el("b", cls(last.spot_foreign_ex), eokText(last.spot_foreign_ex)));
+      pe.append(" · 3종목 " + eokText(bigSum) + " (" + Object.entries(last.big).map(([k, v]) => k.replace("삼성전자우", "삼전우").replace("삼성전자", "삼전").replace("SK하이닉스", "닉스") + " " + eokText(v)).join(" · ") + ")");
+      pe.appendChild(tagEl("calc"));
+      const tot = last.spot_foreign;
+      if(tot && Math.sign(tot) !== Math.sign(last.spot_foreign_ex) && Math.abs(last.spot_foreign_ex) >= 300)
+        pe.appendChild(el("div", "note", "외국인 전체와 순수외인의 방향이 달라요. 오늘 외국인 숫자는 대형 반도체 몇 종목이 만든 거라, 시장 전체에 대한 외국인 태도로 읽으면 착시예요."));
+      else if(tot && Math.abs(bigSum) >= Math.abs(tot) * 0.7 && Math.abs(tot) >= 1000)
+        pe.appendChild(el("div", "note", "외국인 순매매의 대부분이 대형 반도체 3종목에서 나왔어요."));
+      card.appendChild(pe);
+    }
     // 합산 노출: 현물을 팔아도 선물을 샀으면 코스피 전체에 대한 노출은 그대로일 수 있어요
     if(last.spot_foreign !== null && last.spot_foreign !== undefined && last.fut_foreign !== null && last.fut_foreign !== undefined){
       const tot = last.spot_foreign + last.fut_foreign;
@@ -2597,30 +2641,43 @@ fetch("futures.json?t=" + Date.now())
   })
   .catch(() => { /* futures.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
 
-// 동시만기 체크: 외국인 20일 선물·현물 누적이 반대 방향이면 만기일 청산 쪽 현물 흐름을 미리 짚고, 당일 채점해요
+// 동시만기 체크 (expiry.py): 외국인 20일 선물·현물 반대 누적 → 만기일 차익 프로그램 흐름을 미리 짚고 채점해요
 function expiryLine(x){
   const box = el("div", "fut-exp");
   const st = x.setup || {};
   const kindTxt = {sell_arb: "현물 매도 · 선물 매수 누적", buy_arb: "현물 매수 · 선물 매도 누적", none: "뚜렷한 반대 누적 없음"}[st.kind] || "—";
-  const expTxt = st.expect === "buy" ? "장 마감 무렵 외국인 현물 매수(상승 압력)" : st.expect === "sell" ? "장 마감 무렵 외국인 현물 매도(하락 압력)" : null;
+  const expTxt = st.expect === "buy" ? "장 마감 무렵 차익 프로그램 매수(상승 압력)" : st.expect === "sell" ? "장 마감 무렵 차익 프로그램 매도(하락 압력)" : null;
   const sum = "외국인 " + (st.n || EXP_N) + "일 누적 선물 " + eokText(st.fut) + " · 현물 " + eokText(st.spot) + " → " + kindTxt;
   const when = mdText(x.date);
   if(x.mode === "tomorrow"){
     box.appendChild(el("b", "", "📅 내일(" + when + ") 선물·옵션 동시만기"));
     box.appendChild(el("div", "", sum));
-    box.appendChild(el("div", "", expTxt ? "차익거래 포지션이라면 청산하면서 " + expTxt + "이 나올 수 있어요." : "만기 청산으로 한쪽 현물 흐름을 기대할 근거는 약해요."));
+    box.appendChild(el("div", "", expTxt ? "차익거래 포지션이라면 청산하면서 " + expTxt + "가 나올 수 있어요." : "만기 청산으로 한쪽 흐름을 기대할 근거는 약해요."));
   } else {
     box.appendChild(el("b", "", (x.mode === "today" ? "📅 오늘(" : "📅 지난 만기(") + when + ") 동시만기 체크"));
     box.appendChild(el("div", "", sum));
     if(expTxt){
-      const r = {hit: ["✅ 맞음", "buy"], miss: ["❌ 반대", "sell"], flat: ["△ 중립", ""]}[x.result];
       const line = el("div", "");
-      line.append("예상: " + expTxt + " → 실제 외국인 현물 ");
-      line.appendChild(el("b", cls(x.spot || 0), eokText(x.spot)));
-      if(x.kospi_chg !== null && x.kospi_chg !== undefined) line.append(" (코스피 " + signed(x.kospi_chg) + ")");
-      if(r) line.append(" ", el("b", r[1], r[0]));
+      line.append("예상: " + expTxt + " → 실제 차익 프로그램 ");
+      if(x.arb === null || x.arb === undefined) line.append("(20:10 뒤 자료가 들어오면 채점해요)");
+      else {
+        line.appendChild(el("b", cls(x.arb), eokText(x.arb)));
+        const r = {hit: ["✅ 맞음", "buy"], miss: ["❌ 반대", "sell"], flat: ["△ 중립", ""]}[x.result];
+        if(r) line.append(" ", el("b", r[1], r[0]));
+      }
       box.appendChild(line);
+      if(x.spot !== null && x.spot !== undefined)
+        box.appendChild(el("div", "note", "참고: 그날 외국인 현물 " + eokText(x.spot) + (x.kospi_chg != null ? " · 코스피 " + signed(x.kospi_chg) : "") +
+          " — 차익 청산이 나와도 다른 매매에 묻히면 외국인 전체는 반대로 보일 수 있어요."));
     } else box.appendChild(el("div", "", "반대 누적이 없어 채점하지 않았어요."));
+    if(x.next){
+      const n = x.next, kept = n.kept_pct;
+      const t = el("div", "");
+      t.append("다음 날(" + mdText(n.date) + ") 코스피 " + signed(n.kospi_chg) + " → 만기일 등락 중 ");
+      t.appendChild(el("b", kept === null ? "" : (kept >= 50 ? "buy" : "sell"), kept === null ? "—" : kept + "% 유지"));
+      if(kept !== null && kept < 50) t.append(" — 만기일 움직임이 프로그램 덕이었을 가능성↑");
+      box.appendChild(t);
+    }
   }
   const rec = x.record || {};
   box.appendChild(el("div", "note", (rec.n ? "지금까지 " + rec.n + "번 중 " + rec.hit + "번 맞음 · " : "") +

@@ -92,7 +92,7 @@ def treasury_lines(tr, base):
     return out
 
 
-def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None):
+def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=None):
     """(base_date, 보낼 글, 보낼 이유 목록, 자료가 덜 찼는지) 를 돌려줘요."""
     plans = (plan or {}).get("plans") or []
     if not plans:
@@ -131,27 +131,40 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None):
         if nx.get(base) is not None:
             line += f" (NXT 포함 추정: 현물 {eok(sp + nx[base])} · 합산 {eok(sp + nx[base] + fu)})"
         lines.append(line)
+        if fday.get("spot_foreign_ex") is not None and fday.get("big"):
+            bs = sum(fday["big"].values())
+            lines.append(f"  순수외인(삼전·삼전우·닉스 빼고) {eok(fday['spot_foreign_ex'])} · 3종목 {eok(bs)}"
+                         + (" ← 방향이 달라요(대형주 쏠림)" if sp and fday['spot_foreign_ex'] * sp < 0 and abs(fday['spot_foreign_ex']) >= 300 else ""))
         if sp * fu < 0 and abs(sp) >= SPLIT_EOK and abs(fu) >= SPLIT_EOK:
             reasons.append("외국인 엇갈림")
             lines.append("  현물과 선물이 반대라 현물만 보면 오해하기 쉬운 날이에요")
     else:
         stale.append("외국인 선물")
 
-    # ②-2 동시만기 체크 (fetch_futures.py 의 expiry): 전날 미리보기, 당일 채점
+    # ②-2 동시만기 체크 (expiry.py): 전날 미리보기, 당일 채점(차익 프로그램), 다음 날 유지율
     ex = (fut or {}).get("expiry") or {}
     st = ex.get("setup") or {}
-    exp_word = {"buy": "장 마감 무렵 외국인 현물 매수", "sell": "장 마감 무렵 외국인 현물 매도"}.get(st.get("expect"))
-    if fday.get("date") == base and ex.get("mode") in ("tomorrow", "today"):
+    exp_word = {"buy": "장 마감 차익 프로그램 매수", "sell": "장 마감 차익 프로그램 매도"}.get(st.get("expect"))
+    if fday.get("date") == base and ex.get("mode") in ("tomorrow", "today", "after"):
         acc = f"외국인 {st.get('n', 20)}일 누적 선물 {eok(st.get('fut', 0))} · 현물 {eok(st.get('spot', 0))}"
         if ex["mode"] == "tomorrow":
             lines.append(f"<b>📅 내일 동시만기</b> {acc}"
                          + (f" → 차익 포지션이면 {exp_word} 가능성" if exp_word else " → 반대 누적이 뚜렷하지 않아요"))
-        elif exp_word:
-            mark = {"hit": "✅ 맞음", "miss": "❌ 반대", "flat": "△ 중립"}.get(ex.get("result"), "")
+            reasons.append("동시만기")
+        elif ex["mode"] == "today" and exp_word:
             rec = ex.get("record") or {}
-            lines.append(f"<b>📅 동시만기 채점</b> 예상 '{exp_word}' → 실제 외국인 현물 {eok(ex.get('spot') or 0)} {mark}"
-                         + (f" (누적 {rec['hit']}/{rec['n']})" if rec.get("n") else ""))
-        reasons.append("동시만기")
+            if ex.get("arb") is None:
+                lines.append(f"<b>📅 동시만기</b> 예상 '{exp_word}' → 차익 프로그램 숫자가 아직 없어요(20:10 뒤 채점)")
+            else:
+                mark = {"hit": "✅ 맞음", "miss": "❌ 반대", "flat": "△ 중립"}.get(ex.get("result"), "")
+                lines.append(f"<b>📅 동시만기 채점</b> 예상 '{exp_word}' → 실제 차익 {eok(ex['arb'])} {mark}"
+                             + (f" (누적 {rec['hit']}/{rec['n']})" if rec.get("n") else "")
+                             + (f" · 외국인 현물 {eok(ex['spot'])}" if ex.get("spot") is not None else ""))
+            reasons.append("동시만기")
+        elif ex["mode"] == "after" and (ex.get("next") or {}).get("date") == base:
+            n = ex["next"]
+            lines.append(f"• 만기 다음 날: 코스피 {pct(n['kospi_chg'])} → 만기일 등락 중 {n['kept_pct']}% 유지"
+                         + (" (만기일 움직임이 프로그램 덕이었을 가능성↑)" if (n.get("kept_pct") or 0) < 50 else ""))
 
     # ③ 공포·탐욕: 급변일엔 '덜 반영' 표시
     if fg and fg.get("date") == base and abs(d1) >= BIG_MOVE:
@@ -203,6 +216,14 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None):
             lines.append(f"  누적 {sc['n']}건 중 {sc['beat']}건 코스피보다 강함 ({sc['rate']}%, 평균 {pp(sc['avg_rel'])})")
         reasons.append("주목 테마")
 
+    # ④-2b 어제 급등주(종목 단위), 오늘은? (fetch_spikes.py)
+    sk = spikes or {}
+    pv = (sk.get("prev") or {})
+    if sk.get("date") == base and (pv.get("summary") or {}).get("n"):
+        s1, al = pv["summary"], (sk.get("stats") or {}).get("all") or {}
+        lines.append(f"• 🚀 어제 급등 {s1['n']}종목 → 오늘 평균 {pct(s1['avg'])} · 이어감 {s1['이어감']}·지킴 {s1['지킴']}·되돌림 {s1['되돌림']}"
+                     + (f" (누적 {al['n']}건 평균 {pct(al['avg'])}, 되돌림 {al['back_pct']}%)" if al.get("n") else ""))
+
     # ④-3 미 국채 입찰 수요 약함 (fetch_treasury.py 의 treasury.json)
     tl = treasury_lines(treasury, base)
     if tl:
@@ -235,7 +256,8 @@ def main():
     now = datetime.now(KST)
     state = load(STATE) or {"sent": []}
     base, text, reasons, stale = build(load("plan.json"), load("market.json"), load("futures.json"),
-                                       load("fear_greed.json"), load("nxt.json"), now, themes=load("themes.json"), treasury=load("treasury.json"))
+                                       load("fear_greed.json"), load("nxt.json"), now, themes=load("themes.json"), treasury=load("treasury.json"),
+                                       spikes=load("spikes.json"))
     if not base:
         print("plan.json이 없어 건너뛰어요.")
         return
