@@ -327,6 +327,8 @@
           background:#d97706; color:#fff; font-size:11px; font-weight:700; margin-right:4px; vertical-align:1px;}
   .fut-line.step > .step-n{position:absolute; left:7px; top:7px;}
   .fut-steps{font-size:12px; color:var(--sub); margin:0 0 6px;}
+  .fut-exp{font-size:12.5px; margin:6px 0 8px; padding:7px 9px; border-radius:8px; background:rgba(112,72,232,.09); border-left:3px solid #7048e8;}
+  .fut-exp > div{margin-top:2px;} .fut-exp .note{margin-top:4px;}
   .fut-tbl.step{padding:6px 8px; margin:6px 0;}
   .fut-row{display:grid; grid-template-columns:44px 1fr 1fr 74px; gap:6px; font-size:12.5px;
            padding:6px 0; border-top:1px solid var(--line); align-items:center; font-variant-numeric:tabular-nums;}
@@ -2526,6 +2528,7 @@ fetch("futures.json?t=" + Date.now())
     steps.append("읽는 순서 ", stepN(1), "오늘 현물 → ", stepN(2), "날짜별 표(며칠째?) → ", stepN(3), "어제 선물 베팅이 현물로 이어졌나 → ", stepN(4), "합산 노출. ",
                  "①~③이 며칠 '매수'로 이어지면 본격적인 상승 베팅으로 볼 수 있어요.");
     card.appendChild(steps);
+    if(d.expiry) card.appendChild(expiryLine(d.expiry));
     let exEl = null, followEl = null;          // ③·④는 표 뒤로 옮겨 읽는 순서대로 놓아요
 
     const grid = el("div", "fut-grid");
@@ -2593,6 +2596,38 @@ fetch("futures.json?t=" + Date.now())
     document.getElementById("futArea").hidden = false;
   })
   .catch(() => { /* futures.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
+
+// 동시만기 체크: 외국인 20일 선물·현물 누적이 반대 방향이면 만기일 청산 쪽 현물 흐름을 미리 짚고, 당일 채점해요
+function expiryLine(x){
+  const box = el("div", "fut-exp");
+  const st = x.setup || {};
+  const kindTxt = {sell_arb: "현물 매도 · 선물 매수 누적", buy_arb: "현물 매수 · 선물 매도 누적", none: "뚜렷한 반대 누적 없음"}[st.kind] || "—";
+  const expTxt = st.expect === "buy" ? "장 마감 무렵 외국인 현물 매수(상승 압력)" : st.expect === "sell" ? "장 마감 무렵 외국인 현물 매도(하락 압력)" : null;
+  const sum = "외국인 " + (st.n || EXP_N) + "일 누적 선물 " + eokText(st.fut) + " · 현물 " + eokText(st.spot) + " → " + kindTxt;
+  const when = mdText(x.date);
+  if(x.mode === "tomorrow"){
+    box.appendChild(el("b", "", "📅 내일(" + when + ") 선물·옵션 동시만기"));
+    box.appendChild(el("div", "", sum));
+    box.appendChild(el("div", "", expTxt ? "차익거래 포지션이라면 청산하면서 " + expTxt + "이 나올 수 있어요." : "만기 청산으로 한쪽 현물 흐름을 기대할 근거는 약해요."));
+  } else {
+    box.appendChild(el("b", "", (x.mode === "today" ? "📅 오늘(" : "📅 지난 만기(") + when + ") 동시만기 체크"));
+    box.appendChild(el("div", "", sum));
+    if(expTxt){
+      const r = {hit: ["✅ 맞음", "buy"], miss: ["❌ 반대", "sell"], flat: ["△ 중립", ""]}[x.result];
+      const line = el("div", "");
+      line.append("예상: " + expTxt + " → 실제 외국인 현물 ");
+      line.appendChild(el("b", cls(x.spot || 0), eokText(x.spot)));
+      if(x.kospi_chg !== null && x.kospi_chg !== undefined) line.append(" (코스피 " + signed(x.kospi_chg) + ")");
+      if(r) line.append(" ", el("b", r[1], r[0]));
+      box.appendChild(line);
+    } else box.appendChild(el("div", "", "반대 누적이 없어 채점하지 않았어요."));
+  }
+  const rec = x.record || {};
+  box.appendChild(el("div", "note", (rec.n ? "지금까지 " + rec.n + "번 중 " + rec.hit + "번 맞음 · " : "") +
+    "누적이 정말 차익 포지션인지는 알 수 없고, 다음 월물로 넘기면(롤오버) 청산 흐름이 안 나와요. 가능성 한 줄로만 보세요."));
+  return box;
+}
+const EXP_N = 20;
 
 // 외국인 전체(추정) ≈ KRX 외국인 현물 + NXT 프로그램 순매수 (NXT는 투자자별 수급이 없어서 어림해요)
 function drawNxt(box, n, fdays){

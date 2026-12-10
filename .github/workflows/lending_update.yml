@@ -118,7 +118,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          for f in lending.json lending_history.json signals.json futures.json hedge.json hedge_history.json lookup.json signal_log.json nxt.json vkospi_longrun.json; do
+          for f in lending.json lending_history.json signals.json futures.json hedge.json hedge_history.json expiry_log.json lookup.json signal_log.json nxt.json vkospi_longrun.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git commit -m "대차잔고 업데이트" || echo "변경 없음"
