@@ -137,6 +137,22 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None):
     else:
         stale.append("외국인 선물")
 
+    # ②-2 동시만기 체크 (fetch_futures.py 의 expiry): 전날 미리보기, 당일 채점
+    ex = (fut or {}).get("expiry") or {}
+    st = ex.get("setup") or {}
+    exp_word = {"buy": "장 마감 무렵 외국인 현물 매수", "sell": "장 마감 무렵 외국인 현물 매도"}.get(st.get("expect"))
+    if fday.get("date") == base and ex.get("mode") in ("tomorrow", "today"):
+        acc = f"외국인 {st.get('n', 20)}일 누적 선물 {eok(st.get('fut', 0))} · 현물 {eok(st.get('spot', 0))}"
+        if ex["mode"] == "tomorrow":
+            lines.append(f"<b>📅 내일 동시만기</b> {acc}"
+                         + (f" → 차익 포지션이면 {exp_word} 가능성" if exp_word else " → 반대 누적이 뚜렷하지 않아요"))
+        elif exp_word:
+            mark = {"hit": "✅ 맞음", "miss": "❌ 반대", "flat": "△ 중립"}.get(ex.get("result"), "")
+            rec = ex.get("record") or {}
+            lines.append(f"<b>📅 동시만기 채점</b> 예상 '{exp_word}' → 실제 외국인 현물 {eok(ex.get('spot') or 0)} {mark}"
+                         + (f" (누적 {rec['hit']}/{rec['n']})" if rec.get("n") else ""))
+        reasons.append("동시만기")
+
     # ③ 공포·탐욕: 급변일엔 '덜 반영' 표시
     if fg and fg.get("date") == base and abs(d1) >= BIG_MOVE:
         comps = fg.get("components") or []
