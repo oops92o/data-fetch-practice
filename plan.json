@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11 15:50",
+ "updated": "2026-12-11 20:50",
  "plans": [
   {
    "base_date": "20261204",
@@ -337,27 +337,113 @@
    "answer": "pass",
    "base_d1": 1.71,
    "made": "2026-12-10 20:15",
-   "lock_at": "2026-12-11 09:00"
+   "lock_at": "2026-12-11 09:00",
+   "result": {
+    "date": "20261211",
+    "close": 5064.32,
+    "high": 5192.66,
+    "low": 5064.08,
+    "d1": -5.36,
+    "went": "down",
+    "mark": "pass",
+    "events": [
+     "S1 이탈 후 마감도 아래"
+    ]
+   }
+  },
+  {
+   "base_date": "20261211",
+   "base_close": 5064.32,
+   "levels": {
+    "p": 5107.02,
+    "r1": 5149.96,
+    "s1": 5021.38,
+    "low20": 4697.51
+   },
+   "lean": {
+    "up": 3,
+    "down": 5,
+    "side": 0,
+    "reasons": [
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "시장 폭",
+      "text": "넓은 하락 — 오른 종목 17%뿐"
+     },
+     {
+      "side": 1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "대차잔고 2.7조 감소 (12/10)"
+     },
+     {
+      "side": -1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "외국인 현물 2.7조 순매도 (12/11)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "공매도 잔고 709억 증가 (12/9)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "매크로 역풍 5/10점 (중간)"
+     },
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "원/달러 1,324원 · 원화 강세"
+     }
+    ],
+    "skipped": []
+   },
+   "answer": "pass",
+   "base_d1": -5.36,
+   "made": "2026-12-11 20:50",
+   "lock_at": "2026-12-14 09:00"
   }
  ],
  "score": {
-  "scored": 4,
+  "scored": 5,
   "called": 3,
   "hit": 3,
   "rate": 100,
-  "passed": 1,
-  "always_up": 50,
-  "follow": 25
+  "passed": 2,
+  "always_up": 40,
+  "follow": 20
  },
  "levels_stat": {
   "days": 120,
   "inside": 42,
-  "touch_r1": 47,
-  "touch_s1": 50,
-  "r1_fail": 46,
-  "s1_save": 35
+  "touch_r1": 46,
+  "touch_s1": 51,
+  "r1_fail": 47,
+  "s1_save": 34
  },
- "big_move": null,
+ "big_move": {
+  "date": "20261211",
+  "d1": -5.36,
+  "side": "down",
+  "thr": 3.0,
+  "since": "20100104",
+  "n": 89,
+  "up1": 53,
+  "up1_pct": 60,
+  "med1": 0.3,
+  "n5": 89,
+  "up5_pct": 61,
+  "med5": 1.84,
+  "recent_n": 45,
+  "recent_up": 26,
+  "base_up_pct": 53
+ },
  "settings": {
   "min_pts": 2,
   "ratio": 2.0,
