@@ -14,6 +14,12 @@
   "spot": -5501.3,
   "kospi_chg": 1.71,
   "result": "hit",
-  "notified": true
+  "notified": true,
+  "next": {
+   "date": "20261211",
+   "kospi_chg": -5.36,
+   "two_day": -3.74,
+   "kept_pct": -219
+  }
  }
 ]
