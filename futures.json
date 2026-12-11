@@ -561,10 +561,10 @@
   "spot": -5501.3,
   "kospi_chg": 1.71,
   "result": "hit",
+  "notified": true,
   "record": {
    "n": 1,
    "hit": 1
-  },
-  "notified": true
+  }
  }
 }
