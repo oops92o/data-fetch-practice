@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10 20:15",
+ "updated": "2026-12-11 13:49",
  "source": "TreasuryDirect",
  "latest": {
   "10": {
@@ -28,29 +28,29 @@
    "yield_chg_bp": -4.3
   },
   "30": {
-   "date": "2026-11-12",
+   "date": "2026-12-10",
    "term": 30,
-   "label": "30-Year",
-   "reopen": false,
-   "high_yield": 5.441,
-   "btc": 2.36,
-   "amount_bn": 25.0,
-   "indirect": 68.11,
-   "direct": 20.5,
-   "dealer": 11.39,
+   "label": "29-Year 11-Month",
+   "reopen": true,
+   "high_yield": 5.3,
+   "btc": 2.57,
+   "amount_bn": 22.0,
+   "indirect": 70.78,
+   "direct": 21.09,
+   "dealer": 8.13,
    "grade": {
     "label": "보통",
-    "score": -1,
+    "score": 1,
     "why": [
-     "응찰률 평균 아래"
+     "응찰률 평균 위"
     ],
     "avg": {
      "btc": 2.44,
-     "indirect": 70.49,
-     "dealer": 9.49
+     "indirect": 70.74,
+     "dealer": 9.45
     }
    },
-   "yield_chg_bp": -17.7
+   "yield_chg_bp": -14.1
   }
  },
  "auctions": {
@@ -682,31 +682,6 @@
   ],
   "30": [
    {
-    "date": "2024-12-12",
-    "term": 30,
-    "label": "29-Year 11-Month",
-    "reopen": true,
-    "high_yield": 4.535,
-    "btc": 2.39,
-    "amount_bn": 22.0,
-    "indirect": 66.53,
-    "direct": 19.1,
-    "dealer": 14.37,
-    "grade": {
-     "label": "보통",
-     "score": -1,
-     "why": [
-      "응찰률 평균 아래"
-     ],
-     "avg": {
-      "btc": 2.44,
-      "indirect": 67.74,
-      "dealer": 14.46
-     }
-    },
-    "yield_chg_bp": -7.3
-   },
-   {
     "date": "2025-01-08",
     "term": 30,
     "label": "29-Year 10-Month",
@@ -1292,17 +1267,35 @@
      }
     },
     "yield_chg_bp": -17.7
+   },
+   {
+    "date": "2026-12-10",
+    "term": 30,
+    "label": "29-Year 11-Month",
+    "reopen": true,
+    "high_yield": 5.3,
+    "btc": 2.57,
+    "amount_bn": 22.0,
+    "indirect": 70.78,
+    "direct": 21.09,
+    "dealer": 8.13,
+    "grade": {
+     "label": "보통",
+     "score": 1,
+     "why": [
+      "응찰률 평균 위"
+     ],
+     "avg": {
+      "btc": 2.44,
+      "indirect": 70.74,
+      "dealer": 9.45
+     }
+    },
+    "yield_chg_bp": -14.1
    }
   ]
  },
- "upcoming": [
-  {
-   "date": "2026-12-10",
-   "term": 30,
-   "label": "29-Year 11-Month",
-   "amount_bn": 22.0
-  }
- ],
+ "upcoming": [],
  "warn": [],
  "settings": {
   "avg_n": 6,
