@@ -96,7 +96,7 @@
     {
       "ticker": "000150",
       "name": "두산",
-      "amount_eok": -74.9
+      "amount_eok": -75.0
     },
     {
       "ticker": "005380",
@@ -119,61 +119,61 @@
       "ticker": "006400",
       "name": "삼성SDI",
       "pension_eok": 309.8,
-      "foreign_eok": 1687.3
+      "foreign_eok": 1678.6
     },
     {
       "ticker": "066570",
       "name": "LG전자",
       "pension_eok": 160.2,
-      "foreign_eok": 897.7
+      "foreign_eok": 893.9
     },
     {
       "ticker": "105560",
       "name": "KB금융",
       "pension_eok": 15.1,
-      "foreign_eok": 330.3
+      "foreign_eok": 332.5
     },
     {
       "ticker": "316140",
       "name": "우리금융지주",
       "pension_eok": 43.3,
-      "foreign_eok": 248.0
+      "foreign_eok": 248.5
     },
     {
       "ticker": "402340",
       "name": "SK스퀘어",
       "pension_eok": 37.6,
-      "foreign_eok": 233.5
+      "foreign_eok": 234.5
     },
     {
       "ticker": "068270",
       "name": "셀트리온",
       "pension_eok": 0.9,
-      "foreign_eok": 255.2
+      "foreign_eok": 255.0
     },
     {
       "ticker": "064400",
       "name": "LG씨엔에스",
       "pension_eok": 148.0,
-      "foreign_eok": 83.4
+      "foreign_eok": 68.3
     },
     {
       "ticker": "053800",
       "name": "안랩",
-      "pension_eok": 0.6,
-      "foreign_eok": 183.9
+      "pension_eok": 0.7,
+      "foreign_eok": 184.3
+    },
+    {
+      "ticker": "277810",
+      "name": "레인보우로보틱스",
+      "pension_eok": 12.8,
+      "foreign_eok": 157.0
     },
     {
       "ticker": "030520",
       "name": "한컴",
       "pension_eok": 3.6,
-      "foreign_eok": 162.8
-    },
-    {
-      "ticker": "010140",
-      "name": "삼성중공업",
-      "pension_eok": 0.9,
-      "foreign_eok": 163.3
+      "foreign_eok": 163.8
     }
   ]
 }
