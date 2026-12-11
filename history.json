@@ -1,154 +1,154 @@
 {
   "version": 2,
-  "date": "20261210",
+  "date": "20261211",
   "investors": {
     "pension": {
       "label": "연기금",
-      "date": "20261210",
+      "date": "20261211",
       "days_collected": 20,
       "today": {
         "buy": [
           {
-            "ticker": "006400",
-            "name": "삼성SDI",
-            "amount_eok": 309.8,
-            "streak_days": 1,
-            "week_eok": 280.4
-          },
-          {
-            "ticker": "066570",
-            "name": "LG전자",
-            "amount_eok": 160.2,
-            "streak_days": 15,
-            "week_eok": 399.5
-          },
-          {
-            "ticker": "064400",
-            "name": "LG씨엔에스",
-            "amount_eok": 148.0,
-            "streak_days": 8,
-            "week_eok": 723.9
-          },
-          {
-            "ticker": "034730",
-            "name": "SK",
-            "amount_eok": 111.9,
-            "streak_days": 5,
-            "week_eok": 557.1
-          },
-          {
-            "ticker": "051910",
-            "name": "LG화학",
-            "amount_eok": 103.4,
-            "streak_days": 3,
-            "week_eok": 321.0
-          },
-          {
-            "ticker": "009150",
-            "name": "삼성전기",
-            "amount_eok": 102.2,
-            "streak_days": 1,
-            "week_eok": -729.5
-          },
-          {
-            "ticker": "353200",
-            "name": "대덕전자",
-            "amount_eok": 90.4,
-            "streak_days": 2,
-            "week_eok": 125.7
-          },
-          {
-            "ticker": "307950",
-            "name": "현대오토에버",
-            "amount_eok": 81.4,
-            "streak_days": 4,
-            "week_eok": 127.8
-          },
-          {
-            "ticker": "373220",
-            "name": "LG에너지솔루션",
-            "amount_eok": 58.7,
-            "streak_days": 3,
-            "week_eok": 126.3
-          },
-          {
-            "ticker": "006260",
-            "name": "LS",
-            "amount_eok": 51.8,
-            "streak_days": 9,
-            "week_eok": 206.3
-          }
-        ],
-        "sell": [
-          {
-            "ticker": "005935",
-            "name": "삼성전자우",
-            "amount_eok": -367.7,
-            "streak_days": 9,
-            "week_eok": -1405.5
-          },
-          {
             "ticker": "000660",
             "name": "SK하이닉스",
-            "amount_eok": -209.2,
-            "streak_days": 4,
-            "week_eok": -1833.3
-          },
-          {
-            "ticker": "035420",
-            "name": "NAVER",
-            "amount_eok": -204.4,
-            "streak_days": 7,
-            "week_eok": -421.0
-          },
-          {
-            "ticker": "028260",
-            "name": "삼성물산",
-            "amount_eok": -187.3,
+            "amount_eok": 396.4,
             "streak_days": 1,
-            "week_eok": 48.9
+            "week_eok": -2443.3
           },
           {
             "ticker": "005930",
             "name": "삼성전자",
-            "amount_eok": -103.1,
-            "streak_days": 2,
-            "week_eok": 1483.4
+            "amount_eok": 274.1,
+            "streak_days": 1,
+            "week_eok": 444.8
           },
           {
-            "ticker": "086790",
-            "name": "하나금융지주",
-            "amount_eok": -79.6,
+            "ticker": "018260",
+            "name": "삼성에스디에스",
+            "amount_eok": 163.7,
             "streak_days": 1,
-            "week_eok": -134.1
+            "week_eok": 706.7
+          },
+          {
+            "ticker": "034730",
+            "name": "SK",
+            "amount_eok": 117.2,
+            "streak_days": 6,
+            "week_eok": 590.6
+          },
+          {
+            "ticker": "012330",
+            "name": "현대모비스",
+            "amount_eok": 112.6,
+            "streak_days": 1,
+            "week_eok": 22.1
+          },
+          {
+            "ticker": "068270",
+            "name": "셀트리온",
+            "amount_eok": 104.5,
+            "streak_days": 3,
+            "week_eok": 82.9
+          },
+          {
+            "ticker": "373220",
+            "name": "LG에너지솔루션",
+            "amount_eok": 102.8,
+            "streak_days": 4,
+            "week_eok": 209.4
+          },
+          {
+            "ticker": "033780",
+            "name": "KT&G",
+            "amount_eok": 101.0,
+            "streak_days": 1,
+            "week_eok": 66.1
+          },
+          {
+            "ticker": "105560",
+            "name": "KB금융",
+            "amount_eok": 86.7,
+            "streak_days": 2,
+            "week_eok": 71.1
+          },
+          {
+            "ticker": "064400",
+            "name": "LG씨엔에스",
+            "amount_eok": 79.4,
+            "streak_days": 9,
+            "week_eok": 597.4
+          }
+        ],
+        "sell": [
+          {
+            "ticker": "009150",
+            "name": "삼성전기",
+            "amount_eok": -242.8,
+            "streak_days": 1,
+            "week_eok": -841.0
           },
           {
             "ticker": "000150",
             "name": "두산",
-            "amount_eok": -74.9,
-            "streak_days": 4,
-            "week_eok": -215.2
+            "amount_eok": -119.7,
+            "streak_days": 5,
+            "week_eok": -354.4
           },
           {
-            "ticker": "005380",
-            "name": "현대차",
-            "amount_eok": -67.0,
-            "streak_days": 4,
-            "week_eok": -148.8
-          },
-          {
-            "ticker": "267260",
-            "name": "HD현대일렉트릭",
-            "amount_eok": -63.1,
+            "ticker": "402340",
+            "name": "SK스퀘어",
+            "amount_eok": -100.7,
             "streak_days": 1,
-            "week_eok": 124.5
+            "week_eok": -617.7
           },
           {
-            "ticker": "000100",
-            "name": "유한양행",
-            "amount_eok": -60.2,
+            "ticker": "007660",
+            "name": "이수페타시스",
+            "amount_eok": -92.3,
             "streak_days": 4,
-            "week_eok": -73.8
+            "week_eok": -118.6
+          },
+          {
+            "ticker": "036930",
+            "name": "주성엔지니어링",
+            "amount_eok": -65.9,
+            "streak_days": 3,
+            "week_eok": -156.2
+          },
+          {
+            "ticker": "035420",
+            "name": "NAVER",
+            "amount_eok": -51.5,
+            "streak_days": 8,
+            "week_eok": -391.4
+          },
+          {
+            "ticker": "356860",
+            "name": "티엘비",
+            "amount_eok": -44.2,
+            "streak_days": 1,
+            "week_eok": -56.0
+          },
+          {
+            "ticker": "001450",
+            "name": "현대해상",
+            "amount_eok": -34.3,
+            "streak_days": 20,
+            "week_eok": -119.8
+          },
+          {
+            "ticker": "131290",
+            "name": "티에스이",
+            "amount_eok": -33.1,
+            "streak_days": 1,
+            "week_eok": -22.5
+          },
+          {
+            "ticker": "222800",
+            "name": "심텍",
+            "amount_eok": -33.0,
+            "streak_days": 2,
+            "week_eok": -82.5
           }
         ]
       },
@@ -157,106 +157,106 @@
           "days": 5,
           "buy": [
             {
-              "ticker": "005930",
-              "name": "삼성전자",
-              "amount_eok": 1483.4
-            },
-            {
-              "ticker": "064400",
-              "name": "LG씨엔에스",
-              "amount_eok": 723.9
+              "ticker": "018260",
+              "name": "삼성에스디에스",
+              "amount_eok": 706.7
             },
             {
               "ticker": "267250",
               "name": "HD현대",
-              "amount_eok": 577.4
+              "amount_eok": 650.4
+            },
+            {
+              "ticker": "064400",
+              "name": "LG씨엔에스",
+              "amount_eok": 597.4
             },
             {
               "ticker": "034730",
               "name": "SK",
-              "amount_eok": 557.1
-            },
-            {
-              "ticker": "018260",
-              "name": "삼성에스디에스",
-              "amount_eok": 547.2
-            },
-            {
-              "ticker": "078930",
-              "name": "GS",
-              "amount_eok": 466.4
+              "amount_eok": 590.6
             },
             {
               "ticker": "003550",
               "name": "LG",
-              "amount_eok": 401.9
+              "amount_eok": 455.0
             },
             {
-              "ticker": "066570",
-              "name": "LG전자",
-              "amount_eok": 399.5
+              "ticker": "005930",
+              "name": "삼성전자",
+              "amount_eok": 444.8
+            },
+            {
+              "ticker": "078930",
+              "name": "GS",
+              "amount_eok": 381.3
+            },
+            {
+              "ticker": "051910",
+              "name": "LG화학",
+              "amount_eok": 372.9
             },
             {
               "ticker": "010130",
               "name": "고려아연",
-              "amount_eok": 388.4
+              "amount_eok": 337.7
             },
             {
-              "ticker": "006800",
-              "name": "미래에셋증권",
-              "amount_eok": 358.9
+              "ticker": "066570",
+              "name": "LG전자",
+              "amount_eok": 298.1
             }
           ],
           "sell": [
             {
               "ticker": "000660",
               "name": "SK하이닉스",
-              "amount_eok": -1833.3
+              "amount_eok": -2443.3
             },
             {
               "ticker": "005935",
               "name": "삼성전자우",
-              "amount_eok": -1405.5
+              "amount_eok": -898.3
             },
             {
               "ticker": "009150",
               "name": "삼성전기",
-              "amount_eok": -729.5
+              "amount_eok": -841.0
+            },
+            {
+              "ticker": "402340",
+              "name": "SK스퀘어",
+              "amount_eok": -617.7
             },
             {
               "ticker": "035420",
               "name": "NAVER",
-              "amount_eok": -421.0
-            },
-            {
-              "ticker": "128940",
-              "name": "한미약품",
-              "amount_eok": -258.8
-            },
-            {
-              "ticker": "068270",
-              "name": "셀트리온",
-              "amount_eok": -258.0
-            },
-            {
-              "ticker": "028050",
-              "name": "삼성E&A",
-              "amount_eok": -250.5
+              "amount_eok": -391.4
             },
             {
               "ticker": "000150",
               "name": "두산",
-              "amount_eok": -215.2
+              "amount_eok": -354.4
             },
             {
-              "ticker": "096770",
-              "name": "SK이노베이션",
-              "amount_eok": -213.0
+              "ticker": "128940",
+              "name": "한미약품",
+              "amount_eok": -256.5
+            },
+            {
+              "ticker": "028050",
+              "name": "삼성E&A",
+              "amount_eok": -239.1
             },
             {
               "ticker": "031210",
               "name": "서울보증보험",
-              "amount_eok": -207.3
+              "amount_eok": -203.4
+            },
+            {
+              "ticker": "096770",
+              "name": "SK이노베이션",
+              "amount_eok": -182.2
             }
           ]
         },
@@ -266,104 +266,104 @@
             {
               "ticker": "005930",
               "name": "삼성전자",
-              "amount_eok": 7815.9
+              "amount_eok": 6866.9
             },
             {
               "ticker": "034730",
               "name": "SK",
-              "amount_eok": 1580.1
-            },
-            {
-              "ticker": "032830",
-              "name": "삼성생명",
-              "amount_eok": 1457.1
+              "amount_eok": 1593.7
             },
             {
               "ticker": "066570",
               "name": "LG전자",
-              "amount_eok": 1429.4
+              "amount_eok": 1474.0
+            },
+            {
+              "ticker": "032830",
+              "name": "삼성생명",
+              "amount_eok": 1353.7
             },
             {
               "ticker": "006800",
               "name": "미래에셋증권",
-              "amount_eok": 1087.9
+              "amount_eok": 1076.3
             },
             {
               "ticker": "039490",
               "name": "키움증권",
-              "amount_eok": 1041.2
-            },
-            {
-              "ticker": "316140",
-              "name": "우리금융지주",
-              "amount_eok": 961.0
+              "amount_eok": 1012.8
             },
             {
               "ticker": "006400",
               "name": "삼성SDI",
-              "amount_eok": 958.3
+              "amount_eok": 965.9
+            },
+            {
+              "ticker": "316140",
+              "name": "우리금융지주",
+              "amount_eok": 865.8
+            },
+            {
+              "ticker": "064400",
+              "name": "LG씨엔에스",
+              "amount_eok": 864.5
             },
             {
               "ticker": "307950",
               "name": "현대오토에버",
-              "amount_eok": 815.5
-            },
-            {
-              "ticker": "010120",
-              "name": "LS ELECTRIC",
-              "amount_eok": 807.7
+              "amount_eok": 863.4
             }
           ],
           "sell": [
             {
               "ticker": "000660",
               "name": "SK하이닉스",
-              "amount_eok": -12057.9
+              "amount_eok": -11037.1
             },
             {
               "ticker": "005935",
               "name": "삼성전자우",
-              "amount_eok": -1601.7
+              "amount_eok": -1444.7
             },
             {
               "ticker": "035420",
               "name": "NAVER",
-              "amount_eok": -1120.4
-            },
-            {
-              "ticker": "096770",
-              "name": "SK이노베이션",
-              "amount_eok": -768.4
+              "amount_eok": -954.3
             },
             {
               "ticker": "028050",
               "name": "삼성E&A",
-              "amount_eok": -671.7
+              "amount_eok": -757.3
+            },
+            {
+              "ticker": "096770",
+              "name": "SK이노베이션",
+              "amount_eok": -744.2
             },
             {
               "ticker": "001450",
               "name": "현대해상",
-              "amount_eok": -564.5
-            },
-            {
-              "ticker": "010950",
-              "name": "S-Oil",
-              "amount_eok": -491.4
+              "amount_eok": -571.6
             },
             {
               "ticker": "196170",
               "name": "알테오젠",
-              "amount_eok": -484.2
+              "amount_eok": -529.5
             },
             {
-              "ticker": "003230",
-              "name": "삼양식품",
-              "amount_eok": -471.2
+              "ticker": "010950",
+              "name": "S-Oil",
+              "amount_eok": -473.7
             },
             {
               "ticker": "105560",
               "name": "KB금융",
-              "amount_eok": -373.4
+              "amount_eok": -423.2
+            },
+            {
+              "ticker": "003230",
+              "name": "삼양식품",
+              "amount_eok": -386.8
             }
           ]
         }
@@ -371,213 +371,220 @@
       "turn": {
         "to_buy": [
           {
-            "ticker": "010950",
-            "name": "S-Oil",
-            "prev_days": 10,
+            "ticker": "114090",
+            "name": "GKL",
+            "prev_days": 12,
             "capped": false,
-            "amount_eok": 5.5
+            "amount_eok": 1.1
           },
           {
-            "ticker": "030520",
-            "name": "한컴",
-            "prev_days": 10,
+            "ticker": "036460",
+            "name": "한국가스공사",
+            "prev_days": 11,
             "capped": false,
-            "amount_eok": 3.6
+            "amount_eok": 2.0
           },
           {
-            "ticker": "004170",
-            "name": "신세계",
-            "prev_days": 6,
+            "ticker": "008930",
+            "name": "한미사이언스",
+            "prev_days": 7,
             "capped": false,
-            "amount_eok": 3.6
+            "amount_eok": 3.1
           },
           {
-            "ticker": "036570",
-            "name": "NC",
+            "ticker": "015760",
+            "name": "한국전력",
             "prev_days": 5,
             "capped": false,
-            "amount_eok": 11.6
+            "amount_eok": 17.1
           },
           {
-            "ticker": "253450",
-            "name": "스튜디오드래곤",
+            "ticker": "180640",
+            "name": "한진칼",
             "prev_days": 5,
             "capped": false,
-            "amount_eok": 1.2
+            "amount_eok": 13.3
+          },
+          {
+            "ticker": "042660",
+            "name": "한화오션",
+            "prev_days": 5,
+            "capped": false,
+            "amount_eok": 12.9
           }
         ],
         "to_sell": [
           {
-            "ticker": "078930",
-            "name": "GS",
-            "prev_days": 9,
+            "ticker": "004800",
+            "name": "효성",
+            "prev_days": 7,
             "capped": false,
-            "amount_eok": -32.7
+            "amount_eok": -5.8
           },
           {
-            "ticker": "028260",
-            "name": "삼성물산",
-            "prev_days": 8,
+            "ticker": "0126Z0",
+            "name": "삼성에피스홀딩스",
+            "prev_days": 6,
             "capped": false,
-            "amount_eok": -187.3
+            "amount_eok": -15.7
           },
           {
-            "ticker": "267260",
-            "name": "HD현대일렉트릭",
+            "ticker": "078350",
+            "name": "한양디지텍",
             "prev_days": 5,
             "capped": false,
-            "amount_eok": -63.1
+            "amount_eok": -11.1
           }
         ]
       }
     },
     "foreign": {
       "label": "외국인",
-      "date": "20261210",
+      "date": "20261211",
       "days_collected": 20,
       "today": {
         "buy": [
           {
-            "ticker": "006400",
-            "name": "삼성SDI",
-            "amount_eok": 1686.8,
+            "ticker": "012450",
+            "name": "한화에어로스페이스",
+            "amount_eok": 299.9,
+            "streak_days": 6,
+            "week_eok": 768.1
+          },
+          {
+            "ticker": "298040",
+            "name": "효성중공업",
+            "amount_eok": 270.9,
             "streak_days": 1,
-            "week_eok": 1947.1
+            "week_eok": 120.9
           },
           {
-            "ticker": "066570",
-            "name": "LG전자",
-            "amount_eok": 897.2,
-            "streak_days": 1,
-            "week_eok": 666.8
+            "ticker": "067310",
+            "name": "하나마이크론",
+            "amount_eok": 241.2,
+            "streak_days": 2,
+            "week_eok": 257.8
           },
           {
-            "ticker": "180640",
-            "name": "한진칼",
-            "amount_eok": 806.8,
-            "streak_days": 1,
-            "week_eok": 742.5
+            "ticker": "000810",
+            "name": "삼성화재",
+            "amount_eok": 232.3,
+            "streak_days": 6,
+            "week_eok": 575.6
           },
           {
-            "ticker": "138040",
-            "name": "메리츠금융지주",
-            "amount_eok": 558.8,
-            "streak_days": 10,
-            "week_eok": 656.8
+            "ticker": "086280",
+            "name": "현대글로비스",
+            "amount_eok": 214.2,
+            "streak_days": 8,
+            "week_eok": 351.1
           },
           {
-            "ticker": "005930",
-            "name": "삼성전자",
-            "amount_eok": 486.7,
-            "streak_days": 1,
-            "week_eok": -6737.9
-          },
-          {
-            "ticker": "196170",
-            "name": "알테오젠",
-            "amount_eok": 365.2,
-            "streak_days": 1,
-            "week_eok": 478.7
-          },
-          {
-            "ticker": "105560",
-            "name": "KB금융",
-            "amount_eok": 330.3,
+            "ticker": "084370",
+            "name": "유진테크",
+            "amount_eok": 207.6,
             "streak_days": 3,
-            "week_eok": 605.2
+            "week_eok": 213.8
           },
           {
-            "ticker": "005830",
-            "name": "DB손해보험",
-            "amount_eok": 296.3,
+            "ticker": "006260",
+            "name": "LS",
+            "amount_eok": 204.6,
             "streak_days": 1,
-            "week_eok": 374.9
+            "week_eok": -244.5
           },
           {
-            "ticker": "358570",
-            "name": "지아이이노베이션",
-            "amount_eok": 284.2,
+            "ticker": "039030",
+            "name": "이오테크닉스",
+            "amount_eok": 173.8,
             "streak_days": 1,
-            "week_eok": 296.3
+            "week_eok": 116.5
           },
           {
-            "ticker": "068270",
-            "name": "셀트리온",
-            "amount_eok": 255.2,
-            "streak_days": 10,
-            "week_eok": 1114.5
+            "ticker": "357780",
+            "name": "솔브레인",
+            "amount_eok": 166.2,
+            "streak_days": 2,
+            "week_eok": 221.9
+          },
+          {
+            "ticker": "089030",
+            "name": "테크윙",
+            "amount_eok": 155.3,
+            "streak_days": 2,
+            "week_eok": 139.2
           }
         ],
         "sell": [
           {
             "ticker": "000660",
             "name": "SK하이닉스",
-            "amount_eok": -4355.7,
-            "streak_days": 6,
-            "week_eok": -27117.3
+            "amount_eok": -9401.0,
+            "streak_days": 7,
+            "week_eok": -29640.0
           },
           {
-            "ticker": "353200",
-            "name": "대덕전자",
-            "amount_eok": -1124.3,
-            "streak_days": 4,
-            "week_eok": -1271.9
-          },
-          {
-            "ticker": "009150",
-            "name": "삼성전기",
-            "amount_eok": -1002.6,
+            "ticker": "005930",
+            "name": "삼성전자",
+            "amount_eok": -9032.4,
             "streak_days": 1,
-            "week_eok": -3484.0
-          },
-          {
-            "ticker": "010170",
-            "name": "대한광통신",
-            "amount_eok": -861.2,
-            "streak_days": 3,
-            "week_eok": -817.3
-          },
-          {
-            "ticker": "042700",
-            "name": "한미반도체",
-            "amount_eok": -548.6,
-            "streak_days": 1,
-            "week_eok": -225.9
-          },
-          {
-            "ticker": "042660",
-            "name": "한화오션",
-            "amount_eok": -498.9,
-            "streak_days": 2,
-            "week_eok": -506.1
-          },
-          {
-            "ticker": "047050",
-            "name": "포스코인터내셔널",
-            "amount_eok": -455.4,
-            "streak_days": 1,
-            "week_eok": -231.6
+            "week_eok": -13152.1
           },
           {
             "ticker": "005935",
             "name": "삼성전자우",
-            "amount_eok": -453.7,
-            "streak_days": 4,
-            "week_eok": -440.0
+            "amount_eok": -2080.0,
+            "streak_days": 5,
+            "week_eok": -3269.6
           },
           {
-            "ticker": "103590",
-            "name": "일진전기",
-            "amount_eok": -438.8,
+            "ticker": "009150",
+            "name": "삼성전기",
+            "amount_eok": -895.4,
+            "streak_days": 2,
+            "week_eok": -3243.8
+          },
+          {
+            "ticker": "267260",
+            "name": "HD현대일렉트릭",
+            "amount_eok": -746.2,
+            "streak_days": 6,
+            "week_eok": -1496.0
+          },
+          {
+            "ticker": "055550",
+            "name": "신한지주",
+            "amount_eok": -630.4,
+            "streak_days": 2,
+            "week_eok": -803.9
+          },
+          {
+            "ticker": "005380",
+            "name": "현대차",
+            "amount_eok": -564.1,
+            "streak_days": 2,
+            "week_eok": -436.5
+          },
+          {
+            "ticker": "353200",
+            "name": "대덕전자",
+            "amount_eok": -395.1,
+            "streak_days": 5,
+            "week_eok": -1719.7
+          },
+          {
+            "ticker": "036930",
+            "name": "주성엔지니어링",
+            "amount_eok": -375.1,
             "streak_days": 1,
-            "week_eok": -371.0
+            "week_eok": -546.9
           },
           {
-            "ticker": "000500",
-            "name": "가온전선",
-            "amount_eok": -429.4,
-            "streak_days": 4,
-            "week_eok": -355.1
+            "ticker": "035420",
+            "name": "NAVER",
+            "amount_eok": -367.3,
+            "streak_days": 1,
+            "week_eok": 175.2
           }
         ]
       },
@@ -588,104 +595,104 @@
             {
               "ticker": "006400",
               "name": "삼성SDI",
-              "amount_eok": 1947.1
-            },
-            {
-              "ticker": "068270",
-              "name": "셀트리온",
-              "amount_eok": 1114.5
-            },
-            {
-              "ticker": "180640",
-              "name": "한진칼",
-              "amount_eok": 742.5
-            },
-            {
-              "ticker": "011200",
-              "name": "HMM",
-              "amount_eok": 675.2
-            },
-            {
-              "ticker": "066570",
-              "name": "LG전자",
-              "amount_eok": 666.8
-            },
-            {
-              "ticker": "138040",
-              "name": "메리츠금융지주",
-              "amount_eok": 656.8
+              "amount_eok": 1556.4
             },
             {
               "ticker": "012450",
               "name": "한화에어로스페이스",
-              "amount_eok": 622.8
+              "amount_eok": 768.1
+            },
+            {
+              "ticker": "180640",
+              "name": "한진칼",
+              "amount_eok": 758.7
+            },
+            {
+              "ticker": "068270",
+              "name": "셀트리온",
+              "amount_eok": 684.7
+            },
+            {
+              "ticker": "138040",
+              "name": "메리츠금융지주",
+              "amount_eok": 607.0
+            },
+            {
+              "ticker": "000810",
+              "name": "삼성화재",
+              "amount_eok": 575.6
+            },
+            {
+              "ticker": "011200",
+              "name": "HMM",
+              "amount_eok": 540.8
+            },
+            {
+              "ticker": "066570",
+              "name": "LG전자",
+              "amount_eok": 480.9
+            },
+            {
+              "ticker": "207940",
+              "name": "삼성바이오로직스",
+              "amount_eok": 467.3
             },
             {
               "ticker": "105560",
               "name": "KB금융",
-              "amount_eok": 605.2
-            },
-            {
-              "ticker": "035420",
-              "name": "NAVER",
-              "amount_eok": 575.9
-            },
-            {
-              "ticker": "196170",
-              "name": "알테오젠",
-              "amount_eok": 478.7
+              "amount_eok": 427.5
             }
           ],
           "sell": [
             {
               "ticker": "000660",
               "name": "SK하이닉스",
-              "amount_eok": -27117.3
+              "amount_eok": -29640.0
             },
             {
               "ticker": "005930",
               "name": "삼성전자",
-              "amount_eok": -6737.9
+              "amount_eok": -13152.1
+            },
+            {
+              "ticker": "005935",
+              "name": "삼성전자우",
+              "amount_eok": -3269.6
             },
             {
               "ticker": "009150",
               "name": "삼성전기",
-              "amount_eok": -3484.0
+              "amount_eok": -3243.8
             },
             {
               "ticker": "353200",
               "name": "대덕전자",
-              "amount_eok": -1271.9
-            },
-            {
-              "ticker": "034730",
-              "name": "SK",
-              "amount_eok": -1136.7
-            },
-            {
-              "ticker": "267250",
-              "name": "HD현대",
-              "amount_eok": -1028.0
-            },
-            {
-              "ticker": "034020",
-              "name": "두산에너빌리티",
-              "amount_eok": -903.0
-            },
-            {
-              "ticker": "003550",
-              "name": "LG",
-              "amount_eok": -885.5
-            },
-            {
-              "ticker": "010170",
-              "name": "대한광통신",
-              "amount_eok": -817.3
+              "amount_eok": -1719.7
             },
             {
               "ticker": "267260",
               "name": "HD현대일렉트릭",
-              "amount_eok": -800.8
+              "amount_eok": -1496.0
+            },
+            {
+              "ticker": "267250",
+              "name": "HD현대",
+              "amount_eok": -1215.6
+            },
+            {
+              "ticker": "034730",
+              "name": "SK",
+              "amount_eok": -1162.6
+            },
+            {
+              "ticker": "010170",
+              "name": "대한광통신",
+              "amount_eok": -1005.7
+            },
+            {
+              "ticker": "003550",
+              "name": "LG",
+              "amount_eok": -907.6
             }
           ]
         },
@@ -695,104 +702,104 @@
             {
               "ticker": "068270",
               "name": "셀트리온",
-              "amount_eok": 2502.0
+              "amount_eok": 2618.1
             },
             {
               "ticker": "006400",
               "name": "삼성SDI",
-              "amount_eok": 1843.0
-            },
-            {
-              "ticker": "180640",
-              "name": "한진칼",
-              "amount_eok": 1545.6
-            },
-            {
-              "ticker": "011200",
-              "name": "HMM",
-              "amount_eok": 1445.2
-            },
-            {
-              "ticker": "196170",
-              "name": "알테오젠",
-              "amount_eok": 1058.2
+              "amount_eok": 1538.2
             },
             {
               "ticker": "298040",
               "name": "효성중공업",
-              "amount_eok": 1037.7
+              "amount_eok": 1366.2
+            },
+            {
+              "ticker": "011200",
+              "name": "HMM",
+              "amount_eok": 1335.0
+            },
+            {
+              "ticker": "180640",
+              "name": "한진칼",
+              "amount_eok": 1313.6
+            },
+            {
+              "ticker": "196170",
+              "name": "알테오젠",
+              "amount_eok": 882.7
+            },
+            {
+              "ticker": "086280",
+              "name": "현대글로비스",
+              "amount_eok": 801.4
             },
             {
               "ticker": "138040",
               "name": "메리츠금융지주",
-              "amount_eok": 870.6
-            },
-            {
-              "ticker": "005830",
-              "name": "DB손해보험",
-              "amount_eok": 852.0
+              "amount_eok": 776.4
             },
             {
               "ticker": "010950",
               "name": "S-Oil",
-              "amount_eok": 816.2
+              "amount_eok": 757.2
             },
             {
               "ticker": "010060",
               "name": "OCI홀딩스",
-              "amount_eok": 750.5
+              "amount_eok": 729.7
             }
           ],
           "sell": [
             {
               "ticker": "000660",
               "name": "SK하이닉스",
-              "amount_eok": -22955.1
+              "amount_eok": -28580.3
             },
             {
               "ticker": "005930",
               "name": "삼성전자",
-              "amount_eok": -5321.5
+              "amount_eok": -14372.1
             },
             {
-              "ticker": "039490",
-              "name": "키움증권",
-              "amount_eok": -1761.2
-            },
-            {
-              "ticker": "033780",
-              "name": "KT&G",
-              "amount_eok": -1592.7
-            },
-            {
-              "ticker": "034730",
-              "name": "SK",
-              "amount_eok": -1555.7
+              "ticker": "005935",
+              "name": "삼성전자우",
+              "amount_eok": -3034.5
             },
             {
               "ticker": "012330",
               "name": "현대모비스",
-              "amount_eok": -1491.8
+              "amount_eok": -1772.9
+            },
+            {
+              "ticker": "039490",
+              "name": "키움증권",
+              "amount_eok": -1570.5
+            },
+            {
+              "ticker": "034730",
+              "name": "SK",
+              "amount_eok": -1567.3
+            },
+            {
+              "ticker": "033780",
+              "name": "KT&G",
+              "amount_eok": -1468.3
             },
             {
               "ticker": "032830",
               "name": "삼성생명",
-              "amount_eok": -1384.1
-            },
-            {
-              "ticker": "016360",
-              "name": "삼성증권",
-              "amount_eok": -1275.8
+              "amount_eok": -1449.9
             },
             {
               "ticker": "267250",
               "name": "HD현대",
-              "amount_eok": -1237.1
+              "amount_eok": -1444.5
             },
             {
-              "ticker": "000150",
-              "name": "두산",
-              "amount_eok": -1230.2
+              "ticker": "267260",
+              "name": "HD현대일렉트릭",
+              "amount_eok": -1301.2
             }
           ]
         }
@@ -800,146 +807,146 @@
       "turn": {
         "to_buy": [
           {
-            "ticker": "000880",
-            "name": "한화",
-            "prev_days": 19,
-            "capped": true,
-            "amount_eok": 3.0
-          },
-          {
-            "ticker": "111770",
-            "name": "영원무역",
-            "prev_days": 18,
-            "capped": false,
-            "amount_eok": 12.3
-          },
-          {
-            "ticker": "023590",
-            "name": "다우기술",
+            "ticker": "030000",
+            "name": "제일기획",
             "prev_days": 11,
             "capped": false,
-            "amount_eok": 9.6
+            "amount_eok": 140.2
           },
           {
-            "ticker": "006800",
-            "name": "미래에셋증권",
-            "prev_days": 11,
+            "ticker": "078930",
+            "name": "GS",
+            "prev_days": 8,
             "capped": false,
-            "amount_eok": 1.8
+            "amount_eok": 76.5
           },
           {
-            "ticker": "033500",
-            "name": "동성화인텍",
-            "prev_days": 10,
+            "ticker": "001440",
+            "name": "대한전선",
+            "prev_days": 7,
             "capped": false,
-            "amount_eok": 3.2
+            "amount_eok": 120.3
           },
           {
-            "ticker": "095340",
-            "name": "ISC",
+            "ticker": "002960",
+            "name": "한국쉘석유",
+            "prev_days": 7,
+            "capped": false,
+            "amount_eok": 2.5
+          },
+          {
+            "ticker": "066430",
+            "name": "아이로보틱스",
+            "prev_days": 7,
+            "capped": false,
+            "amount_eok": 1.6
+          },
+          {
+            "ticker": "089970",
+            "name": "브이엠",
             "prev_days": 6,
             "capped": false,
-            "amount_eok": 24.7
+            "amount_eok": 106.0
           },
           {
-            "ticker": "001430",
-            "name": "세아베스틸지주",
+            "ticker": "317400",
+            "name": "자이에스앤디",
             "prev_days": 6,
             "capped": false,
-            "amount_eok": 8.3
+            "amount_eok": 21.4
           },
           {
-            "ticker": "032190",
-            "name": "다우데이타",
+            "ticker": "214320",
+            "name": "이노션",
             "prev_days": 6,
             "capped": false,
-            "amount_eok": 8.1
+            "amount_eok": 11.9
           },
           {
-            "ticker": "012750",
-            "name": "에스원",
+            "ticker": "473980",
+            "name": "노머스",
+            "prev_days": 6,
+            "capped": false,
+            "amount_eok": 1.9
+          },
+          {
+            "ticker": "195870",
+            "name": "해성디에스",
             "prev_days": 5,
             "capped": false,
-            "amount_eok": 69.8
-          },
-          {
-            "ticker": "178320",
-            "name": "서진시스템",
-            "prev_days": 5,
-            "capped": false,
-            "amount_eok": 56.5
+            "amount_eok": 58.5
           }
         ],
         "to_sell": [
           {
-            "ticker": "046890",
-            "name": "서울반도체",
-            "prev_days": 11,
+            "ticker": "035510",
+            "name": "신세계 I&C",
+            "prev_days": 13,
             "capped": false,
-            "amount_eok": -3.1
+            "amount_eok": -1.9
           },
           {
-            "ticker": "079550",
-            "name": "LIG디펜스앤에어로스페이스",
+            "ticker": "059090",
+            "name": "미코",
+            "prev_days": 12,
+            "capped": false,
+            "amount_eok": -8.2
+          },
+          {
+            "ticker": "138040",
+            "name": "메리츠금융지주",
             "prev_days": 10,
             "capped": false,
-            "amount_eok": -12.1
+            "amount_eok": -30.8
           },
           {
-            "ticker": "241710",
-            "name": "코스메카코리아",
+            "ticker": "161890",
+            "name": "한국콜마",
+            "prev_days": 10,
+            "capped": false,
+            "amount_eok": -7.0
+          },
+          {
+            "ticker": "010950",
+            "name": "S-Oil",
             "prev_days": 9,
             "capped": false,
-            "amount_eok": -31.1
+            "amount_eok": -34.0
           },
           {
-            "ticker": "420770",
-            "name": "기가비스",
+            "ticker": "280360",
+            "name": "롯데웰푸드",
+            "prev_days": 9,
+            "capped": false,
+            "amount_eok": -9.5
+          },
+          {
+            "ticker": "035420",
+            "name": "NAVER",
             "prev_days": 8,
             "capped": false,
-            "amount_eok": -57.5
+            "amount_eok": -367.3
           },
           {
-            "ticker": "192820",
-            "name": "코스맥스",
+            "ticker": "240810",
+            "name": "원익IPS",
             "prev_days": 8,
             "capped": false,
-            "amount_eok": -50.1
+            "amount_eok": -135.5
           },
           {
-            "ticker": "047050",
-            "name": "포스코인터내셔널",
-            "prev_days": 7,
+            "ticker": "096770",
+            "name": "SK이노베이션",
+            "prev_days": 8,
             "capped": false,
-            "amount_eok": -455.4
+            "amount_eok": -84.3
           },
           {
-            "ticker": "039030",
-            "name": "이오테크닉스",
-            "prev_days": 7,
+            "ticker": "090430",
+            "name": "아모레퍼시픽",
+            "prev_days": 8,
             "capped": false,
-            "amount_eok": -3.8
-          },
-          {
-            "ticker": "271940",
-            "name": "일진하이솔루스",
-            "prev_days": 7,
-            "capped": false,
-            "amount_eok": -2.3
-          },
-          {
-            "ticker": "011070",
-            "name": "LG이노텍",
-            "prev_days": 6,
-            "capped": false,
-            "amount_eok": -94.7
-          },
-          {
-            "ticker": "0009K0",
-            "name": "에임드바이오",
-            "prev_days": 6,
-            "capped": false,
-            "amount_eok": -87.2
+            "amount_eok": -7.4
           }
         ]
       }
@@ -947,64 +954,64 @@
   },
   "twin": [
     {
-      "ticker": "006400",
-      "name": "삼성SDI",
-      "pension_eok": 309.8,
-      "foreign_eok": 1686.8
+      "ticker": "012450",
+      "name": "한화에어로스페이스",
+      "pension_eok": 6.2,
+      "foreign_eok": 299.9
     },
     {
-      "ticker": "066570",
-      "name": "LG전자",
-      "pension_eok": 160.2,
-      "foreign_eok": 897.2
+      "ticker": "000810",
+      "name": "삼성화재",
+      "pension_eok": 54.5,
+      "foreign_eok": 232.3
     },
     {
-      "ticker": "105560",
-      "name": "KB금융",
-      "pension_eok": 15.1,
-      "foreign_eok": 330.3
+      "ticker": "086280",
+      "name": "현대글로비스",
+      "pension_eok": 55.8,
+      "foreign_eok": 214.2
     },
     {
-      "ticker": "316140",
-      "name": "우리금융지주",
-      "pension_eok": 43.3,
-      "foreign_eok": 248.0
+      "ticker": "006260",
+      "name": "LS",
+      "pension_eok": 40.1,
+      "foreign_eok": 204.6
     },
     {
-      "ticker": "402340",
-      "name": "SK스퀘어",
-      "pension_eok": 37.6,
-      "foreign_eok": 233.5
+      "ticker": "373220",
+      "name": "LG에너지솔루션",
+      "pension_eok": 102.8,
+      "foreign_eok": 123.4
     },
     {
       "ticker": "068270",
       "name": "셀트리온",
-      "pension_eok": 0.9,
-      "foreign_eok": 255.2
+      "pension_eok": 104.5,
+      "foreign_eok": 97.9
     },
     {
       "ticker": "064400",
       "name": "LG씨엔에스",
-      "pension_eok": 148.0,
-      "foreign_eok": 83.4
+      "pension_eok": 79.4,
+      "foreign_eok": 109.2
     },
     {
-      "ticker": "053800",
-      "name": "안랩",
-      "pension_eok": 0.6,
-      "foreign_eok": 183.9
+      "ticker": "071050",
+      "name": "한국금융지주",
+      "pension_eok": 14.1,
+      "foreign_eok": 152.7
     },
     {
-      "ticker": "030520",
-      "name": "한컴",
-      "pension_eok": 3.6,
-      "foreign_eok": 162.5
+      "ticker": "004020",
+      "name": "현대제철",
+      "pension_eok": 33.9,
+      "foreign_eok": 128.1
     },
     {
-      "ticker": "010140",
-      "name": "삼성중공업",
-      "pension_eok": 0.9,
-      "foreign_eok": 163.7
+      "ticker": "011790",
+      "name": "SKC",
+      "pension_eok": 9.5,
+      "foreign_eok": 151.1
     }
   ],
   "settings": {
