@@ -1,6 +1,6 @@
 {
  "date": "20261211",
- "score": 40,
+ "score": 39,
  "label": "공포",
  "components": [
   {
@@ -12,14 +12,14 @@
   {
    "key": "breadth",
    "name": "시장 폭",
-   "score": 64,
-   "detail": "오른 종목 비율 56%"
+   "score": 63,
+   "detail": "오른 종목 비율 55%"
   },
   {
    "key": "highlow",
    "name": "신고가·신저가",
-   "score": 42,
-   "detail": "신고가 18종목, 신저가 25종목"
+   "score": 37,
+   "detail": "신고가 16종목, 신저가 27종목"
   },
   {
    "key": "volatility",
@@ -30,7 +30,7 @@
   {
    "key": "money",
    "name": "매수 거래대금",
-   "score": 53,
+   "score": 52,
    "detail": "오른 종목 거래대금 비중 51%"
   },
   {
@@ -127,7 +127,7 @@
   },
   {
    "date": "20261211",
-   "score": 40
+   "score": 39
   }
  ]
 }
