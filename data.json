@@ -119,7 +119,7 @@
       "ticker": "012450",
       "name": "한화에어로스페이스",
       "pension_eok": 6.2,
-      "foreign_eok": 299.9
+      "foreign_eok": 299.8
     },
     {
       "ticker": "000810",
@@ -143,7 +143,7 @@
       "ticker": "373220",
       "name": "LG에너지솔루션",
       "pension_eok": 102.8,
-      "foreign_eok": 124.4
+      "foreign_eok": 123.4
     },
     {
       "ticker": "068270",
@@ -161,7 +161,7 @@
       "ticker": "071050",
       "name": "한국금융지주",
       "pension_eok": 14.1,
-      "foreign_eok": 152.6
+      "foreign_eok": 152.7
     },
     {
       "ticker": "004020",
@@ -173,7 +173,7 @@
       "ticker": "011790",
       "name": "SKC",
       "pension_eok": 9.5,
-      "foreign_eok": 151.0
+      "foreign_eok": 150.8
     }
   ]
 }
