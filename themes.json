@@ -1,7 +1,7 @@
 {
  "date": "20261211",
  "week_ago": "20261204",
- "updated": "2026-12-12 15:52",
+ "updated": "2026-12-12 20:17",
  "settings": {
   "week": 5,
   "fade_big": 2.0,
@@ -1987,11 +1987,7 @@
    "rate": null,
    "avg_rel": null
   },
-  "new_today": [
-   "화장품",
-   "지주사",
-   "음식료"
-  ],
+  "new_today": [],
   "graded_today": [],
   "settings": {
    "w1": 0.6,
