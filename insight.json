@@ -1,0 +1,169 @@
+{
+ "base": "20261211",
+ "made": "2026-12-14 08:55",
+ "basis": "confirmed",
+ "scope": "코스피 · KRX 정규장(NXT 별도)",
+ "kospi": {
+  "d1": -5.36,
+  "close": 5064.32
+ },
+ "question": {
+  "kind": "big_move",
+  "strength": "strong",
+  "text": "코스피 −5.36% 급락. 다음 거래일에 되돌림이 나올까?",
+  "line": "기준선: 코스피 종가 > 5,064(오늘 종가) · 참고: 2010년 이후 −3% 넘는 급락 89번 중 다음 날 오른 건 60%(중앙값 +0.3%)",
+  "cond": "rebound"
+ },
+ "quiet": false,
+ "who": [
+  {
+   "k": "외국인 현물",
+   "v": -26599.3,
+   "note": "6일째 매도"
+  },
+  {
+   "k": "  대형 3종목",
+   "v": -20504.9,
+   "note": "삼성전자 −8,976억 · 삼성전자우 −2,063억 · SK하이닉스 −9,466억"
+  },
+  {
+   "k": "  순수외인",
+   "v": -6094.4,
+   "note": "삼전·삼전우·닉스 뺀 나머지"
+  },
+  {
+   "k": "NXT 프로그램",
+   "v": -3345.5,
+   "note": "KRX 숫자에 안 들어감(전 투자자)"
+  },
+  {
+   "k": "외국인 선물",
+   "v": 5738.4,
+   "note": "현물 매도 · 선물 매수"
+  },
+  {
+   "k": "기관",
+   "v": -5177.8,
+   "note": ""
+  },
+  {
+   "k": "개인",
+   "v": 23092.6,
+   "note": ""
+  }
+ ],
+ "hand": "받쳐 준 손: 개인 +2조 3,093억",
+ "split": [
+  "지수 −5.39% 중 삼전·닉스 몫 −3.12%p. 두 종목을 빼면 −4.14% → 두 종목만의 움직임이 아니었음",
+  "오른 종목 153 / 내린 종목 729 (오른 비율 17%)"
+ ],
+ "strong": [
+  {
+   "name": "음식료",
+   "d1": -1.28
+  },
+  {
+   "name": "화장품",
+   "d1": -1.79
+  },
+  {
+   "name": "자동차",
+   "d1": -1.97
+  }
+ ],
+ "weak": [
+  {
+   "name": "부품·기판",
+   "d1": -7.24
+  },
+  {
+   "name": "메모리",
+   "d1": -7.0
+  },
+  {
+   "name": "반도체 장비",
+   "d1": -6.7
+  }
+ ],
+ "conditions": [
+  {
+   "id": "rebound",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5064.32,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261211",
+   "if_true": "되돌림이 나옴 (급락 뒤 반등)"
+  },
+  {
+   "id": "ex_calm",
+   "metric": "spot_foreign_ex",
+   "op": ">",
+   "value": -1000,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign_ex",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261211",
+   "if_true": "매도가 다시 대형주 안으로 좁혀짐"
+  },
+  {
+   "id": "streak_break",
+   "metric": "spot_foreign",
+   "op": ">",
+   "value": 0,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261211",
+   "if_true": "6일 연속 매도가 끊김"
+  }
+ ],
+ "formula": "순수외인 = 외국인 현물 − (삼성전자 + 삼성전자우 + SK하이닉스)",
+ "settings": {
+  "big_move": 3.0,
+  "ex_big": 3000,
+  "streak": 3,
+  "quiet_d1": 0.7,
+  "near_p": 0.5
+ },
+ "metrics": {
+  "spot_foreign": {
+   "source": "futures.json",
+   "path": "days[date].spot_foreign",
+   "unit": "억"
+  },
+  "spot_foreign_ex": {
+   "source": "futures.json",
+   "path": "days[date].spot_foreign_ex",
+   "unit": "억"
+  },
+  "fut_foreign": {
+   "source": "futures.json",
+   "path": "days[date].fut_foreign",
+   "unit": "억"
+  },
+  "kospi_close": {
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "unit": "pt"
+  },
+  "kospi_d1": {
+   "source": "futures.json",
+   "path": "days[date].kospi_chg",
+   "unit": "%"
+  },
+  "krx_arb": {
+   "source": "nxt.json",
+   "path": "days[date].krx.arb",
+   "unit": "억"
+  }
+ }
+}
