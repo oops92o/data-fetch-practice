@@ -92,7 +92,7 @@ def treasury_lines(tr, base):
     return out
 
 
-def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=None, insight=None):
+def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=None, insight=None, clog=None):
     """(base_date, 보낼 글, 보낼 이유 목록, 자료가 덜 찼는지) 를 돌려줘요."""
     plans = (plan or {}).get("plans") or []
     if not plans:
@@ -248,6 +248,11 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=No
         head += f"\n🎯 <b>{ins['question']['text']}</b>\n   {ins['question']['line']}"
     elif ins.get("base") == base and ins.get("quiet"):
         head += "\n🎯 조용한 날 — 갈림길이 될 숫자 없음"
+    L = (clog or {}).get("last") or {}
+    if L.get("check_date") == base and L.get("items"):
+        marks = " · ".join(("✅ " if x["result"] == "hit" else "❌ ") + x["label"] for x in L["items"])
+        t = (clog or {}).get("total") or {}
+        head += f"\n📋 {md(L['made_on'])} 조건 복기: {marks}" + (f" (누적 {t['hit']}/{t['n']})" if t.get("n") else "")
     text = head + "\n" + "\n".join(lines) + f"\n\n{DASHBOARD}"
     return base, text, reasons, "시장 폭" in stale
 
@@ -266,7 +271,7 @@ def main():
     state = load(STATE) or {"sent": []}
     base, text, reasons, stale = build(load("plan.json"), load("market.json"), load("futures.json"),
                                        load("fear_greed.json"), load("nxt.json"), now, themes=load("themes.json"), treasury=load("treasury.json"),
-                                       spikes=load("spikes.json"), insight=load("insight.json"))
+                                       spikes=load("spikes.json"), insight=load("insight.json"), clog=load("conditions_log.json"))
     if not base:
         print("plan.json이 없어 건너뛰어요.")
         return
