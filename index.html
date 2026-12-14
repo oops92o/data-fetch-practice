@@ -343,6 +343,16 @@
   .ins-line{font-size:13px; margin:1px 0;}
   ol.ins-c{margin:2px 0 0; padding-left:20px; font-size:13px;} ol.ins-c li.main{font-weight:600;}
   .ins-f{font-size:11px; color:var(--sub); margin-top:6px;}
+  .ins-recap{font-size:12.5px; margin:0 0 8px; padding:6px 8px; border-radius:6px; background:rgba(127,127,127,.08);}
+  .ins-recap .ins-k{display:inline; font-size:12.5px;}
+  details.ledger > summary{cursor:pointer; font-weight:700;}
+  table.ledger-t{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:6px;}
+  table.ledger-t th{text-align:left; color:var(--sub); font-weight:600; border-bottom:1px solid var(--line, #ddd); padding:3px 2px;}
+  table.ledger-t td{padding:4px 2px; border-bottom:1px solid rgba(127,127,127,.12); vertical-align:top;}
+  table.ledger-t td.num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  table.ledger-t th.num{text-align:right; white-space:nowrap;}
+  .ledger-thin{margin-left:6px; padding:0 5px; border-radius:4px; font-size:10.5px; font-weight:600; background:rgba(127,127,127,.15); color:var(--sub);}
+  table.ledger-t tr.sub td{font-size:12px; color:var(--sub);}
   details.sum-fold > summary{cursor:pointer; font-size:13px; color:var(--sub); margin:8px 0 4px;}
   .fut-exp{font-size:12.5px; margin:6px 0 8px; padding:7px 9px; border-radius:8px; background:rgba(112,72,232,.09); border-left:3px solid #7048e8;}
   .fut-exp > div{margin-top:2px;} .fut-exp .note{margin-top:4px;}
@@ -499,6 +509,10 @@
 <div id="sumArea" hidden>
   <h2>오늘 한눈에</h2>
   <div class="card" id="sumCard"></div>
+  <details class="card ledger" id="ledgerCard" hidden>
+    <summary>📒 규칙 장부 — 우리 신호들, 지금까지 얼마나 맞았나</summary>
+    <div id="ledgerBody"></div>
+  </details>
   <details class="how">
     <summary>읽는 법</summary>
     <p>대시보드 여러 구역의 숫자를 코스피 기준 <b class="buy">▲ 상승 요인</b>과 <b class="sell">▼ 하락 요인</b>으로 나눠 모은 거예요. 항목마다 <b>강/약</b>이 붙는데, 규모가 커서 눈여겨볼 것만 '강'이에요. 회색 작은 글씨는 왜 그쪽으로 나눴는지, 옆의 작은 꼬리표는 어느 구역 자료인지예요.</p>
@@ -3515,11 +3529,62 @@ function drawInsight(ins, latest){
   const card = document.getElementById("sumCard");
   card.insertBefore(host, card.firstChild);
 }
-Promise.all([getJSON("insight.json").catch(() => null), getJSON("market.json").catch(() => null)])
-  .then(([ins, mk]) => {
+// 📋 어제 조건 복기 (conditions.py → conditions_log.json)
+function recapLine(log){
+  const L = log && log.last;
+  if(!L || !L.items || !L.items.length) return null;
+  const box = el("div", "ins-recap");
+  box.appendChild(el("span", "ins-k", "📋 " + mdText(L.made_on) + " 조건 복기 (" + mdText(L.check_date) + " 확정치) "));
+  L.items.forEach((x, i) => {
+    if(i) box.append(" · ");
+    const sp = el("span", x.result === "hit" ? "buy" : "sell", (x.result === "hit" ? "✅ " : "❌ ") + x.label);
+    sp.title = (MET_TXT[x.metric] || x.metric) + " 실제 " + (x.metric === "kospi_close" ? Math.round(x.actual).toLocaleString() : eokText(x.actual));
+    box.appendChild(sp);
+  });
+  const t = log.total || {};
+  if(t.n) box.append(el("span", "ins-note", "  누적 " + t.hit + "/" + t.n + (t.thin ? " (아직 표본 적음)" : "")));
+  return box;
+}
+function drawLedger(lg){
+  if(!lg || !lg.rows) return;
+  const body = document.getElementById("ledgerBody");
+  body.innerHTML = "";
+  const tb = el("table", "ledger-t");
+  const hr = el("tr");
+  ["신호", "맞음/전체", "적중률"].forEach(h => hr.appendChild(el("th", h === "신호" ? "" : "num", h)));
+  tb.appendChild(hr);
+  lg.rows.forEach(r => {
+    const tr = el("tr");
+    const c1 = el("td", "");
+    c1.appendChild(el("b", "", r.group));
+    if(r.thin) c1.appendChild(el("span", "ledger-thin", "표본 적음"));
+    c1.appendChild(el("div", "ins-note", r.label + (r.note ? " · " + r.note : "")));
+    tr.appendChild(c1);
+    tr.appendChild(el("td", "num", r.baseline ? r.n + "건" : (r.hit + "/" + r.n)));
+    tr.appendChild(el("td", "num", r.baseline ? "기준값" : (r.rate === null || r.rate === undefined ? "—" : r.rate + "%")));
+    tb.appendChild(tr);
+    (r.detail || []).forEach(d => {
+      const t2 = el("tr", "sub");
+      t2.appendChild(el("td", "", "· " + d.label + (d.pending ? " (대기 " + d.pending + ")" : "")));
+      t2.appendChild(el("td", "num", d.hit + "/" + d.n));
+      t2.appendChild(el("td", "num", d.rate === null ? "—" : d.rate + "%"));
+      tb.appendChild(t2);
+    });
+  });
+  body.appendChild(tb);
+  body.appendChild(el("p", "ins-note", "'표본 적음' = " + lg.min_n + "건 미만이라 아직 믿기 이름. 한 번 채점된 기록은 고치지 않아요. 갱신 " + lg.updated));
+  document.getElementById("ledgerCard").hidden = false;
+}
+Promise.all([getJSON("insight.json").catch(() => null), getJSON("market.json").catch(() => null),
+             getJSON("conditions_log.json").catch(() => null), getJSON("ledger.json").catch(() => null)])
+  .then(([ins, mk, clog, lg]) => {
     const tryDraw = () => {
       if(!document.getElementById("sumCard").firstChild) return setTimeout(tryDraw, 150);
       drawInsight(ins, mk && mk.date);
+      const rc = recapLine(clog);
+      const host = document.querySelector("#sumCard .ins");
+      if(rc && host) host.insertBefore(rc, host.children[1] || null);
+      drawLedger(lg);
     };
     tryDraw();
   });

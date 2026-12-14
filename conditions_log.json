@@ -1,0 +1,181 @@
+{
+ "items": [
+  {
+   "id": "ex_calm",
+   "metric": "spot_foreign_ex",
+   "op": ">",
+   "value": -1000,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign_ex",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261211",
+   "if_true": "매도가 다시 대형주 안으로 좁혀짐",
+   "q": false,
+   "qkind": "big_move",
+   "result": "hit",
+   "seed": "12/11 카드(장부 이전)에서 옮겨 적음",
+   "actual": -908.2,
+   "check_date": "20261214",
+   "judged_on": "20261214"
+  },
+  {
+   "id": "rebound",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5064.32,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261211",
+   "if_true": "되돌림이 나옴 (급락 뒤 반등)",
+   "q": true,
+   "qkind": "big_move",
+   "result": "hit",
+   "seed": "12/11 카드(장부 이전)에서 옮겨 적음",
+   "actual": 5131.24,
+   "check_date": "20261214",
+   "judged_on": "20261214"
+  },
+  {
+   "id": "streak_break",
+   "metric": "spot_foreign",
+   "op": ">",
+   "value": 0,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261211",
+   "if_true": "6일 연속 매도가 끊김",
+   "q": false,
+   "qkind": "big_move",
+   "result": "miss",
+   "seed": "12/11 카드(장부 이전)에서 옮겨 적음",
+   "actual": -9637.9,
+   "check_date": "20261214",
+   "judged_on": "20261214"
+  },
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5146.53,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261214",
+   "if_true": "피벗 위에서 마침",
+   "q": false,
+   "qkind": "streak",
+   "result": null
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5177.43,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261214",
+   "if_true": "R1 5,177 위 — 상승이 이어짐",
+   "q": false,
+   "qkind": "streak",
+   "result": null
+  },
+  {
+   "id": "streak_break",
+   "metric": "spot_foreign",
+   "op": ">",
+   "value": 0,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261214",
+   "if_true": "7일 연속 매도가 끊김",
+   "q": true,
+   "qkind": "streak",
+   "result": null
+  }
+ ],
+ "updated": "2026-12-14 20:59",
+ "last": {
+  "made_on": "20261211",
+  "check_date": "20261214",
+  "items": [
+   {
+    "id": "ex_calm",
+    "label": "매도가 다시 대형주 안으로 좁혀짐",
+    "result": "hit",
+    "actual": -908.2,
+    "value": -1000,
+    "metric": "spot_foreign_ex",
+    "op": ">",
+    "q": false
+   },
+   {
+    "id": "rebound",
+    "label": "되돌림이 나옴 (급락 뒤 반등)",
+    "result": "hit",
+    "actual": 5131.24,
+    "value": 5064.32,
+    "metric": "kospi_close",
+    "op": ">",
+    "q": true
+   },
+   {
+    "id": "streak_break",
+    "label": "6일 연속 매도가 끊김",
+    "result": "miss",
+    "actual": -9637.9,
+    "value": 0,
+    "metric": "spot_foreign",
+    "op": ">",
+    "q": false
+   }
+  ]
+ },
+ "total": {
+  "n": 3,
+  "hit": 2,
+  "rate": 67,
+  "thin": true
+ },
+ "theme_spike": {
+  "20261211|음식료": {
+   "date": "20261211",
+   "theme": "음식료",
+   "r1": 4.08,
+   "next_rel": -1.39,
+   "result": "지킴",
+   "disc": true
+  },
+  "20261211|화장품": {
+   "date": "20261211",
+   "theme": "화장품",
+   "r1": 3.57,
+   "next_rel": 1.48,
+   "result": "지킴",
+   "disc": true
+  },
+  "20261211|바이오": {
+   "date": "20261211",
+   "theme": "바이오",
+   "r1": 3.23,
+   "next_rel": 3.72,
+   "result": "이어감",
+   "disc": false
+  }
+ }
+}
