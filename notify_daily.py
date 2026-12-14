@@ -126,10 +126,12 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=No
     fday = ((fut or {}).get("days") or [{}])[-1]
     if fday.get("date") == base and fday.get("spot_foreign") is not None and fday.get("fut_foreign") is not None:
         sp, fu = fday["spot_foreign"], fday["fut_foreign"]
-        line = f"• 외국인: 현물 {eok(sp)} + 선물 {eok(fu)} = 합산 {eok(sp + fu)}"
+        line = f"• 외국인(코스피·KRX): 현물 {eok(sp)} + 선물 {eok(fu)} = 현물+선물 {eok(sp + fu)}"
         nx = {x["date"]: x["nxt"]["all"] for x in ((nxt or {}).get("days") or []) if x.get("nxt")}
         if nx.get(base) is not None:
-            line += f" (NXT 포함 추정: 현물 {eok(sp + nx[base])} · 합산 {eok(sp + nx[base] + fu)})"
+            line += f" (NXT 포함 추정: 현물 {eok(sp + nx[base])} · 현물+선물 {eok(sp + nx[base] + fu)})"
+        if fday.get("spot_foreign_kq") is not None:
+            line += f"\n  현물 코스닥 {eok(fday['spot_foreign_kq'])} · 코스피+코스닥 합산 {eok(sp + fday['spot_foreign_kq'])}"
         lines.append(line)
         if fday.get("spot_foreign_ex") is not None and fday.get("big"):
             bs = sum(fday["big"].values())

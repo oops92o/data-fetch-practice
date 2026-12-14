@@ -119,7 +119,10 @@ def build(fut, mk, th, plan, nxt):
         word = "급등" if d1 > 0 else "급락"
         ref = ""
         if bm.get("date") == base and bm.get("n"):
-            ref = f"2010년 이후 {'+' if d1 > 0 else '−'}{BIG_MOVE:.0f}% 넘는 {word} {bm['n']}번 중 다음 날 오른 건 {bm['up1_pct']}%(중앙값 {pct(bm['med1'], 1)})"
+            since = bm.get("since") or "20100104"
+            ref = (f"코스피 종가가 하루 {'+' if d1 > 0 else '−'}{bm.get('thr', BIG_MOVE):.0f}% 이상 {'오른' if d1 > 0 else '내린'} 날 "
+                   f"{bm['n']}번({since[:4]}.{since[4:6]}~{md(base)}) 중 다음 날 오른 건 {bm['up1_pct']}%"
+                   f"(중앙값 {pct(bm['med1'], 1)}, 평소 {bm.get('base_up_pct', '-')}%)")
         cands.append(("big_move", "strong", f"코스피 {pct(d1)} {word}. 다음 거래일에 되돌림이 나올까?",
                       f"기준선: 코스피 종가 {'<' if d1 > 0 else '>'} {close:,.0f}(오늘 종가)" + (f" · 참고: {ref}" if ref else ""),
                       cond("rebound", "kospi_close", "<" if d1 > 0 else ">", round(close, 2),
@@ -174,14 +177,20 @@ def build(fut, mk, th, plan, nxt):
 
     # ── 누가 사고팔았나 ──
     who = []
+    kq = day.get("spot_foreign_kq")
     if sf is not None:
-        who.append({"k": "외국인 현물", "v": sf, "note": (f"{s_n}일째 {'매도' if s_sign < 0 else '매수'}" if s_n >= 2 else "")})
+        who.append({"k": "외국인 현물 · 코스피", "v": sf,
+                    "note": "KRX 정규장" + (f" · {s_n}일째 {'매도' if s_sign < 0 else '매수'}" if s_n >= 2 else "")})
     if ex is not None and big:
         who.append({"k": "  대형 3종목", "v": round(sum(big.values()), 1),
                     "note": " · ".join(f"{k} {eok(v)}" for k, v in big.items())})
         who.append({"k": "  순수외인", "v": ex, "note": "삼전·삼전우·닉스 뺀 나머지"})
-    if nx and nx.get("nxt"):
-        who.append({"k": "NXT 프로그램", "v": nx["nxt"]["all"], "note": "KRX 숫자에 안 들어감(전 투자자)"})
+    if kq is not None and sf is not None:
+        who.append({"k": "외국인 현물 · 코스닥", "v": kq, "note": "KRX 정규장"})
+        who.append({"k": "외국인 현물 · 합산", "v": round(sf + kq, 1), "note": "코스피+코스닥 · KRX 정규장"})
+    if nx and nx.get("nxt") and sf is not None:
+        who.append({"k": "코스피 NXT 포함 추정", "v": round(sf + nx["nxt"]["all"], 1),
+                    "note": f"NXT 프로그램 {eok(nx['nxt']['all'])}(전 투자자)을 외국인 몫으로 본 근사"})
     if day.get("fut_foreign") is not None:
         who.append({"k": "외국인 선물", "v": day["fut_foreign"], "note": day.get("label", "")})
     for k, key in (("기관", "spot_inst"), ("개인", "spot_indiv")):
@@ -222,7 +231,7 @@ def build(fut, mk, th, plan, nxt):
 
     return {
         "base": base, "made": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "basis": "confirmed",
-        "scope": "코스피 · KRX 정규장(NXT 별도)",
+        "scope": "수급은 따로 적지 않으면 코스피 · KRX 정규장 · 주식(ETF 제외) · NXT 별도",
         "kospi": {"d1": d1, "close": close},
         "question": question,
         "quiet": question is None,
