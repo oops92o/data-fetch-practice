@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12 15:48",
+ "updated": "2026-12-14 19:41",
  "plans": [
   {
    "base_date": "20261204",
@@ -407,43 +407,70 @@
    "answer": "pass",
    "base_d1": -5.36,
    "made": "2026-12-12 15:48",
-   "lock_at": "2026-12-14 09:00"
+   "lock_at": "2026-12-14 09:00",
+   "result": {
+    "date": "20261214",
+    "close": 5131.24,
+    "high": 5192.72,
+    "low": 5115.62,
+    "d1": 1.32,
+    "went": "up",
+    "mark": "pass",
+    "events": [
+     "R1 넘었다가 되밀림"
+    ]
+   }
+  },
+  {
+   "base_date": "20261214",
+   "base_close": 5131.24,
+   "levels": {
+    "p": 5146.53,
+    "r1": 5177.43,
+    "s1": 5100.33,
+    "low20": 4697.51
+   },
+   "lean": {
+    "up": 0,
+    "down": 1,
+    "side": 0,
+    "reasons": [
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "매크로 역풍 5/10점 (중간)"
+     }
+    ],
+    "skipped": [
+     "시장 폭: 자료가 20261211 기준이라 뺐어요",
+     "선물·공매도: 자료가 20261211 기준이라 뺐어요"
+    ]
+   },
+   "answer": "pass",
+   "base_d1": 1.32,
+   "made": "2026-12-14 19:41",
+   "lock_at": "2026-12-15 09:00"
   }
  ],
  "score": {
-  "scored": 5,
+  "scored": 6,
   "called": 3,
   "hit": 3,
   "rate": 100,
-  "passed": 2,
-  "always_up": 40,
-  "follow": 20
+  "passed": 3,
+  "always_up": 50,
+  "follow": 17
  },
  "levels_stat": {
   "days": 120,
   "inside": 42,
   "touch_r1": 46,
-  "touch_s1": 51,
+  "touch_s1": 50,
   "r1_fail": 47,
-  "s1_save": 34
+  "s1_save": 33
  },
- "big_move": {
-  "date": "20261211",
-  "d1": -5.36,
-  "side": "down",
-  "thr": 3.0,
-  "since": "20100104",
-  "n": 89,
-  "up1": 53,
-  "up1_pct": 60,
-  "med1": 0.3,
-  "n5": 89,
-  "up5_pct": 61,
-  "med5": 1.84,
-  "recent_n": 45,
-  "recent_up": 26,
-  "base_up_pct": 53
- },
+ "big_move": null,
  "settings": {
   "min_pts": 2,
   "ratio": 2.0,
