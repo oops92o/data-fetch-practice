@@ -327,6 +327,23 @@
           background:#d97706; color:#fff; font-size:11px; font-weight:700; margin-right:4px; vertical-align:1px;}
   .fut-line.step > .step-n{position:absolute; left:7px; top:7px;}
   .fut-steps{font-size:12px; color:var(--sub); margin:0 0 6px;}
+  .ins{margin:0 0 10px; padding-bottom:8px; border-bottom:1px solid var(--line, #ddd);}
+  .ins-h{font-size:11.5px; color:var(--sub); margin-bottom:6px;}
+  .ins-wait{margin-left:6px; padding:0 5px; border-radius:4px; background:rgba(201,42,42,.13); color:#c92a2a; font-weight:700;}
+  .ins-q{padding:8px 10px; border-radius:8px; margin-bottom:8px; background:rgba(25,113,194,.08); border-left:3px solid #1971c2;}
+  .ins-q.normal{background:rgba(25,113,194,.05);} .ins-q.weak{background:transparent; border-left-color:var(--line, #ccc);}
+  .ins-q.weak .ins-qt{font-size:14px; font-weight:600;}
+  .ins-qt{font-size:15.5px; font-weight:800; line-height:1.4;} .ins-ql{font-size:12px; color:var(--sub); margin-top:3px;}
+  .ins-quiet{font-size:13px; color:var(--sub); margin-bottom:8px;}
+  .ins-k{font-weight:700; font-size:13px; margin:6px 0 3px;}
+  .ins-row{font-size:13px; margin:1px 0;} .ins-row.sub{padding-left:14px; font-size:12px;}
+  .ins-n{display:inline-block; min-width:128px; color:var(--sub);} .ins-row.sub .ins-n{min-width:114px;}
+  .ins-note{font-size:11.5px; color:var(--sub);}
+  .ins-hand{font-size:12.5px; font-weight:700; margin-top:2px;}
+  .ins-line{font-size:13px; margin:1px 0;}
+  ol.ins-c{margin:2px 0 0; padding-left:20px; font-size:13px;} ol.ins-c li.main{font-weight:600;}
+  .ins-f{font-size:11px; color:var(--sub); margin-top:6px;}
+  details.sum-fold > summary{cursor:pointer; font-size:13px; color:var(--sub); margin:8px 0 4px;}
   .fut-exp{font-size:12.5px; margin:6px 0 8px; padding:7px 9px; border-radius:8px; background:rgba(112,72,232,.09); border-left:3px solid #7048e8;}
   .fut-exp > div{margin-top:2px;} .fut-exp .note{margin-top:4px;}
   .fut-tbl.step{padding:6px 8px; margin:6px 0;}
@@ -2674,7 +2691,7 @@ function expiryLine(x){
       const n = x.next, kept = n.kept_pct;
       const t = el("div", "");
       t.append("다음 날(" + mdText(n.date) + ") 코스피 " + signed(n.kospi_chg) + " → 만기일 등락 중 ");
-      t.appendChild(el("b", kept === null ? "" : (kept >= 50 ? "buy" : "sell"), kept === null ? "—" : kept + "% 유지"));
+      t.appendChild(el("b", kept === null ? "" : (kept >= 50 ? "buy" : "sell"), kept === null ? "—" : (kept <= 0 ? "모두 되돌림" : kept + "% 유지")));
       if(kept !== null && kept < 50) t.append(" — 만기일 움직임이 프로그램 덕이었을 가능성↑");
       box.appendChild(t);
     }
@@ -3420,13 +3437,92 @@ function drawSummary(sum){
   };
   const wrap = el("div", "hg-fx");
   wrap.append(box("up", "▲ 상승 요인", up), box("down", "▼ 하락 요인", down));
-  card.appendChild(wrap);
+  // 위 🎯 인사이트가 요약 역할을 해서, 요인 목록은 접어 둬요
+  const fold = el("details", "sum-fold");
+  fold.appendChild(el("summary", "", "상승·하락 요인 자세히 보기 (▲ " + up.length + " · ▼ " + down.length + ")"));
+  fold.appendChild(wrap);
+  card.appendChild(fold);
   const lg = el("div", "sum-legend");
+  fold.appendChild(lg);
   lg.append("꼬리표 ", tagEl("data"), " 숫자 그대로 ", tagEl("calc"), " 우리 규칙으로 낸 점수 ", tagEl("read"),
             " 원인 짐작(틀릴 수 있음). 수급은 KRX 기준이라 넥스트레이드(NXT) 거래가 빠져 있어요. 외국인 전체와는 수천억 차이가 날 수 있어요.");
-  card.appendChild(lg);
   document.getElementById("sumArea").hidden = false;
 }
+
+// ───────── 🎯 오늘의 인사이트 (insight.py → insight.json): 질문 · 누가 · 쪼개 보기 · 조건 ─────────
+const OP_TXT = {">": "보다 크면", "<": "보다 작으면"};
+const MET_TXT = {spot_foreign: "외국인 현물(코스피)", spot_foreign_ex: "순수외인", fut_foreign: "외국인 선물",
+                 kospi_close: "코스피 종가", kospi_d1: "코스피 등락률", krx_arb: "KRX 차익 프로그램"};
+function insightValue(c){
+  if(c.unit === "억") return c.value === 0 ? "0" : eokText(c.value);
+  if(c.unit === "pt") return Math.round(c.value).toLocaleString();
+  return c.value + c.unit;
+}
+function drawInsight(ins, latest){
+  if(!ins) return;
+  const host = el("div", "ins");
+  const stale = latest && ins.base < latest;
+  const hd = el("div", "ins-h");
+  hd.append("기준 " + mdText(ins.base) + " 저녁 확정치 · " + ins.scope);
+  if(stale) hd.appendChild(el("span", "ins-wait", "갱신 대기"));
+  host.appendChild(hd);
+  // 🎯 질문 (조용한 날엔 생략, 피벗 질문은 약하게)
+  const q = ins.question;
+  if(q){
+    const qb = el("div", "ins-q " + q.strength);
+    qb.appendChild(el("div", "ins-k", "🎯 오늘의 질문"));
+    qb.appendChild(el("div", "ins-qt", q.text));
+    qb.appendChild(el("div", "ins-ql", q.line));
+    host.appendChild(qb);
+  } else host.appendChild(el("div", "ins-quiet", "🎯 오늘은 갈림길이 될 만한 숫자가 없는 조용한 날이에요. 아래 조건만 지켜봐요."));
+  // 👥 누가 사고팔았나
+  const wb = el("div", "ins-b");
+  wb.appendChild(el("div", "ins-k", "👥 누가 사고팔았나"));
+  (ins.who || []).forEach(w => {
+    const r = el("div", "ins-row" + (w.k.startsWith("  ") ? " sub" : ""));
+    r.append(el("span", "ins-n", w.k.trim()));
+    r.appendChild(el("b", cls(w.v), eokText(w.v)));
+    if(w.note) r.appendChild(el("span", "ins-note", " " + w.note));
+    wb.appendChild(r);
+  });
+  if(ins.hand) wb.appendChild(el("div", "ins-hand", ins.hand));
+  host.appendChild(wb);
+  // 🧩 쪼개 보기
+  const sb = el("div", "ins-b");
+  sb.appendChild(el("div", "ins-k", "🧩 쪼개 보기"));
+  (ins.split || []).forEach(t => sb.appendChild(el("div", "ins-line", t)));
+  const grp = (lab, arr) => arr && arr.length ? lab + ": " + arr.map(x => x.name + " " + signed(x.d1)).join(" · ") : null;
+  const allDown = (ins.strong || []).every(x => x.d1 < 0);
+  [grp(allDown ? "버틴 묶음" : "강했던 묶음", ins.strong), grp("약했던 묶음", ins.weak)].filter(Boolean)
+    .forEach(t => sb.appendChild(el("div", "ins-line", t)));
+  host.appendChild(sb);
+  // 🔀 판단이 바뀌는 조건
+  if(ins.conditions && ins.conditions.length){
+    const cb = el("div", "ins-b");
+    const ck = el("div", "ins-k", "🔀 판단이 바뀌는 조건 · 다음 거래일 확정치로 판정");
+    cb.appendChild(ck);
+    const ol = el("ol", "ins-c");
+    ins.conditions.forEach(c => {
+      const li = el("li", c.id === (q && q.cond) ? "main" : "");
+      li.append((MET_TXT[c.metric] || c.metric) + " " + insightValue(c) + OP_TXT[c.op] + " → ");
+      li.appendChild(el("b", "", c.if_true));
+      ol.appendChild(li);
+    });
+    cb.appendChild(ol);
+    host.appendChild(cb);
+  }
+  host.appendChild(el("div", "ins-f", "계산식: " + ins.formula + " · 문장은 정해진 틀에 숫자만 넣어요(관찰 포인트, 매매 권유 아님)"));
+  const card = document.getElementById("sumCard");
+  card.insertBefore(host, card.firstChild);
+}
+Promise.all([getJSON("insight.json").catch(() => null), getJSON("market.json").catch(() => null)])
+  .then(([ins, mk]) => {
+    const tryDraw = () => {
+      if(!document.getElementById("sumCard").firstChild) return setTimeout(tryDraw, 150);
+      drawInsight(ins, mk && mk.date);
+    };
+    tryDraw();
+  });
 
 // 일곱 파일 중 하나가 없어도 나머지로 만들어요
 Promise.all(["fear_greed.json", "market.json", "futures.json", "hedge.json", "signals.json", "macro.json", "themes.json"]

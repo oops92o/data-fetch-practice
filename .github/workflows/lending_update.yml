@@ -130,12 +130,17 @@ jobs:
           done
           exit 1
 
+      - name: 오늘의 인사이트 (질문 · 누가 · 쪼개 보기 · 판단이 바뀌는 조건)
+        if: always()
+        continue-on-error: true
+        run: python insight.py
+
       - name: 결과 커밋
         if: always()            # 하나만 성공해도 그 결과는 저장해요
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          for f in lending.json lending_history.json signals.json futures.json hedge.json hedge_history.json expiry_log.json spikes.json spike_log.json lookup.json signal_log.json nxt.json vkospi_longrun.json; do
+          for f in lending.json lending_history.json signals.json futures.json hedge.json hedge_history.json expiry_log.json spikes.json spike_log.json insight.json lookup.json signal_log.json nxt.json vkospi_longrun.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git commit -m "대차잔고 업데이트" || echo "변경 없음"

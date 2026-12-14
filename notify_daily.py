@@ -92,7 +92,7 @@ def treasury_lines(tr, base):
     return out
 
 
-def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=None):
+def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=None, insight=None):
     """(base_date, 보낼 글, 보낼 이유 목록, 자료가 덜 찼는지) 를 돌려줘요."""
     plans = (plan or {}).get("plans") or []
     if not plans:
@@ -126,10 +126,12 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=No
     fday = ((fut or {}).get("days") or [{}])[-1]
     if fday.get("date") == base and fday.get("spot_foreign") is not None and fday.get("fut_foreign") is not None:
         sp, fu = fday["spot_foreign"], fday["fut_foreign"]
-        line = f"• 외국인: 현물 {eok(sp)} + 선물 {eok(fu)} = 합산 {eok(sp + fu)}"
+        line = f"• 외국인(코스피·KRX): 현물 {eok(sp)} + 선물 {eok(fu)} = 현물+선물 {eok(sp + fu)}"
         nx = {x["date"]: x["nxt"]["all"] for x in ((nxt or {}).get("days") or []) if x.get("nxt")}
         if nx.get(base) is not None:
-            line += f" (NXT 포함 추정: 현물 {eok(sp + nx[base])} · 합산 {eok(sp + nx[base] + fu)})"
+            line += f" (NXT 포함 추정: 현물 {eok(sp + nx[base])} · 현물+선물 {eok(sp + nx[base] + fu)})"
+        if fday.get("spot_foreign_kq") is not None:
+            line += f"\n  현물 코스닥 {eok(fday['spot_foreign_kq'])} · 코스피+코스닥 합산 {eok(sp + fday['spot_foreign_kq'])}"
         lines.append(line)
         if fday.get("spot_foreign_ex") is not None and fday.get("big"):
             bs = sum(fday["big"].values())
@@ -163,8 +165,10 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=No
             reasons.append("동시만기")
         elif ex["mode"] == "after" and (ex.get("next") or {}).get("date") == base:
             n = ex["next"]
-            lines.append(f"• 만기 다음 날: 코스피 {pct(n['kospi_chg'])} → 만기일 등락 중 {n['kept_pct']}% 유지"
-                         + (" (만기일 움직임이 프로그램 덕이었을 가능성↑)" if (n.get("kept_pct") or 0) < 50 else ""))
+            k = n.get("kept_pct")
+            kept = ("만기일 등락을 모두 되돌림" if k is not None and k <= 0 else f"만기일 등락 중 {k}% 유지")
+            lines.append(f"• 만기 다음 날: 코스피 {pct(n['kospi_chg'])} → {kept}"
+                         + (" (만기일 움직임이 프로그램 덕이었을 가능성↑)" if (k or 0) < 50 else ""))
 
     # ③ 공포·탐욕: 급변일엔 '덜 반영' 표시
     if fg and fg.get("date") == base and abs(d1) >= BIG_MOVE:
@@ -239,6 +243,11 @@ def build(plan, market, fut, fg, nxt, now, themes=None, treasury=None, spikes=No
     if stale:
         lines.append(f"(아직 그날 자료가 아닌 칸: {', '.join(stale)})")
     head = f"<b>📊 대시보드 저녁 요약 · {md(base)}</b>"
+    ins = insight or {}
+    if ins.get("base") == base and ins.get("question"):
+        head += f"\n🎯 <b>{ins['question']['text']}</b>\n   {ins['question']['line']}"
+    elif ins.get("base") == base and ins.get("quiet"):
+        head += "\n🎯 조용한 날 — 갈림길이 될 숫자 없음"
     text = head + "\n" + "\n".join(lines) + f"\n\n{DASHBOARD}"
     return base, text, reasons, "시장 폭" in stale
 
@@ -257,7 +266,7 @@ def main():
     state = load(STATE) or {"sent": []}
     base, text, reasons, stale = build(load("plan.json"), load("market.json"), load("futures.json"),
                                        load("fear_greed.json"), load("nxt.json"), now, themes=load("themes.json"), treasury=load("treasury.json"),
-                                       spikes=load("spikes.json"))
+                                       spikes=load("spikes.json"), insight=load("insight.json"))
     if not base:
         print("plan.json이 없어 건너뛰어요.")
         return

@@ -73,6 +73,15 @@ def spot_by_day(days):
             "기관": round(row.get("기관합계", 0) / EOK, 1),
             "개인": round(row.get("개인", 0) / EOK, 1),
         }
+    # 코스닥 외국인도 같이 받아 '코스피+코스닥 합산'을 표기할 수 있게 해요 (실패해도 코스피 숫자는 그대로)
+    try:
+        kq = stock.get_market_trading_value_by_date(days[0], days[-1], "KOSDAQ")
+        for idx, row in kq.iterrows():
+            d = idx.strftime("%Y%m%d")
+            if d in out:
+                out[d]["외국인_코스닥"] = round(row.get("외국인합계", 0) / EOK, 1)
+    except Exception as e:
+        print("  코스닥 외국인 수급 실패(합산 생략):", e)
     return out
 
 
@@ -436,6 +445,7 @@ def main():
             "fut_foreign": fo.get("eok"), "fut_foreign_qty": fo.get("qty"),
             "fut_inst": f.get("기관합계", {}).get("eok"), "fut_indiv": f.get("개인", {}).get("eok"),
             "spot_foreign": s.get("외국인"), "spot_inst": s.get("기관"), "spot_indiv": s.get("개인"),
+            "spot_foreign_kq": s.get("외국인_코스닥"),
             "quad": code, "label": label,
         })
         b = big.get(d)
