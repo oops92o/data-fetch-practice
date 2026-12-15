@@ -1,23 +1,23 @@
 {
- "updated": "2026-12-15 18:04",
+ "updated": "2026-12-15 20:00",
  "min_n": 10,
  "rows": [
   {
    "group": "판단이 바뀌는 조건",
    "label": "전체",
-   "n": 5,
+   "n": 6,
    "hit": 2,
-   "rate": 40,
+   "rate": 33,
    "thin": true,
    "detail": [
     {
      "key": "streak_break",
      "label": "외국인 연속 매매 끊김",
-     "n": 1,
+     "n": 2,
      "hit": 0,
      "rate": 0,
      "thin": true,
-     "pending": 1
+     "pending": 0
     },
     {
      "key": "ex_calm",
@@ -57,9 +57,9 @@
     }
    ],
    "question": {
-    "n": 1,
+    "n": 2,
     "hit": 1,
-    "rate": 100,
+    "rate": 50,
     "thin": true
    },
    "note": "다음 거래일 저녁 확정치로 판정"
@@ -71,7 +71,7 @@
    "hit": 3,
    "rate": 100,
    "thin": true,
-   "note": "보류 3번 · 비교: 늘 상승 50% · 오늘 방향 따라가기 17%"
+   "note": "보류 4번 · 비교: 늘 상승 43% · 오늘 방향 따라가기 14%"
   },
   {
    "group": "동시만기 차익 프로그램",
@@ -94,12 +94,12 @@
   {
    "group": "종목 급등 다음 날",
    "label": "+10%·300억 급등 종목",
-   "n": 752,
+   "n": 774,
    "hit": null,
    "rate": null,
    "thin": false,
    "baseline": true,
-   "note": "다음 날 평균 -0.59% · 이어감 25% · 되돌림 39%"
+   "note": "다음 날 평균 -0.58% · 이어감 25% · 되돌림 39%"
   },
   {
    "group": "상대강도 레이더",

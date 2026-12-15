@@ -112,10 +112,13 @@
    "if_true": "7일 연속 매도가 끊김",
    "q": true,
    "qkind": "streak",
-   "result": null
+   "result": "miss",
+   "actual": -28031.9,
+   "check_date": "20261215",
+   "judged_on": "20261215"
   }
  ],
- "updated": "2026-12-15 18:04",
+ "updated": "2026-12-15 20:00",
  "last": {
   "made_on": "20261214",
   "check_date": "20261215",
@@ -139,13 +142,23 @@
     "metric": "kospi_close",
     "op": ">",
     "q": false
+   },
+   {
+    "id": "streak_break",
+    "label": "7일 연속 매도가 끊김",
+    "result": "miss",
+    "actual": -28031.9,
+    "value": 0,
+    "metric": "spot_foreign",
+    "op": ">",
+    "q": true
    }
   ]
  },
  "total": {
-  "n": 5,
+  "n": 6,
   "hit": 2,
-  "rate": 40,
+  "rate": 33,
   "thin": true
  },
  "theme_spike": {
