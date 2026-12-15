@@ -1,11 +1,11 @@
 {
  "base": "20261214",
- "made": "2026-12-14 20:56",
+ "made": "2026-12-15 18:04",
  "basis": "confirmed",
  "scope": "수급은 따로 적지 않으면 코스피 · KRX 정규장 · 주식(ETF 제외) · NXT 별도",
  "kospi": {
   "d1": 1.32,
-  "close": 5131.24
+  "close": null
  },
  "question": {
   "kind": "streak",
@@ -63,38 +63,9 @@
   }
  ],
  "hand": "누른 손: 외국인 −9,638억",
- "split": [
-  "지수 +1.31% 중 삼전·닉스 몫 +0.39%p. 두 종목을 빼면 +1.68% → 두 종목만의 움직임이 아니었음",
-  "오른 종목 640 / 내린 종목 231 (오른 비율 70%)"
- ],
- "strong": [
-  {
-   "name": "바이오",
-   "d1": 5.04
-  },
-  {
-   "name": "2차전지",
-   "d1": 4.42
-  },
-  {
-   "name": "원전",
-   "d1": 4.24
-  }
- ],
- "weak": [
-  {
-   "name": "음식료",
-   "d1": -0.07
-  },
-  {
-   "name": "인터넷·IT서비스",
-   "d1": 0.38
-  },
-  {
-   "name": "지주사",
-   "d1": 0.55
-  }
- ],
+ "split": [],
+ "strong": [],
+ "weak": [],
  "conditions": [
   {
    "id": "streak_break",
@@ -108,32 +79,6 @@
    "check": "next_trading_day",
    "made_on": "20261214",
    "if_true": "7일 연속 매도가 끊김"
-  },
-  {
-   "id": "pivot",
-   "metric": "kospi_close",
-   "op": ">",
-   "value": 5146.53,
-   "unit": "pt",
-   "source": "market.json",
-   "path": "indices[코스피].close",
-   "basis": "confirmed",
-   "check": "next_trading_day",
-   "made_on": "20261214",
-   "if_true": "피벗 위에서 마침"
-  },
-  {
-   "id": "r1_break",
-   "metric": "kospi_close",
-   "op": ">",
-   "value": 5177.43,
-   "unit": "pt",
-   "source": "market.json",
-   "path": "indices[코스피].close",
-   "basis": "confirmed",
-   "check": "next_trading_day",
-   "made_on": "20261214",
-   "if_true": "R1 5,177 위 — 상승이 이어짐"
   }
  ],
  "formula": "순수외인 = 외국인 현물 − (삼성전자 + 삼성전자우 + SK하이닉스)",

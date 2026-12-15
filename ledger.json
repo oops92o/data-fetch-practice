@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-14 20:59",
+ "updated": "2026-12-15 18:04",
  "min_n": 10,
  "rows": [
   {
    "group": "판단이 바뀌는 조건",
    "label": "전체",
-   "n": 3,
+   "n": 5,
    "hit": 2,
-   "rate": 67,
+   "rate": 40,
    "thin": true,
    "detail": [
     {
@@ -40,20 +40,20 @@
     {
      "key": "pivot",
      "label": "피벗 위 마감",
-     "n": 0,
+     "n": 1,
      "hit": 0,
-     "rate": null,
+     "rate": 0,
      "thin": true,
-     "pending": 1
+     "pending": 0
     },
     {
      "key": "r1_break",
      "label": "R1 위 마감(상승 이어짐)",
-     "n": 0,
+     "n": 1,
      "hit": 0,
-     "rate": null,
+     "rate": 0,
      "thin": true,
-     "pending": 1
+     "pending": 0
     }
    ],
    "question": {
@@ -85,8 +85,8 @@
   {
    "group": "테마 급등 다음 날",
    "label": "되돌리지 않음(이어감+지킴)",
-   "n": 3,
-   "hit": 3,
+   "n": 4,
+   "hit": 4,
    "rate": 100,
    "thin": true,
    "note": "이어감 1 · 되돌림 0 · 코스피 대비 ±1.5%p 기준 · 12/14부터 장부에 쌓음"

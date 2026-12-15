@@ -74,7 +74,10 @@
    "if_true": "피벗 위에서 마침",
    "q": false,
    "qkind": "streak",
-   "result": null
+   "result": "miss",
+   "actual": 5010.04,
+   "check_date": "20261215",
+   "judged_on": "20261215"
   },
   {
    "id": "r1_break",
@@ -90,7 +93,10 @@
    "if_true": "R1 5,177 위 — 상승이 이어짐",
    "q": false,
    "qkind": "streak",
-   "result": null
+   "result": "miss",
+   "actual": 5010.04,
+   "check_date": "20261215",
+   "judged_on": "20261215"
   },
   {
    "id": "streak_break",
@@ -109,47 +115,37 @@
    "result": null
   }
  ],
- "updated": "2026-12-14 20:59",
+ "updated": "2026-12-15 18:04",
  "last": {
-  "made_on": "20261211",
-  "check_date": "20261214",
+  "made_on": "20261214",
+  "check_date": "20261215",
   "items": [
    {
-    "id": "ex_calm",
-    "label": "매도가 다시 대형주 안으로 좁혀짐",
-    "result": "hit",
-    "actual": -908.2,
-    "value": -1000,
-    "metric": "spot_foreign_ex",
+    "id": "pivot",
+    "label": "피벗 위에서 마침",
+    "result": "miss",
+    "actual": 5010.04,
+    "value": 5146.53,
+    "metric": "kospi_close",
     "op": ">",
     "q": false
    },
    {
-    "id": "rebound",
-    "label": "되돌림이 나옴 (급락 뒤 반등)",
-    "result": "hit",
-    "actual": 5131.24,
-    "value": 5064.32,
-    "metric": "kospi_close",
-    "op": ">",
-    "q": true
-   },
-   {
-    "id": "streak_break",
-    "label": "6일 연속 매도가 끊김",
+    "id": "r1_break",
+    "label": "R1 5,177 위 — 상승이 이어짐",
     "result": "miss",
-    "actual": -9637.9,
-    "value": 0,
-    "metric": "spot_foreign",
+    "actual": 5010.04,
+    "value": 5177.43,
+    "metric": "kospi_close",
     "op": ">",
     "q": false
    }
   ]
  },
  "total": {
-  "n": 3,
+  "n": 5,
   "hit": 2,
-  "rate": 67,
+  "rate": 40,
   "thin": true
  },
  "theme_spike": {
@@ -175,6 +171,14 @@
    "r1": 3.23,
    "next_rel": 3.72,
    "result": "이어감",
+   "disc": false
+  },
+  "20261214|2차전지": {
+   "date": "20261214",
+   "theme": "2차전지",
+   "r1": 3.1,
+   "next_rel": 0.34,
+   "result": "지킴",
    "disc": false
   }
  }
