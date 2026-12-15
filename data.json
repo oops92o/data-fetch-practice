@@ -111,7 +111,7 @@
     {
       "ticker": "023530",
       "name": "롯데쇼핑",
-      "amount_eok": -51.9
+      "amount_eok": -52.0
     }
   ],
   "twin_buy": [
@@ -119,49 +119,49 @@
       "ticker": "005830",
       "name": "DB손해보험",
       "pension_eok": 3.0,
-      "foreign_eok": 475.3
+      "foreign_eok": 475.0
     },
     {
       "ticker": "277810",
       "name": "레인보우로보틱스",
       "pension_eok": 1.7,
-      "foreign_eok": 423.7
+      "foreign_eok": 421.9
     },
     {
       "ticker": "086790",
       "name": "하나금융지주",
-      "pension_eok": 17.7,
-      "foreign_eok": 169.3
+      "pension_eok": 17.5,
+      "foreign_eok": 166.1
     },
     {
       "ticker": "001430",
       "name": "세아베스틸지주",
-      "pension_eok": 19.7,
-      "foreign_eok": 135.0
+      "pension_eok": 20.1,
+      "foreign_eok": 135.2
     },
     {
       "ticker": "000500",
       "name": "가온전선",
       "pension_eok": 1.8,
-      "foreign_eok": 114.3
+      "foreign_eok": 114.9
+    },
+    {
+      "ticker": "354320",
+      "name": "알멕",
+      "pension_eok": 23.9,
+      "foreign_eok": 82.1
     },
     {
       "ticker": "298040",
       "name": "효성중공업",
       "pension_eok": 8.7,
-      "foreign_eok": 91.1
+      "foreign_eok": 92.2
     },
     {
       "ticker": "281820",
       "name": "케이씨텍",
-      "pension_eok": 68.0,
-      "foreign_eok": 24.2
-    },
-    {
-      "ticker": "328130",
-      "name": "루닛",
-      "pension_eok": 8.4,
-      "foreign_eok": 83.4
+      "pension_eok": 68.3,
+      "foreign_eok": 24.6
     },
     {
       "ticker": "029780",
@@ -170,10 +170,10 @@
       "foreign_eok": 87.6
     },
     {
-      "ticker": "030530",
-      "name": "원익홀딩스",
-      "pension_eok": 0.7,
-      "foreign_eok": 78.5
+      "ticker": "328130",
+      "name": "루닛",
+      "pension_eok": 8.4,
+      "foreign_eok": 81.5
     }
   ]
 }
