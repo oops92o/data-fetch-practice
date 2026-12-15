@@ -41,6 +41,23 @@ HIST_FILE = "lending_history.json"
 HIST_DAYS = 60        # 최근 몇 거래일을 쌓아 둘지
 HIST_MIN_EOK = 100    # 기록 기간 중 잔고가 한 번이라도 이 금액(억) 이상이었던 종목만 기록해요 (파일 크기 때문)
 
+# ── 서버가 불안정한 날 대비 ─────────────────────────────────────────
+# 공공데이터포털이 연결을 끊는 날이 있어요. 그래서
+#  ① 받은 날짜는 lending_days.json 에 바로 저장해 두고, 다음 실행은 새 날짜만 받아요.
+#  ② 한 번 실행에 쓸 시간 상한(BUDGET)을 넘으면 받은 데까지 저장하고 멈춰요.
+#     워크플로가 다시 돌리면 저장된 데서 이어 받아요.
+DAY_CACHE = "lending_days.json"
+BUDGET_SEC = float(os.environ.get("LENDING_BUDGET_MIN", "7")) * 60
+START = time.monotonic()
+
+
+class OutOfTime(Exception):
+    """이번 실행에 쓸 시간을 다 썼어요."""
+
+
+def time_left():
+    return BUDGET_SEC - (time.monotonic() - START)
+
 
 # ── 1. API 부르기 ──────────────────────────────────────────────────
 def service_key():
@@ -60,6 +77,8 @@ def call(day, market, rows, page=1):
     }
     last = None
     for attempt in range(3):
+        if time_left() <= 0:
+            raise OutOfTime(f"시간 상한({BUDGET_SEC / 60:.0f}분)을 넘었어요")
         try:
             res = requests.get(URL, params=params, timeout=60)
             text = res.text.strip()
@@ -135,14 +154,23 @@ def fetch_day(day):
 
 
 # ── 2. 거래일 찾기 ─────────────────────────────────────────────────
-def find_trading_days(n):
+def find_trading_days(n, known=()):
     """오늘부터 거꾸로, 자료가 있는 날을 n개 찾아요 (최신이 맨 앞).
-    날마다 1건만 받아 보는 가벼운 호출이라 금방 끝나요."""
+    known(이미 거래일로 확인된 날짜들)에 닿으면 그 아래는 서버에 묻지 않고 그대로 써요."""
+    known = sorted(set(known), reverse=True)
     days = []
     d = datetime.now(KST)
     for _ in range(n * 2 + 20):
+        ds = d.strftime("%Y%m%d")
+        if ds in known:
+            days += [k for k in known if k <= ds and k not in days]
+            if len(days) >= n:
+                return days[:n]
+            # 아는 날짜가 모자라면 그 아래부터 다시 물어요.
+            d = datetime.strptime(known[-1], "%Y%m%d").replace(tzinfo=KST) - timedelta(days=1)
+            known = []
+            continue
         if d.weekday() < 5:   # 토·일은 부르지 않아요
-            ds = d.strftime("%Y%m%d")
             _, total = call(ds, MARKETS[0], 1)
             if total > 0:
                 days.append(ds)
@@ -150,6 +178,58 @@ def find_trading_days(n):
                     return days
         d -= timedelta(days=1)
     raise RuntimeError(f"자료가 있는 거래일을 {n}개 찾지 못했어요 (찾은 것: {days})")
+
+
+# ── 받은 날짜 저장소 (lending_days.json) ───────────────────────────
+def load_days():
+    try:
+        with open(DAY_CACHE, encoding="utf-8") as f:
+            c = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+    names = c.get("names", {})
+    out = {}
+    for d, rows in c.get("days", {}).items():
+        out[d] = {t: {"name": names.get(t, t), "market": MARKETS[r[0]], "bal": r[1],
+                      "bal_amt": r[2], "lent": r[3], "repaid": r[4]} for t, r in rows.items()}
+    return out
+
+
+def save_days(cache, keep):
+    """keep 에 든 날짜만 남겨 저장해요 (최신 6일 + 20일 전)."""
+    names, days = {}, {}
+    for d in sorted(keep):
+        if d not in cache:
+            continue
+        rows = {}
+        for t, x in cache[d].items():
+            names[t] = x["name"]
+            rows[t] = [MARKETS.index(x["market"]), int(x["bal"]), int(x["bal_amt"]),
+                       int(x["lent"]), int(x["repaid"])]
+        days[d] = rows
+    with open(DAY_CACHE, "w", encoding="utf-8") as f:
+        json.dump({"names": names, "days": days}, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def known_days():
+    """이미 거래일로 확인된, 빈틈없이 이어진 날짜들 (일별 기록의 거래일 목록).
+    저장소(lending_days.json)의 날짜는 중간이 비어 있어서 여기 쓰지 않아요."""
+    try:
+        with open(HIST_FILE, encoding="utf-8") as f:
+            h = json.load(f)
+        return list(h.get("trading_days") or h.get("dates", []))
+    except (FileNotFoundError, ValueError):
+        return []
+
+
+def join_days(a, b):
+    """이어진 거래일 목록 둘을 합쳐요. 서로 겹치지 않으면(사이가 빌 수 있으니) 최신 쪽만 써요."""
+    if not a or not b:
+        return sorted(set(a) | set(b))
+    old, new = sorted([sorted(a), sorted(b)], key=lambda x: x[-1])
+    if new[0] <= old[-1]:
+        return sorted(set(a) | set(b))
+    return new
 
 
 # ── 3. 해석 ────────────────────────────────────────────────────────
@@ -282,7 +362,7 @@ def build_history(cols, names):
     }
 
 
-def update_history(snap, days):
+def update_history(snap, days, known=()):
     """이미 받은 날은 다시 받지 않고, 비어 있는 날만 새로 받아 기록을 채워요.
     처음 한 번은 60일을 다 받아야 해서 몇 분 더 걸려요."""
     cols, names = load_history()
@@ -290,33 +370,49 @@ def update_history(snap, days):
         cols[d] = snap_to_col(day_snap)
         names.update({t: x["name"] for t, x in day_snap.items()})
 
-    wanted = sorted(find_trading_days(HIST_DAYS))
-    missing = [d for d in wanted if d not in cols]
+    wanted = sorted(find_trading_days(HIST_DAYS, known))
+    missing = [d for d in reversed(wanted) if d not in cols]   # 최근 날짜부터 채워요
     if missing:
-        print(f"  일별 기록: 비어 있는 {len(missing)}일을 받아요 ({missing[0]} ~ {missing[-1]})")
+        print(f"  일별 기록: 비어 있는 {len(missing)}일을 받아요 ({missing[-1]} ~ {missing[0]})")
     for d in missing:
-        day_snap = fetch_day(d)
+        try:
+            day_snap = fetch_day(d)
+        except (OutOfTime, RuntimeError) as e:
+            # 못 받은 날은 비워 두고, 받은 데까지만 저장해요. 다음 실행이 이어서 채워요.
+            print(f"    {d} 부터는 다음 실행에서 채워요: {e}")
+            break
         cols[d] = snap_to_col(day_snap)
         names.update({t: x["name"] for t, x in day_snap.items()})
         print(f"    {d}: {len(cols[d])}종목")
 
     cols = {d: cols[d] for d in wanted if d in cols}
     hist = build_history(cols, names)
+    hist["trading_days"] = wanted   # 비어 있는 날이 있어도 거래일 목록은 정확히 남겨요
     with open(HIST_FILE, "w", encoding="utf-8") as f:
         json.dump(hist, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"일별 기록 저장: {len(hist['dates'])}거래일, {len(hist['bal'])}종목")
+    gap = len(wanted) - len(hist["dates"])
+    print(f"일별 기록 저장: {len(hist['dates'])}거래일, {len(hist['bal'])}종목"
+          + (f" (비어 있는 {gap}일은 다음에)" if gap else ""))
 
 
 def main():
+    cache = load_days()
+    known = known_days()
     print("자료가 있는 거래일 찾는 중...")
-    days = find_trading_days(LONG + 1)
+    days = find_trading_days(LONG + 1, known)
     print("  최신:", days[0], "/ 5일 전:", days[SHORT], "/ 20일 전:", days[LONG])
 
     need = sorted(set(days[:SHORT + 1] + [days[LONG]]))
-    snap = {}
-    for d in need:
-        snap[d] = fetch_day(d)
-        print(f"  {d}: {len(snap[d])}종목")
+    new = [d for d in need if d not in cache]
+    print(f"  필요한 {len(need)}일 중 저장돼 있는 {len(need) - len(new)}일은 다시 받지 않아요")
+    try:
+        for d in reversed(new):              # 최신 날짜부터 받아요
+            cache[d] = fetch_day(d)
+            save_days(cache, need)           # 하루 받을 때마다 바로 저장
+            print(f"  {d}: {len(cache[d])}종목")
+    finally:
+        save_days(cache, need)
+    snap = {d: cache[d] for d in need}
     if not snap[days[0]]:
         raise RuntimeError("최신 거래일 자료가 비어 있어요.")
 
@@ -327,7 +423,7 @@ def main():
 
     # 일별 기록은 '있으면 좋은' 자료라, 실패해도 위 lending.json 은 그대로 둬요.
     try:
-        update_history(snap, days)
+        update_history(snap, days, join_days(known, days))
     except SystemExit:
         raise
     except Exception as e:
