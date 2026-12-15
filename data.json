@@ -119,61 +119,61 @@
       "ticker": "005830",
       "name": "DB손해보험",
       "pension_eok": 3.0,
-      "foreign_eok": 475.7
+      "foreign_eok": 475.3
     },
     {
       "ticker": "277810",
       "name": "레인보우로보틱스",
       "pension_eok": 1.7,
-      "foreign_eok": 424.9
+      "foreign_eok": 423.7
     },
     {
       "ticker": "086790",
       "name": "하나금융지주",
       "pension_eok": 17.7,
-      "foreign_eok": 170.8
+      "foreign_eok": 169.3
     },
     {
       "ticker": "001430",
       "name": "세아베스틸지주",
       "pension_eok": 19.7,
-      "foreign_eok": 135.2
+      "foreign_eok": 135.0
     },
     {
       "ticker": "000500",
       "name": "가온전선",
       "pension_eok": 1.8,
-      "foreign_eok": 115.5
+      "foreign_eok": 114.3
     },
     {
       "ticker": "298040",
       "name": "효성중공업",
       "pension_eok": 8.7,
-      "foreign_eok": 88.7
-    },
-    {
-      "ticker": "328130",
-      "name": "루닛",
-      "pension_eok": 8.4,
-      "foreign_eok": 84.5
-    },
-    {
-      "ticker": "029780",
-      "name": "삼성카드",
-      "pension_eok": 3.4,
-      "foreign_eok": 87.9
+      "foreign_eok": 91.1
     },
     {
       "ticker": "281820",
       "name": "케이씨텍",
       "pension_eok": 68.0,
-      "foreign_eok": 21.2
+      "foreign_eok": 24.2
     },
     {
-      "ticker": "030200",
-      "name": "KT",
-      "pension_eok": 41.8,
-      "foreign_eok": 33.1
+      "ticker": "328130",
+      "name": "루닛",
+      "pension_eok": 8.4,
+      "foreign_eok": 83.4
+    },
+    {
+      "ticker": "029780",
+      "name": "삼성카드",
+      "pension_eok": 3.4,
+      "foreign_eok": 87.6
+    },
+    {
+      "ticker": "030530",
+      "name": "원익홀딩스",
+      "pension_eok": 0.7,
+      "foreign_eok": 78.5
     }
   ]
 }
