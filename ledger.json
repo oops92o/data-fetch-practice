@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15 20:00",
+ "updated": "2026-12-16 01:43",
  "min_n": 10,
  "rows": [
   {
@@ -17,7 +17,7 @@
      "hit": 0,
      "rate": 0,
      "thin": true,
-     "pending": 0
+     "pending": 1
     },
     {
      "key": "ex_calm",
@@ -26,16 +26,7 @@
      "hit": 1,
      "rate": 100,
      "thin": true,
-     "pending": 0
-    },
-    {
-     "key": "rebound",
-     "label": "급등락 다음 날 되돌림",
-     "n": 1,
-     "hit": 1,
-     "rate": 100,
-     "thin": true,
-     "pending": 0
+     "pending": 1
     },
     {
      "key": "pivot",
@@ -43,6 +34,15 @@
      "n": 1,
      "hit": 0,
      "rate": 0,
+     "thin": true,
+     "pending": 1
+    },
+    {
+     "key": "rebound",
+     "label": "급등락 다음 날 되돌림",
+     "n": 1,
+     "hit": 1,
+     "rate": 100,
      "thin": true,
      "pending": 0
     },
@@ -99,7 +99,7 @@
    "rate": null,
    "thin": false,
    "baseline": true,
-   "note": "다음 날 평균 -0.58% · 이어감 25% · 되돌림 39%"
+   "note": "다음 날 평균 -0.57% · 이어감 25% · 되돌림 39%"
   },
   {
    "group": "상대강도 레이더",
