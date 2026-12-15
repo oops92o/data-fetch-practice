@@ -12,14 +12,14 @@
   {
    "key": "breadth",
    "name": "시장 폭",
-   "score": 57,
-   "detail": "오른 종목 비율 53%"
+   "score": 56,
+   "detail": "오른 종목 비율 52%"
   },
   {
    "key": "highlow",
    "name": "신고가·신저가",
-   "score": 45,
-   "detail": "신고가 30종목, 신저가 37종목"
+   "score": 43,
+   "detail": "신고가 30종목, 신저가 39종목"
   },
   {
    "key": "volatility",
@@ -30,7 +30,7 @@
   {
    "key": "money",
    "name": "매수 거래대금",
-   "score": 29,
+   "score": 28,
    "detail": "오른 종목 거래대금 비중 41%"
   },
   {
