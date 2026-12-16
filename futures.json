@@ -12,7 +12,7 @@
   "meaning": "반등 베팅·헤지 풀기·차익거래 중 하나예요. 다음 날 현물이 따라오는지 보세요",
   "fut_streak": 1,
   "fut_5d": 10636.0,
-  "spot_5d": -79157.3,
+  "spot_5d": -78708.1,
   "follow": null
  },
  "days": [
@@ -211,18 +211,18 @@
    "fut_foreign_qty": 1544,
    "fut_inst": -2291.6,
    "fut_indiv": -653.7,
-   "spot_foreign": -9337.2,
-   "spot_inst": 2055.2,
-   "spot_indiv": -1949.3,
-   "spot_foreign_kq": -3154.5,
+   "spot_foreign": -8888.0,
+   "spot_inst": 2146.5,
+   "spot_indiv": -2499.3,
+   "spot_foreign_kq": -3164.8,
    "quad": "fut_only",
    "label": "현물 매도 · 선물 매수",
    "big": {
-    "삼성전자": -2070.8,
-    "삼성전자우": -851.9,
-    "SK하이닉스": -3377.4
+    "삼성전자": -2072.8,
+    "삼성전자우": -856.4,
+    "SK하이닉스": -3367.9
    },
-   "spot_foreign_ex": -3037.1,
+   "spot_foreign_ex": -2590.9,
    "vkospi": 49.35,
    "kospi_chg": 0.59
   }
