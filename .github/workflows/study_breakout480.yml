@@ -1,0 +1,57 @@
+name: 480일선 돌파 백테스트
+
+# 한 번씩 돌리는 분석이에요. 결과는 study/breakout480.json · .md 에 저장돼요.
+# 전 종목 시세 약 1,000거래일을 처음 한 번 받는 데 오래 걸려서, 받은 시세는 캐시에 남겨 다음에 다시 써요.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "돌릴 분석 (study_breakout480.py = 패턴만, study_breakout480_flow.py = 수급 붙여서)"
+        default: "study_breakout480_flow.py"
+  push:
+    branches: [study-breakout480]
+    paths: [study_breakout480.py, study_breakout480_flow.py, .github/workflows/study_breakout480.yml]
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 라이브러리 설치
+        run: pip install pykrx numpy
+
+      - name: 받아 둔 시세 불러오기
+        uses: actions/cache@v4
+        with:
+          path: study_cache
+          key: ohlcv-${{ github.run_id }}
+          restore-keys: ohlcv-
+
+      - name: 백테스트
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          PYTHONUNBUFFERED: "1"
+          SCRIPT: ${{ github.event.inputs.script || 'study_breakout480_flow.py' }}
+        run: python "$SCRIPT"
+
+      - name: 결과 커밋
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add study/breakout480*.json study/breakout480*.md 2>/dev/null || true
+          git commit -m "480일선 돌파 백테스트 결과" || { echo "변경 없음"; exit 0; }
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1
