@@ -29,7 +29,7 @@ jobs:
         run: pip install pykrx numpy
 
       - name: 받아 둔 시세 불러오기
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: study_cache
           key: ohlcv-${{ github.run_id }}
@@ -42,6 +42,13 @@ jobs:
           PYTHONUNBUFFERED: "1"
           SCRIPT: ${{ github.event.inputs.script || 'study_foreign_accum.py' }}
         run: python "$SCRIPT"
+
+      - name: 받은 자료 캐시에 저장 (실패해도 받은 데까지)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: study_cache
+          key: ohlcv-${{ github.run_id }}
 
       - name: 결과 커밋
         if: always()

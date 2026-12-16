@@ -59,12 +59,17 @@ def save(path, obj):
 
 
 def retry(fn, what):
-    for attempt in range(4):
+    """pykrx 는 오류가 나면 빈 표를 돌려주기도 해요. 빈 표도 실패로 보고 다시 시도해요."""
+    for attempt in range(5):
         try:
-            return fn()
+            df = fn()
+            if df is not None and len(df) and len(df.columns):
+                return df
+            print(f"  빈 응답, 다시 시도 {attempt + 1}/5: {what}")
         except Exception as e:
-            print(f"  다시 시도 {attempt + 1}/4: {what} {e}")
-            time.sleep(3 * (attempt + 1))
+            print(f"  다시 시도 {attempt + 1}/5: {what} {e}")
+        time.sleep(5 * (attempt + 1))
+    print(f"  건너뜀: {what}")
     return None
 
 
@@ -83,7 +88,11 @@ def fetch_flows(days):
             if df is None:
                 ok = False
                 continue
-            col = "순매수거래대금" if "순매수거래대금" in df.columns else df.columns[-1]
+            if "순매수거래대금" not in df.columns:
+                print(f"  열이 달라요 {d} {m}: {list(df.columns)}")
+                ok = False
+                continue
+            col = "순매수거래대금"
             snap.update({k: float(v) for k, v in df[col].items()})
         if ok:
             c[d] = snap
