@@ -175,22 +175,6 @@
    "judged_on": "20261216"
   },
   {
-   "id": "ex_calm",
-   "metric": "spot_foreign_ex",
-   "op": ">",
-   "value": -1000,
-   "unit": "억",
-   "source": "futures.json",
-   "path": "days[date].spot_foreign_ex",
-   "basis": "confirmed",
-   "check": "next_trading_day",
-   "made_on": "20261216",
-   "if_true": "매도가 다시 대형주 안으로 좁혀짐",
-   "q": true,
-   "qkind": "spread",
-   "result": null
-  },
-  {
    "id": "r1_break",
    "metric": "kospi_close",
    "op": ">",
@@ -203,7 +187,7 @@
    "made_on": "20261216",
    "if_true": "R1 5,126 위 — 상승이 이어짐",
    "q": false,
-   "qkind": "spread",
+   "qkind": "streak",
    "result": null
   },
   {
@@ -218,12 +202,12 @@
    "check": "next_trading_day",
    "made_on": "20261216",
    "if_true": "9일 연속 매도가 끊김",
-   "q": false,
-   "qkind": "spread",
+   "q": true,
+   "qkind": "streak",
    "result": null
   }
  ],
- "updated": "2026-12-16 19:11",
+ "updated": "2026-12-17 05:27",
  "last": {
   "made_on": "20261215",
   "check_date": "20261216",

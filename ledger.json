@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16 19:11",
+ "updated": "2026-12-17 05:27",
  "min_n": 10,
  "rows": [
   {
@@ -26,7 +26,7 @@
      "hit": 1,
      "rate": 50,
      "thin": true,
-     "pending": 1
+     "pending": 0
     },
     {
      "key": "pivot",
