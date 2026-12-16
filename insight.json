@@ -1,6 +1,6 @@
 {
  "base": "20261216",
- "made": "2026-12-16 18:53",
+ "made": "2026-12-16 19:11",
  "basis": "confirmed",
  "scope": "수급은 따로 적지 않으면 코스피 · KRX 정규장 · 주식(ETF 제외) · NXT 별도",
  "kospi": {
@@ -116,6 +116,19 @@
    "check": "next_trading_day",
    "made_on": "20261216",
    "if_true": "9일 연속 매도가 끊김"
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5125.5,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261216",
+   "if_true": "R1 5,126 위 — 상승이 이어짐"
   }
  ],
  "formula": "순수외인 = 외국인 현물 − (삼성전자 + 삼성전자우 + SK하이닉스)",

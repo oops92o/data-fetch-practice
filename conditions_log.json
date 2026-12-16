@@ -131,7 +131,10 @@
    "if_true": "매도가 다시 대형주 안으로 좁혀짐",
    "q": true,
    "qkind": "spread",
-   "result": null
+   "result": "miss",
+   "actual": -3037.1,
+   "check_date": "20261216",
+   "judged_on": "20261216"
   },
   {
    "id": "pivot",
@@ -147,7 +150,10 @@
    "if_true": "피벗 위에서 마침",
    "q": false,
    "qkind": "spread",
-   "result": null
+   "result": "hit",
+   "actual": 5039.69,
+   "check_date": "20261216",
+   "judged_on": "20261216"
   },
   {
    "id": "streak_break",
@@ -163,49 +169,100 @@
    "if_true": "8일 연속 매도가 끊김",
    "q": false,
    "qkind": "spread",
+   "result": "miss",
+   "actual": -9337.2,
+   "check_date": "20261216",
+   "judged_on": "20261216"
+  },
+  {
+   "id": "ex_calm",
+   "metric": "spot_foreign_ex",
+   "op": ">",
+   "value": -1000,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign_ex",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261216",
+   "if_true": "매도가 다시 대형주 안으로 좁혀짐",
+   "q": true,
+   "qkind": "spread",
+   "result": null
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5125.5,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261216",
+   "if_true": "R1 5,126 위 — 상승이 이어짐",
+   "q": false,
+   "qkind": "spread",
+   "result": null
+  },
+  {
+   "id": "streak_break",
+   "metric": "spot_foreign",
+   "op": ">",
+   "value": 0,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261216",
+   "if_true": "9일 연속 매도가 끊김",
+   "q": false,
+   "qkind": "spread",
    "result": null
   }
  ],
- "updated": "2026-12-16 15:48",
+ "updated": "2026-12-16 19:11",
  "last": {
-  "made_on": "20261214",
-  "check_date": "20261215",
+  "made_on": "20261215",
+  "check_date": "20261216",
   "items": [
+   {
+    "id": "ex_calm",
+    "label": "매도가 다시 대형주 안으로 좁혀짐",
+    "result": "miss",
+    "actual": -3037.1,
+    "value": -1000,
+    "metric": "spot_foreign_ex",
+    "op": ">",
+    "q": true
+   },
    {
     "id": "pivot",
     "label": "피벗 위에서 마침",
-    "result": "miss",
-    "actual": 5010.04,
-    "value": 5146.53,
-    "metric": "kospi_close",
-    "op": ">",
-    "q": false
-   },
-   {
-    "id": "r1_break",
-    "label": "R1 5,177 위 — 상승이 이어짐",
-    "result": "miss",
-    "actual": 5010.04,
-    "value": 5177.43,
+    "result": "hit",
+    "actual": 5039.69,
+    "value": 5005.14,
     "metric": "kospi_close",
     "op": ">",
     "q": false
    },
    {
     "id": "streak_break",
-    "label": "7일 연속 매도가 끊김",
+    "label": "8일 연속 매도가 끊김",
     "result": "miss",
-    "actual": -28031.9,
+    "actual": -9337.2,
     "value": 0,
     "metric": "spot_foreign",
     "op": ">",
-    "q": true
+    "q": false
    }
   ]
  },
  "total": {
-  "n": 6,
-  "hit": 2,
+  "n": 9,
+  "hit": 3,
   "rate": 33,
   "thin": true
  },
@@ -240,6 +297,14 @@
    "r1": 3.1,
    "next_rel": 0.34,
    "result": "지킴",
+   "disc": false
+  },
+  "20261215|반도체 장비": {
+   "date": "20261215",
+   "theme": "반도체 장비",
+   "r1": 3.66,
+   "next_rel": 3.12,
+   "result": "이어감",
    "disc": false
   }
  }
