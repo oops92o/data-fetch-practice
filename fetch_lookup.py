@@ -7,6 +7,9 @@
 판정 규칙 (예전 '내 종목 트래킹'과 같아요)
   파는 힘 3가지: ① 외국인 5일 순매도 ② 연기금 5일 순매도 ③ 대차잔고 5일 증가
   회복 신호 4가지: 외국인 매수 전환, 연기금 매수 전환, 대차잔고 5일 감소, 종가가 5일 평균 위
+  외국인 대량 매도 경고: 20일 외국인 순매도가 시가총액의 1% 이상이고, 5일씩 4묶음 중 순매수 묶음이 1개 이하
+    (study/foreign_accum.md 2년 백테스트: 이런 종목은 60일 뒤 같은 시총 구간 평균보다 평균 −2.0%,
+     평균을 이긴 비율 35% (전체 38%). 소형주에서 특히 뚜렷했어요)
 
 그리고 매일 '파는 힘 우세(3/3)'와 '사는 힘 우세(0/3)' 종목을 signal_log.json 에 적어 두고,
 5일·10일 뒤 실제 주가가 어땠는지 계산해 lookup.json 의 validation 에 넣어요.
@@ -28,6 +31,8 @@ LOG_KEEP = 30           # 결과를 못 낸 날의 종목 목록을 며칠까지
 EOK = 1e8
 MARKETS = {"KOSPI": "코스피", "KOSDAQ": "코스닥"}
 STATUS = {3: ("sell", "파는 힘 우세"), 0: ("buy", "사는 힘 우세")}
+HEAVY_SELL_PCT = -1.0   # 외국인 20일 순매수 ÷ 시총 (%) 이 이 값 이하면 '대량 매도'
+HEAVY_SELL_MAX_POS = 1  # 그리고 5일 묶음 4개 중 순매수 묶음이 이 개수 이하
 OUT_FILE = "lookup.json"
 LOG_FILE = "signal_log.json"
 
@@ -107,20 +112,40 @@ def trading_days(end_day):
 
 
 def fetch_prices(days):
-    """{날짜: {종목코드: 종가}} 와 {종목코드: 시장} 을 돌려줘요."""
+    """{날짜: {종목코드: 종가}}, {종목코드: 시장}, {종목코드: 시가총액(억)} (마지막 날 기준)."""
     from pykrx import stock
-    prices, market_of = {}, {}
+    prices, market_of, cap_of = {}, {}, {}
     for d in days:
         prices[d] = {}
         for m, label in MARKETS.items():
             df = stock.get_market_ohlcv_by_ticker(d, market=m)
+            last = d == days[-1]
             for t, r in df.iterrows():
                 if float(r["종가"]) > 0:
                     prices[d][t] = float(r["종가"])
                     market_of[t] = label
+                    if last and "시가총액" in df.columns and float(r["시가총액"]) > 0:
+                        cap_of[t] = float(r["시가총액"]) / EOK
+            if last and "시가총액" not in df.columns:   # 시세에 시총이 없으면 따로 받아요 (시장당 1번)
+                try:
+                    cap = stock.get_market_cap(d, market=m)["시가총액"]
+                    cap_of.update({t: float(v) / EOK for t, v in cap.items() if float(v) > 0})
+                except Exception as e:
+                    print("  시가총액 못 받음:", m, e)
             time.sleep(0.4)
         print(f"  시세 {d}: {len(prices[d])}종목")
-    return prices, market_of
+    print(f"  시가총액: {len(cap_of)}종목")
+    return prices, market_of, cap_of
+
+
+def heavy_sell(fr, cap_eok):
+    """외국인 대량 매도 여부와 20일 순매수 ÷ 시총(%). fr = 최근 20거래일 외국인 순매수(억)."""
+    if not cap_eok or len(fr) < 20:
+        return False, None
+    pct = sum(fr[-20:]) / cap_eok * 100
+    blocks = [sum(fr[-20:][i:i + 5]) for i in range(0, 20, 5)]
+    pos = sum(1 for b in blocks if b > 0)
+    return (pct <= HEAVY_SELL_PCT and pos <= HEAVY_SELL_MAX_POS), round(pct, 2)
 
 
 def fetch_flows(days):
@@ -142,7 +167,7 @@ def fetch_flows(days):
 
 
 # ── 2. 계산 (인터넷 없이도 돌아가는 순수 계산) ──────────────────────
-def analyze(t, days, prices, flows, ls, kospi_vol):
+def analyze(t, days, prices, flows, ls, kospi_vol, cap_eok=None):
     """한 종목을 트래킹 카드와 같은 규칙으로 분석해요. 오늘 종가가 없으면 None."""
     closes = [prices[d].get(t) for d in days]          # DAYS+1 개 (맨 앞은 등락률 계산용)
     if closes[-1] is None:
@@ -179,6 +204,12 @@ def analyze(t, days, prices, flows, ls, kospi_vol):
         "chg": chg,
         "r20": round((closes[-1] / first - 1) * 100, 1) if first else None,
     }
+    heavy, fpct = heavy_sell(fr, cap_eok)
+    if fpct is not None:
+        row["fw"] = fpct            # 외국인 20일 순매수 ÷ 시총 (%)
+        row["cap"] = round(cap_eok)
+    if heavy:
+        row["fx"] = 1               # 외국인 대량 매도 경고
     if vol20:
         row["v"] = [vol20, ratio, label, round(vol20 / kospi_vol, 1) if kospi_vol else None]
     if ls:
@@ -257,7 +288,7 @@ def summarize(log):
     return out
 
 
-def build(days, prices, market_of, flows, names, lend, sig, sector_of, kospi_vol, old_log):
+def build(days, prices, market_of, flows, names, lend, sig, sector_of, kospi_vol, old_log, cap_of=None):
     rules = {}
     for side_name in ("up", "down"):
         for x in sig.get(side_name, []):
@@ -266,7 +297,7 @@ def build(days, prices, market_of, flows, names, lend, sig, sector_of, kospi_vol
     stocks = {}
     for t in prices[days[-1]]:
         ls = dict(zip(lend["fields"], lend["stocks"][t])) if lend and t in lend["stocks"] else None
-        row = analyze(t, days, prices, flows, ls, kospi_vol)
+        row = analyze(t, days, prices, flows, ls, kospi_vol, (cap_of or {}).get(t))
         if row is None:
             continue
         row["n"] = names.get(t) or (ls["name"] if ls else t)
@@ -308,7 +339,7 @@ def main():
     days, kospi_vol = trading_days(end_day)
     print("거래일:", days[0], "~", days[-1])
 
-    prices, market_of = fetch_prices(days)
+    prices, market_of, cap_of = fetch_prices(days)
     flows, names = fetch_flows(days[1:])
 
     lend = load("lending.json")
@@ -316,13 +347,14 @@ def main():
     sector_of = (load("market.json", {}) or {}).get("sector_of", {})
     old_log = load(LOG_FILE, {"days": {}})
 
-    data, log = build(days, prices, market_of, flows, names, lend, sig, sector_of, kospi_vol, old_log)
+    data, log = build(days, prices, market_of, flows, names, lend, sig, sector_of, kospi_vol, old_log, cap_of)
     save(OUT_FILE, data)
     save(LOG_FILE, log)
 
     n = len(data["stocks"])
     cnt = {k: sum(1 for s in data["stocks"].values() if s["pr"] == k) for k in range(4)}
-    print(f"저장 완료: {data['date']} / {n}종목 / 파는 힘 0~3: {cnt}")
+    print(f"저장 완료: {data['date']} / {n}종목 / 파는 힘 0~3: {cnt}"
+          f" / 외국인 대량 매도 {sum(1 for s in data['stocks'].values() if s.get('fx'))}종목")
     print(f"신호 기록 {data['log_days']}일째, 검증 가능한 기간: {list(data['validation'])}")
 
 
