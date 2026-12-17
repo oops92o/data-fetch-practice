@@ -1,48 +1,48 @@
 {
- "date": "20261216",
- "score": 34,
+ "date": "20261217",
+ "score": 38,
  "label": "공포",
  "components": [
   {
    "key": "momentum",
    "name": "시장 모멘텀",
-   "score": 10,
-   "detail": "125일 평균선 대비 -21.5%"
+   "score": 15,
+   "detail": "125일 평균선 대비 -19.4%"
   },
   {
    "key": "breadth",
    "name": "시장 폭",
-   "score": 51,
-   "detail": "오른 종목 비율 50%"
+   "score": 47,
+   "detail": "오른 종목 비율 49%"
   },
   {
    "key": "highlow",
    "name": "신고가·신저가",
-   "score": 26,
-   "detail": "신고가 14종목, 신저가 40종목"
+   "score": 55,
+   "detail": "신고가 34종목, 신저가 28종목"
   },
   {
    "key": "volatility",
    "name": "변동성",
-   "score": 41,
-   "detail": "하루 평균 출렁임 3.60%"
+   "score": 40,
+   "detail": "하루 평균 출렁임 3.62%"
   },
   {
    "key": "money",
    "name": "매수 거래대금",
-   "score": 48,
-   "detail": "오른 종목 거래대금 비중 49%"
+   "score": 41,
+   "detail": "오른 종목 거래대금 비중 47%"
   },
   {
    "key": "foreign",
    "name": "외국인 수급",
-   "score": 28,
-   "detail": "최근 5일 순매수 −7.87조"
+   "score": 29,
+   "detail": "최근 5일 순매수 −7.75조"
   }
  ],
  "kospi": {
-  "close": 5039.69,
-  "change_pct": 0.59
+  "close": 5153.66,
+  "change_pct": 2.26
  },
  "history": [
   {
@@ -140,6 +140,10 @@
   {
    "date": "20261216",
    "score": 34
+  },
+  {
+   "date": "20261217",
+   "score": 38
   }
  ]
 }
