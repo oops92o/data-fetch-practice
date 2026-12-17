@@ -213,6 +213,38 @@
    "judged_on": "20261217"
   },
   {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5149.73,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261217",
+   "if_true": "피벗 위에서 마침",
+   "q": false,
+   "qkind": "streak",
+   "result": null
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5196.23,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261217",
+   "if_true": "R1 5,196 위 — 상승이 이어짐",
+   "q": false,
+   "qkind": "streak",
+   "result": null
+  },
+  {
    "id": "streak_break",
    "metric": "spot_foreign",
    "op": ">",
@@ -229,7 +261,7 @@
    "result": null
   }
  ],
- "updated": "2026-12-18 02:22",
+ "updated": "2026-12-18 03:39",
  "last": {
   "made_on": "20261216",
   "check_date": "20261217",

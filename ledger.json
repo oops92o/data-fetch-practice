@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 02:22",
+ "updated": "2026-12-18 03:39",
  "min_n": 10,
  "rows": [
   {
@@ -20,26 +20,26 @@
      "pending": 1
     },
     {
-     "key": "ex_calm",
-     "label": "외국인 매도가 대형주 안으로 좁혀짐",
-     "n": 2,
-     "hit": 1,
-     "rate": 50,
-     "thin": true,
-     "pending": 0
-    },
-    {
      "key": "pivot",
      "label": "피벗 위 마감",
      "n": 2,
      "hit": 1,
      "rate": 50,
      "thin": true,
-     "pending": 0
+     "pending": 1
     },
     {
      "key": "r1_break",
      "label": "R1 위 마감(상승 이어짐)",
+     "n": 2,
+     "hit": 1,
+     "rate": 50,
+     "thin": true,
+     "pending": 1
+    },
+    {
+     "key": "ex_calm",
+     "label": "외국인 매도가 대형주 안으로 좁혀짐",
      "n": 2,
      "hit": 1,
      "rate": 50,
