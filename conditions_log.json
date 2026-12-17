@@ -188,7 +188,10 @@
    "if_true": "R1 5,126 위 — 상승이 이어짐",
    "q": false,
    "qkind": "streak",
-   "result": null
+   "result": "hit",
+   "actual": 5153.66,
+   "check_date": "20261217",
+   "judged_on": "20261217"
   },
   {
    "id": "streak_break",
@@ -204,51 +207,60 @@
    "if_true": "9일 연속 매도가 끊김",
    "q": true,
    "qkind": "streak",
+   "result": "miss",
+   "actual": -4258.7,
+   "check_date": "20261217",
+   "judged_on": "20261217"
+  },
+  {
+   "id": "streak_break",
+   "metric": "spot_foreign",
+   "op": ">",
+   "value": 0,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261217",
+   "if_true": "10일 연속 매도가 끊김",
+   "q": true,
+   "qkind": "streak",
    "result": null
   }
  ],
- "updated": "2026-12-17 12:13",
+ "updated": "2026-12-18 02:22",
  "last": {
-  "made_on": "20261215",
-  "check_date": "20261216",
+  "made_on": "20261216",
+  "check_date": "20261217",
   "items": [
    {
-    "id": "ex_calm",
-    "label": "매도가 다시 대형주 안으로 좁혀짐",
-    "result": "miss",
-    "actual": -3037.1,
-    "value": -1000,
-    "metric": "spot_foreign_ex",
-    "op": ">",
-    "q": true
-   },
-   {
-    "id": "pivot",
-    "label": "피벗 위에서 마침",
+    "id": "r1_break",
+    "label": "R1 5,126 위 — 상승이 이어짐",
     "result": "hit",
-    "actual": 5039.69,
-    "value": 5005.14,
+    "actual": 5153.66,
+    "value": 5125.5,
     "metric": "kospi_close",
     "op": ">",
     "q": false
    },
    {
     "id": "streak_break",
-    "label": "8일 연속 매도가 끊김",
+    "label": "9일 연속 매도가 끊김",
     "result": "miss",
-    "actual": -9337.2,
+    "actual": -4258.7,
     "value": 0,
     "metric": "spot_foreign",
     "op": ">",
-    "q": false
+    "q": true
    }
   ]
  },
  "total": {
-  "n": 9,
-  "hit": 3,
-  "rate": 33,
-  "thin": true
+  "n": 11,
+  "hit": 4,
+  "rate": 36,
+  "thin": false
  },
  "theme_spike": {
   "20261211|음식료": {
