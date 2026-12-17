@@ -1,11 +1,11 @@
 {
  "base": "20261217",
- "made": "2026-12-18 02:22",
+ "made": "2026-12-18 03:37",
  "basis": "confirmed",
  "scope": "수급은 따로 적지 않으면 코스피 · KRX 정규장 · 주식(ETF 제외) · NXT 별도",
  "kospi": {
   "d1": 2.26,
-  "close": null
+  "close": 5153.66
  },
  "question": {
   "kind": "streak",
@@ -63,9 +63,38 @@
   }
  ],
  "hand": "누른 손: 개인 −4,455억",
- "split": [],
- "strong": [],
- "weak": [],
+ "split": [
+  "지수 +2.29% 중 삼전·닉스 몫 +1.53%p. 두 종목을 빼면 +1.38% → 두 종목만의 움직임이 아니었음",
+  "오른 종목 575 / 내린 종목 287 (오른 비율 63%)"
+ ],
+ "strong": [
+  {
+   "name": "반도체 장비",
+   "d1": 7.71
+  },
+  {
+   "name": "인터넷·IT서비스",
+   "d1": 6.72
+  },
+  {
+   "name": "메모리",
+   "d1": 3.48
+  }
+ ],
+ "weak": [
+  {
+   "name": "방산",
+   "d1": -1.39
+  },
+  {
+   "name": "조선",
+   "d1": -1.14
+  },
+  {
+   "name": "2차전지",
+   "d1": -0.82
+  }
+ ],
  "conditions": [
   {
    "id": "streak_break",
@@ -79,6 +108,32 @@
    "check": "next_trading_day",
    "made_on": "20261217",
    "if_true": "10일 연속 매도가 끊김"
+  },
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5149.73,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261217",
+   "if_true": "피벗 위에서 마침"
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5196.23,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261217",
+   "if_true": "R1 5,196 위 — 상승이 이어짐"
   }
  ],
  "formula": "순수외인 = 외국인 현물 − (삼성전자 + 삼성전자우 + SK하이닉스)",
