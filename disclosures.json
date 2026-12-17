@@ -1,14 +1,86 @@
 {
- "updated": "2026-12-17 04:54",
+ "updated": "2026-12-17 11:18",
  "from": "20261213",
  "to": "20261217",
- "scanned": 3395,
+ "scanned": 3458,
  "counts": {
-  "bad": 69,
-  "good": 127,
+  "good": 129,
+  "bad": 67,
   "earn": 4
  },
  "items": [
+  {
+   "no": "20261217900188",
+   "date": "20261217",
+   "corp": "비아트론",
+   "code": "141000",
+   "market": "코스닥",
+   "title": "[기재정정]단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217900188"
+  },
+  {
+   "no": "20261217900166",
+   "date": "20261217",
+   "corp": "아이센스",
+   "code": "099190",
+   "market": "코스닥",
+   "title": "주식소각결정",
+   "tag": "good",
+   "word": "주식소각결정",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217900166"
+  },
+  {
+   "no": "20261217900152",
+   "date": "20261217",
+   "corp": "AP위성",
+   "code": "211270",
+   "market": "코스닥",
+   "title": "[기재정정]단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217900152"
+  },
+  {
+   "no": "20261217900128",
+   "date": "20261217",
+   "corp": "미래컴퍼니",
+   "code": "049950",
+   "market": "코스닥",
+   "title": "단일판매ㆍ공급계약체결(자율공시)",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217900128"
+  },
+  {
+   "no": "20261217800162",
+   "date": "20261217",
+   "corp": "한세예스24홀딩스",
+   "code": "016450",
+   "market": "코스피",
+   "title": "유상증자결정(종속회사의주요경영사항)",
+   "tag": "bad",
+   "word": "유상증자결정",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800162"
+  },
+  {
+   "no": "20261217800076",
+   "date": "20261217",
+   "corp": "LIG디펜스앤에어로스페이스",
+   "code": "079550",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800076"
+  },
   {
    "no": "20261216901965",
    "date": "20261216",
@@ -2336,78 +2408,6 @@
    "word": "상장폐지",
    "fix": false,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214901222"
-  },
-  {
-   "no": "20261214901219",
-   "date": "20261214",
-   "corp": "아리바이오홀딩스",
-   "code": "290690",
-   "market": "코스닥",
-   "title": "불성실공시법인지정              (공시번복)",
-   "tag": "bad",
-   "word": "불성실공시법인지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214901219"
-  },
-  {
-   "no": "20261214901205",
-   "date": "20261214",
-   "corp": "우원개발",
-   "code": "046940",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214901205"
-  },
-  {
-   "no": "20261214901200",
-   "date": "20261214",
-   "corp": "희림",
-   "code": "037440",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214901200"
-  },
-  {
-   "no": "20261214901114",
-   "date": "20261214",
-   "corp": "오션인더블유",
-   "code": "052300",
-   "market": "코스닥",
-   "title": "기타시장안내(관리종목지정우려종목)              (시가총액 200억원 미달)",
-   "tag": "bad",
-   "word": "관리종목지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214901114"
-  },
-  {
-   "no": "20261214901089",
-   "date": "20261214",
-   "corp": "아스타",
-   "code": "246720",
-   "market": "코스닥",
-   "title": "불성실공시법인지정예고              (공시번복)",
-   "tag": "bad",
-   "word": "불성실공시법인지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214901089"
-  },
-  {
-   "no": "20261214901011",
-   "date": "20261214",
-   "corp": "페니트리움바이오",
-   "code": "187660",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214901011"
   }
  ]
 }
