@@ -264,6 +264,10 @@
   .w-sub{font-size:12.5px; color:var(--sub); margin-bottom:8px;}
   .look-extra .fx-warn{border-left:3px solid var(--sell); padding-left:8px;}
   .look-extra .fx-note{font-size:12px; color:var(--sub); padding-left:11px;}
+  .fx-chip{font-size:11.5px; padding:1px 6px; border-radius:8px; border:1px solid currentColor; white-space:nowrap;}
+  .fx-chip.strong{color:var(--sell); font-weight:600;}
+  .fx-chip.mid{color:var(--sell); opacity:.8;}
+  .fx-chip.weak{color:var(--sub);}
   .w-checks{display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:13px; margin:8px 0 10px;}
   .w-checks .ok{color:var(--buy); font-weight:600;}
   .w-checks .no{color:var(--sub);}
@@ -543,7 +547,7 @@
     <p>막대는 최근 20거래일 외국인+연기금 순매수 합계예요. 빨강은 순매수, 파랑은 순매도예요. 대차잔고는 하루 늦게 나오는 자료라 수급보다 하루 전 기준이에요.</p>
     <p><b>변동성(20일)</b>은 최근 20거래일 하루 등락으로 계산한 연간 출렁임이에요. VKOSPI와 같은 단위라 나란히 볼 수 있어요. 16으로 나누면 하루 평소 폭이에요. 마지막 날 등락이 평소 폭의 1배 안이면 '평소 범위', 2배 넘으면 '이례적'이라 뉴스나 수급 변화를 확인해 볼 만해요.</p>
     <p>수급 확정치는 저녁 6시쯤 나와서, 그 전에 돌면 오늘은 빼고 전날까지만 보여 줘요.</p>
-    <p><b class="sell">외국인 대량 매도</b>는 최근 20거래일 외국인 순매도가 시가총액의 1% 이상이고, 4주 중 3주 이상 순매도한 종목에 붙어요. 2년 백테스트에서 이런 종목은 60일 뒤 같은 크기 종목 평균보다 뒤처지는 경우가 많았어요(특히 소형주). 파는 힘 점수와는 따로 보여 줘요.</p>
+    <p><b class="sell">외국인 대량 매도</b>는 최근 20거래일 외국인 순매도가 시가총액의 1% 이상이고, 4주 중 3주 이상 순매도한 종목에 붙어요. 2년 백테스트에서 이런 종목은 60일 뒤 같은 크기 종목 평균보다 뒤처지는 경우가 많았어요. 시총 구간마다 신호 강도를 함께 적어요: 소형주(3천억 미만) <b>강함</b> −2.9%p, 중형주(3천억~1조) <b>중간</b> −1.2%p, 대형주(1조 이상) <b>약함</b> −0.5%p. 파는 힘 점수와는 따로 보여 줘요.</p>
     <p>대차 자료가 없는 종목(빌려 간 주식이 거의 없는 종목)은 파는 힘을 2가지로만 판단해요. 그래서 '사는 힘 우세'가 실제보다 쉽게 나올 수 있어요.</p>
     <p><b>신호 검증</b>은 매일 '파는 힘 우세'와 '사는 힘 우세'였던 종목들이 5거래일·10거래일 뒤 실제로 평균 몇 % 움직였는지, 같은 날 전체 종목 평균과 비교한 거예요. 기록이 쌓일수록 믿을 만해지고, 20일 이상 쌓이기 전에는 참고만 해 주세요.</p>
     <p>이 분석은 수급만 봐요. 실적, 밸류에이션, 뉴스는 들어 있지 않아서 아래 공시와 업종을 같이 봐 주세요.</p>
@@ -2187,7 +2191,7 @@ function drawLookSug(list){
     const b = el("button");
     b.type = "button";
     b.append(el("span", "", s.n), el("span", "cd", t + " · " + s.m), el("span", "st " + st[0], st[1]));
-    if(s.fx) b.append(el("span", "st sell", "외국인 대량 매도"));
+    if(s.fx) b.append(el("span", "st sell", "외국인 대량 매도·" + fxBand(s.cap).power));
     b.onclick = () => showLook(t);
     box.appendChild(b);
   });
@@ -2219,6 +2223,16 @@ function drawLookVal(){
   if(Math.max(...hs.map(h => v[h].dates)) < 20) host.appendChild(el("div", "", "아직 표본이 적어서 숫자가 크게 흔들릴 수 있어요."));
 }
 
+// 외국인 대량 매도 경고의 시총 구간과 신호 강도 (study/foreign_accum.md '외국인 매도' 결과)
+function fxBand(capEok){
+  if(capEok >= 10000) return {name: "대형주", range: "시총 1조 이상", cls: "weak", power: "약함", ex: 0.5, beat: 39, base: 41,
+    advice: "대형주는 지수·ETF 같은 기계적 매매가 많아 신호가 약해요. 외국인이 차익을 실현하는 중이라는 참고 정보로 보세요."};
+  if(capEok >= 3000) return {name: "중형주", range: "시총 3천억~1조", cls: "mid", power: "중간", ex: 1.2, beat: 36, base: 39,
+    advice: "다른 신호(파는 힘, 대차, 추세)와 함께 보세요."};
+  return {name: "소형주", range: "시총 3천억 미만", cls: "strong", power: "강함", ex: 2.9, beat: 34, base: 38,
+    advice: "이 신호가 가장 뚜렷했던 구간이에요. 매수 전 한 번 더 고민해 볼 만해요."};
+}
+
 // 종목 카드 아래에 붙이는 것: 업종, 최근 공시, 대차·주가 60일
 function lookExtra(t, s){
   const box = el("div", "look-extra");
@@ -2230,12 +2244,15 @@ function lookExtra(t, s){
   // 외국인 대량 매도 경고 (20일 순매도 ≥ 시총 1%, 4주 중 순매수 주 1번 이하)
   if(s.fx){
     const f20 = s.f.slice(-20).reduce((a, b) => a + b, 0);
+    const b = fxBand(s.cap);
     const w = el("div", "row fx-warn");
-    w.append(el("b", "sell", "⚠ 외국인 대량 매도"), " · 20일 순매도 " + Math.round(-f20).toLocaleString() +
+    w.append(el("b", "sell", "⚠ 외국인 대량 매도"), " ", el("span", "fx-chip " + b.cls, b.name + " · 신호 " + b.power),
+             " · 20일 순매도 " + Math.round(-f20).toLocaleString() +
              "억 = 시총(" + Math.round(s.cap).toLocaleString() + "억)의 " + Math.abs(s.fw).toFixed(1) + "%, 4주 중 3주 이상 순매도");
     box.appendChild(w);
     box.appendChild(el("div", "row fx-note",
-      "지난 2년 백테스트에서 이런 종목은 60일 뒤 같은 크기 종목 평균보다 평균 2%p 낮았고, 평균을 이긴 비율은 35%(전체 38%)였어요. 소형주에서 특히 뚜렷했어요. 매수 전 한 번 더 확인할 신호예요."));
+      "2년 백테스트, " + b.name + "(" + b.range + "): 이런 종목은 60일 뒤 같은 크기 종목 평균보다 평균 " + b.ex +
+      "%p 낮았고, 평균을 이긴 비율은 " + b.beat + "%(같은 크기 전체 " + b.base + "%)였어요. " + b.advice));
   } else if(s.fw !== undefined && s.fw <= -0.5){
     box.appendChild(el("div", "row", "외국인 20일 순매수: 시총의 " + (s.fw > 0 ? "+" : "−") + Math.abs(s.fw).toFixed(1) + "% (대량 매도 기준 −1%)"));
   }
