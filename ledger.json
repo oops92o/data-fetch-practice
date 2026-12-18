@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-18 11:11",
+ "updated": "2026-12-19 01:59",
  "min_n": 10,
  "rows": [
   {
    "group": "판단이 바뀌는 조건",
    "label": "전체",
-   "n": 11,
-   "hit": 4,
+   "n": 14,
+   "hit": 5,
    "rate": 36,
    "thin": false,
    "detail": [
     {
      "key": "streak_break",
      "label": "외국인 연속 매매 끊김",
-     "n": 4,
+     "n": 5,
      "hit": 0,
      "rate": 0,
      "thin": true,
@@ -22,20 +22,20 @@
     {
      "key": "pivot",
      "label": "피벗 위 마감",
-     "n": 2,
-     "hit": 1,
-     "rate": 50,
+     "n": 3,
+     "hit": 2,
+     "rate": 67,
      "thin": true,
      "pending": 1
     },
     {
      "key": "r1_break",
      "label": "R1 위 마감(상승 이어짐)",
-     "n": 2,
+     "n": 3,
      "hit": 1,
-     "rate": 50,
+     "rate": 33,
      "thin": true,
-     "pending": 1
+     "pending": 0
     },
     {
      "key": "ex_calm",
@@ -54,12 +54,21 @@
      "rate": 100,
      "thin": true,
      "pending": 0
+    },
+    {
+     "key": "s1_break",
+     "label": "S1 아래 마감(하락 이어짐)",
+     "n": 0,
+     "hit": 0,
+     "rate": null,
+     "thin": true,
+     "pending": 1
     }
    ],
    "question": {
-    "n": 4,
+    "n": 5,
     "hit": 1,
-    "rate": 25,
+    "rate": 20,
     "thin": true
    },
    "note": "다음 거래일 저녁 확정치로 판정"
@@ -67,11 +76,11 @@
   {
    "group": "판세 다음 거래일 답",
    "label": "상승·하락으로 답한 날",
-   "n": 5,
-   "hit": 3,
-   "rate": 60,
+   "n": 6,
+   "hit": 4,
+   "rate": 67,
    "thin": true,
-   "note": "보류 4번 · 비교: 늘 상승 56% · 오늘 방향 따라가기 22%"
+   "note": "보류 4번 · 비교: 늘 상승 50% · 오늘 방향 따라가기 20%"
   },
   {
    "group": "동시만기 차익 프로그램",
@@ -85,8 +94,8 @@
   {
    "group": "테마 급등 다음 날",
    "label": "되돌리지 않음(이어감+지킴)",
-   "n": 5,
-   "hit": 5,
+   "n": 6,
+   "hit": 6,
    "rate": 100,
    "thin": true,
    "note": "이어감 2 · 되돌림 0 · 코스피 대비 ±1.5%p 기준 · 12/14부터 장부에 쌓음"
@@ -94,12 +103,12 @@
   {
    "group": "종목 급등 다음 날",
    "label": "+10%·300억 급등 종목",
-   "n": 799,
+   "n": 813,
    "hit": null,
    "rate": null,
    "thin": false,
    "baseline": true,
-   "note": "다음 날 평균 -0.61% · 이어감 25% · 되돌림 39%"
+   "note": "다음 날 평균 -0.59% · 이어감 25% · 되돌림 38%"
   },
   {
    "group": "상대강도 레이더",

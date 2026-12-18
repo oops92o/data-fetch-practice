@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 11:11",
+ "updated": "2026-12-19 01:58",
  "plans": [
   {
    "base_date": "20261204",
@@ -657,24 +657,82 @@
    "answer": "down",
    "base_d1": 2.26,
    "made": "2026-12-18 03:39",
-   "lock_at": "2026-12-18 09:00"
+   "lock_at": "2026-12-18 09:00",
+   "result": {
+    "date": "20261218",
+    "close": 5150.48,
+    "high": 5236.44,
+    "low": 5113.76,
+    "d1": -0.06,
+    "went": "down",
+    "mark": "hit",
+    "events": [
+     "R1 넘었다가 되밀림"
+    ]
+   }
+  },
+  {
+   "base_date": "20261218",
+   "base_close": 5150.48,
+   "levels": {
+    "p": 5166.89,
+    "r1": 5220.03,
+    "s1": 5097.35,
+    "low20": 4697.51
+   },
+   "lean": {
+    "up": 2,
+    "down": 3,
+    "side": 0,
+    "reasons": [
+     {
+      "side": 1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "대차잔고 4,336억 감소 (12/17)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "외국인 현물 2,675억 순매도 (12/18)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "공매도 잔고 925억 증가 (12/16)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "매크로",
+      "text": "매크로 역풍 5/10점 (중간)"
+     }
+    ],
+    "skipped": []
+   },
+   "answer": "pass",
+   "base_d1": -0.06,
+   "made": "2026-12-19 01:58",
+   "lock_at": "2026-12-21 09:00"
   }
  ],
  "score": {
-  "scored": 9,
-  "called": 5,
-  "hit": 3,
-  "rate": 60,
+  "scored": 10,
+  "called": 6,
+  "hit": 4,
+  "rate": 67,
   "passed": 4,
-  "always_up": 56,
-  "follow": 22
+  "always_up": 50,
+  "follow": 20
  },
  "levels_stat": {
   "days": 120,
   "inside": 42,
   "touch_r1": 47,
   "touch_s1": 51,
-  "r1_fail": 46,
+  "r1_fail": 48,
   "s1_save": 34
  },
  "big_move": null,
