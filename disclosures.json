@@ -1,14 +1,74 @@
 {
- "updated": "2026-12-18 01:29",
+ "updated": "2026-12-18 10:27",
  "from": "20261214",
  "to": "20261218",
- "scanned": 3814,
+ "scanned": 3858,
  "counts": {
-  "bad": 59,
-  "good": 137,
-  "earn": 4
+  "good": 136,
+  "earn": 5,
+  "bad": 59
  },
  "items": [
+  {
+   "no": "20261218900192",
+   "date": "20261218",
+   "corp": "위너스일렉",
+   "code": "479960",
+   "market": "코스닥",
+   "title": "[기재정정]단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218900192"
+  },
+  {
+   "no": "20261218800146",
+   "date": "20261218",
+   "corp": "한국주강",
+   "code": "025890",
+   "market": "코스피",
+   "title": "영업실적등에대한전망(공정공시)",
+   "tag": "earn",
+   "word": "영업실적등에대한전망",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218800146"
+  },
+  {
+   "no": "20261218800130",
+   "date": "20261218",
+   "corp": "삼성물산",
+   "code": "028260",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218800130"
+  },
+  {
+   "no": "20261218800098",
+   "date": "20261218",
+   "corp": "SNT홀딩스",
+   "code": "036530",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결(자회사의 주요경영사항)",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218800098"
+  },
+  {
+   "no": "20261218800093",
+   "date": "20261218",
+   "corp": "SNT에너지",
+   "code": "100840",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218800093"
+  },
   {
    "no": "20261217900857",
    "date": "20261217",
@@ -2348,66 +2408,6 @@
    "word": "단일판매공급계약체결",
    "fix": true,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901182"
-  },
-  {
-   "no": "20261215901149",
-   "date": "20261215",
-   "corp": "시큐브",
-   "code": "131090",
-   "market": "코스닥",
-   "title": "현금ㆍ현물배당결정",
-   "tag": "good",
-   "word": "현금현물배당결정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901149"
-  },
-  {
-   "no": "20261215901137",
-   "date": "20261215",
-   "corp": "파트론",
-   "code": "091700",
-   "market": "코스닥",
-   "title": "현금ㆍ현물배당결정",
-   "tag": "good",
-   "word": "현금현물배당결정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901137"
-  },
-  {
-   "no": "20261215901064",
-   "date": "20261215",
-   "corp": "KG파이낸셜",
-   "code": "046440",
-   "market": "코스닥",
-   "title": "현금ㆍ현물배당결정",
-   "tag": "good",
-   "word": "현금현물배당결정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901064"
-  },
-  {
-   "no": "20261215901021",
-   "date": "20261215",
-   "corp": "마크로젠",
-   "code": "038290",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901021"
-  },
-  {
-   "no": "20261215900918",
-   "date": "20261215",
-   "corp": "나래나노텍",
-   "code": "137080",
-   "market": "코스닥",
-   "title": "단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215900918"
   }
  ]
 }
