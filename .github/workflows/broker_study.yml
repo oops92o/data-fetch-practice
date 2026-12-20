@@ -1,0 +1,40 @@
+name: 증권사 성적 꾸준함 분석
+
+# 한 번씩 돌리는 분석이에요. study/tp_all.csv 의 리포트에 주가를 붙여 증권사별 성적이 꾸준한지 봐요.
+# 결과: study/broker_skill.json · .md
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [study-broker-skill]
+    paths: [study_broker_skill.py, .github/workflows/broker_study.yml]
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 라이브러리 설치
+        run: pip install pykrx numpy
+      - name: 분석
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          PYTHONUNBUFFERED: "1"
+        run: python study_broker_skill.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add study/broker_skill.json study/broker_skill.md
+          git commit -m "증권사 성적 꾸준함 분석 결과" || { echo "변경 없음"; exit 0; }
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1
