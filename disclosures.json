@@ -1,14 +1,62 @@
 {
- "updated": "2026-12-20 22:13",
- "from": "20261216",
- "to": "20261220",
- "scanned": 2269,
+ "updated": "2026-12-21 10:12",
+ "from": "20261217",
+ "to": "20261221",
+ "scanned": 944,
  "counts": {
-  "bad": 63,
   "good": 136,
+  "bad": 53,
   "earn": 1
  },
  "items": [
+  {
+   "no": "20261221900126",
+   "date": "20261221",
+   "corp": "유니테스트",
+   "code": "086390",
+   "market": "코스닥",
+   "title": "단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221900126"
+  },
+  {
+   "no": "20261221800127",
+   "date": "20261221",
+   "corp": "LS",
+   "code": "006260",
+   "market": "코스피",
+   "title": "[기재정정]단일판매ㆍ공급계약체결(자회사의 주요경영사항)",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221800127"
+  },
+  {
+   "no": "20261221800125",
+   "date": "20261221",
+   "corp": "엘에스일렉트릭",
+   "code": "010120",
+   "market": "코스피",
+   "title": "[기재정정]단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221800125"
+  },
+  {
+   "no": "20261221800110",
+   "date": "20261221",
+   "corp": "신성이엔지",
+   "code": "011930",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221800110"
+  },
   {
    "no": "20261218901007",
    "date": "20261218",
@@ -1052,6 +1100,18 @@
    "word": "단일판매공급계약체결",
    "fix": false,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218800093"
+  },
+  {
+   "no": "20261218000497",
+   "date": "20261221",
+   "corp": "디아이동일",
+   "code": "001530",
+   "market": "코스피",
+   "title": "주요사항보고서(유상증자결정)",
+   "tag": "bad",
+   "word": "유상증자결정",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000497"
   },
   {
    "no": "20261218000486",
@@ -2228,186 +2288,6 @@
    "word": "자기주식취득신탁계약체결",
    "fix": false,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000192"
-  },
-  {
-   "no": "20261216901965",
-   "date": "20261216",
-   "corp": "휴림에이텍",
-   "code": "078590",
-   "market": "코스닥",
-   "title": "불성실공시법인지정              (공시번복)",
-   "tag": "bad",
-   "word": "불성실공시법인지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901965"
-  },
-  {
-   "no": "20261216901905",
-   "date": "20261216",
-   "corp": "금강철강",
-   "code": "053260",
-   "market": "코스닥",
-   "title": "불성실공시법인지정예고              (공시변경)",
-   "tag": "bad",
-   "word": "불성실공시법인지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901905"
-  },
-  {
-   "no": "20261216901899",
-   "date": "20261216",
-   "corp": "다보링크",
-   "code": "340360",
-   "market": "코스닥",
-   "title": "기타시장안내              (주가 미달에 따른 상장폐지 우려 관련 안내)",
-   "tag": "bad",
-   "word": "상장폐지",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901899"
-  },
-  {
-   "no": "20261216901892",
-   "date": "20261216",
-   "corp": "피엔티엠에스",
-   "code": "257370",
-   "market": "코스닥",
-   "title": "기타시장안내(관리종목지정우려종목)              (시가총액 200억원 미달)",
-   "tag": "bad",
-   "word": "관리종목지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901892"
-  },
-  {
-   "no": "20261216901864",
-   "date": "20261216",
-   "corp": "드림인사이트",
-   "code": "362990",
-   "market": "코스닥",
-   "title": "기타주요경영사항              (유상증자결정(제3자배정-소액공모) 철회)",
-   "tag": "bad",
-   "word": "유상증자결정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901864"
-  },
-  {
-   "no": "20261216901847",
-   "date": "20261216",
-   "corp": "에쎈테크",
-   "code": "043340",
-   "market": "코스닥",
-   "title": "기타시장안내              (주가 미달에 따른 상장폐지 우려 관련 안내)",
-   "tag": "bad",
-   "word": "상장폐지",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901847"
-  },
-  {
-   "no": "20261216901817",
-   "date": "20261216",
-   "corp": "라메디텍",
-   "code": "462510",
-   "market": "코스닥",
-   "title": "기타시장안내(관리종목지정우려종목)              (시가총액 200억원 미달)",
-   "tag": "bad",
-   "word": "관리종목지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901817"
-  },
-  {
-   "no": "20261216901765",
-   "date": "20261216",
-   "corp": "KS인더스트리",
-   "code": "101000",
-   "market": "코스닥",
-   "title": "소송등의제기ㆍ신청(경영권분쟁소송)",
-   "tag": "bad",
-   "word": "소송등의제기",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901765"
-  },
-  {
-   "no": "20261216901734",
-   "date": "20261216",
-   "corp": "대호특수강",
-   "code": "021040",
-   "market": "코스닥",
-   "title": "주권매매거래정지해제              (액면병합 주권 변경상장)",
-   "tag": "bad",
-   "word": "매매거래정지",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901734"
-  },
-  {
-   "no": "20261216901727",
-   "date": "20261216",
-   "corp": "에이치피오",
-   "code": "357230",
-   "market": "코스닥",
-   "title": "현금ㆍ현물배당결정",
-   "tag": "good",
-   "word": "현금현물배당결정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901727"
-  },
-  {
-   "no": "20261216901713",
-   "date": "20261216",
-   "corp": "대성미생물",
-   "code": "036480",
-   "market": "코스닥",
-   "title": "기타시장안내(관리종목지정우려종목)              (시가총액 200억원 미달)",
-   "tag": "bad",
-   "word": "관리종목지정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901713"
-  },
-  {
-   "no": "20261216901680",
-   "date": "20261216",
-   "corp": "KS인더스트리",
-   "code": "101000",
-   "market": "코스닥",
-   "title": "소송등의제기ㆍ신청(경영권분쟁소송)",
-   "tag": "bad",
-   "word": "소송등의제기",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901680"
-  },
-  {
-   "no": "20261216901670",
-   "date": "20261216",
-   "corp": "에코프로에이치엔",
-   "code": "383310",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901670"
-  },
-  {
-   "no": "20261216901658",
-   "date": "20261216",
-   "corp": "KCC건설",
-   "code": "021320",
-   "market": "코스닥",
-   "title": "[기재정정]단일판매ㆍ공급계약체결(자율공시)",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": true,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901658"
-  },
-  {
-   "no": "20261216901626",
-   "date": "20261216",
-   "corp": "에이비온",
-   "code": "203400",
-   "market": "코스닥",
-   "title": "주식소각결정",
-   "tag": "good",
-   "word": "주식소각결정",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901626"
   }
  ]
 }
