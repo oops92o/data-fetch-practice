@@ -1,7 +1,7 @@
 {
  "date": "20261221",
  "week_ago": "20261214",
- "updated": "2026-12-22 05:00",
+ "updated": "2026-12-22 06:43",
  "settings": {
   "week": 5,
   "fade_big": 2.0,
@@ -2714,9 +2714,7 @@
    "rate": null,
    "avg_rel": null
   },
-  "new_today": [
-   "자동차"
-  ],
+  "new_today": [],
   "graded_today": [],
   "settings": {
    "w1": 0.6,
