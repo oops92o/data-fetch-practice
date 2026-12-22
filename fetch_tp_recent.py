@@ -28,7 +28,10 @@ CACHE = os.path.join(OUT_DIR, "tp_all.csv")
 OUT = os.path.join(OUT_DIR, "tp_recent.json")
 KEEP_DAYS = 400        # 직전 목표가를 찾으려고 넉넉히 보관
 RECENT_DAYS = 120      # 이 기간의 상향·하향만 판정
-PER_STOCK = 6          # 종목마다 최근 몇 건까지
+PER_STOCK = 20         # 종목마다 최근 몇 건까지 (종목 조회 카드는 이 중 6건만 보여요)
+# 원자료에 0이 하나 더 붙거나 빠진 목표가가 가끔 있어요. 이 범위를 벗어나면 입력 실수로 보고 빼요.
+TYPO_CHG = (-80, 300)       # 직전 목표가 대비 변화(%)
+TYPO_RATIO = (0.3, 6)       # 목표가 ÷ 그날 주가
 FIELDS = ["key", "date", "code", "name", "broker", "tp", "opinion"]
 TITLE_RE = re.compile(r"^\s*(.+?)\(([0-9A-Z]{6})\)")
 
@@ -108,6 +111,12 @@ def collect_all(rows, since):
     return added
 
 
+def looks_typo(chg, tp, price):
+    if chg <= TYPO_CHG[0] or chg >= TYPO_CHG[1]:
+        return True
+    return bool(price) and not TYPO_RATIO[0] <= tp / price <= TYPO_RATIO[1]
+
+
 def judge_events(by_code, since_recent, today):
     """최근 상향·하향에 발표 전 60일 상승률, 1년 고점 대비 위치, 이후 20일 코스피 대비를 붙여요."""
     from pykrx import stock
@@ -131,13 +140,18 @@ def judge_events(by_code, since_recent, today):
             r = {"d": e["date"], "b": e["broker"], "k": e["kind"], "chg": e["chg"], "tp": e["tp"], "prev": e["prev_tp"],
                  "pre": None, "fh": None, "p20": None}
             t = next((i for i, d in enumerate(days) if d >= e["date"]), None) if days else None
+            near = px[days[t if t is not None else -1]] if days else None
+            if looks_typo(e["chg"], e["tp"], near):
+                print(f"  입력 실수로 보여 뺌: {code} {e['date']} {e['broker']} {e['prev_tp']:,} → {e['tp']:,} (주가 {near})")
+                continue
             if t is not None and t >= 1:
                 r["pre"] = window_abs(days, px, max(0, t - 61), t - 1)
                 hi = max(px[d] for d in days[max(0, t - 250):t + 1])
                 r["fh"] = round((px[days[t]] / hi - 1) * 100, 1)
                 r["p20"] = window(days, px, kx, t, t + 20)
             rows.append(r)
-        out[code] = rows
+        if rows:
+            out[code] = rows
         if n % 50 == 0:
             print(f"  {n}/{len(codes)}")
         time.sleep(0.2)
