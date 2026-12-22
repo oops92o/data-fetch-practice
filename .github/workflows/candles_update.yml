@@ -1,0 +1,69 @@
+name: 캔들차트 자료 업데이트
+
+on:
+  # '대차잔고 업데이트'가 끝나면 이어서 돌아요. KRX 에 동시에 로그인하지 않게 하려는 거예요.
+  # 그쪽이 하루 3번(예비 포함) 돌아서, 여기도 예비 실행이 저절로 생겨요. 받을 게 없으면 금방 끝나요.
+  workflow_run:
+    workflows: ["대차잔고 업데이트"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "이번에 받을 최대 거래일 수"
+        default: "60"
+  push:
+    branches: [candle-chart]
+    paths: [fetch_candles.py, .github/workflows/candles_update.yml]
+
+concurrency:
+  group: candles-update
+  cancel-in-progress: false
+
+jobs:
+  candles:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 라이브러리 설치
+        run: pip install requests pykrx
+
+      - name: 지금까지 모은 자료 가져오기
+        run: |
+          if git ls-remote --exit-code origin candles-data > /dev/null; then
+            git fetch --depth 1 origin candles-data
+            mkdir candles && git archive FETCH_HEAD | tar x -C candles
+            ls candles/raw | wc -l
+          else
+            echo "처음이라 새로 만들어요"
+          fi
+
+      - name: 캔들·외국인 순매수 수집
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          BACKFILL_DAYS: ${{ inputs.days || '25' }}
+          PYTHONUNBUFFERED: "1"
+        timeout-minutes: 20
+        run: python fetch_candles.py
+
+      - name: candles-data 브랜치에 올리기 (커밋 1개로 덮어쓰기)
+        if: always()            # 중간에 막혀도 받은 만큼은 저장해요
+        run: |
+          if [ ! -f candles/meta.json ]; then echo "올릴 자료가 없어요"; exit 0; fi
+          url=$(git config --get remote.origin.url)
+          auth=$(git config --get http.https://github.com/.extraheader || true)
+          cd candles
+          git init -q -b candles-data
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -q -m "캔들차트 자료 $(python -c 'import json;print(json.load(open("meta.json"))["last"])')"
+          git -c http.https://github.com/.extraheader="$auth" push -q --force "$url" candles-data
+          echo "올렸어요"
