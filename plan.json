@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22 12:53",
+ "updated": "2026-12-23 03:21",
  "plans": [
   {
    "base_date": "20261204",
@@ -773,25 +773,89 @@
    "answer": "pass",
    "base_d1": 2.72,
    "made": "2026-12-22 06:51",
-   "lock_at": "2026-12-22 09:00"
+   "lock_at": "2026-12-22 09:00",
+   "result": {
+    "date": "20261222",
+    "close": 5173.41,
+    "high": 5289.79,
+    "low": 5152.49,
+    "d1": -2.21,
+    "went": "down",
+    "mark": "pass",
+    "events": [
+     "S1 이탈 후 마감도 아래"
+    ]
+   }
+  },
+  {
+   "base_date": "20261222",
+   "base_close": 5173.41,
+   "levels": {
+    "p": 5205.23,
+    "r1": 5257.97,
+    "s1": 5120.67,
+    "low20": 4697.51
+   },
+   "lean": {
+    "up": 4,
+    "down": 4,
+    "side": 0,
+    "reasons": [
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "시장 폭",
+      "text": "하락 속 폭 버팀 — 지수 -2.21%인데 오른 종목 56%"
+     },
+     {
+      "side": 1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "공매도 잔고 3,232억 감소 (12/18)"
+     },
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "외국인 공매도 거래대금 5,172억, 평소의 66% (12/22)"
+     },
+     {
+      "side": -1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "외국인 현물 1.1조 순매도 (12/22)"
+     },
+     {
+      "side": -1,
+      "pts": 2,
+      "src": "매크로",
+      "text": "매크로 역풍 7/10점 (높음)"
+     }
+    ],
+    "skipped": []
+   },
+   "answer": "pass",
+   "base_d1": -2.21,
+   "made": "2026-12-23 03:21",
+   "lock_at": "2026-12-23 09:00"
   }
  ],
  "score": {
-  "scored": 11,
+  "scored": 12,
   "called": 6,
   "hit": 4,
   "rate": 67,
-  "passed": 5,
-  "always_up": 55,
-  "follow": 18
+  "passed": 6,
+  "always_up": 50,
+  "follow": 17
  },
  "levels_stat": {
   "days": 120,
   "inside": 42,
   "touch_r1": 48,
-  "touch_s1": 50,
+  "touch_s1": 51,
   "r1_fail": 47,
-  "s1_save": 35
+  "s1_save": 34
  },
  "big_move": null,
  "settings": {
