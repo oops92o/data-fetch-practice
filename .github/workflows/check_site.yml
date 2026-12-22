@@ -1,0 +1,10 @@
+name: 사이트 확인 (임시)
+on: {push: {branches: [check-site]}}
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for p in index.html vendor/lightweight-charts/lightweight-charts.standalone.production.js study/tp_recent.json; do
+            echo "RESULT $p $(curl -s -o /dev/null -w '%{http_code} %{size_download}' https://oops92o.github.io/data-fetch-practice/$p)"; done
