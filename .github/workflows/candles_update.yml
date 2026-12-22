@@ -48,7 +48,7 @@ jobs:
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
-          BACKFILL_DAYS: ${{ inputs.days || '25' }}
+          BACKFILL_DAYS: ${{ inputs.days || (github.event_name == 'push' && '75') || '25' }}
           PYTHONUNBUFFERED: "1"
         timeout-minutes: 20
         run: python fetch_candles.py
