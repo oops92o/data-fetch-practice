@@ -2029,6 +2029,7 @@ function sizeCalc(x){
   const res = el("div", "res");
   box.appendChild(res);
 
+  let bad = null;            // 최근 1년 실제 등락으로 본 나쁜 날 (캔들 자료가 오면 채워요)
   const update = () => {
     store(rk, risk.value); store(hk, hold.value);
     res.innerHTML = "";
@@ -2036,28 +2037,41 @@ function sizeCalc(x){
     if(!(r > 0) || !x.vol || !x.vol.daily){ res.textContent = "견딜 금액을 넣으면 계산해요."; return; }
     const daily = x.vol.daily / 100;
     const fit = r / daily;
-    res.append("하루 평소 폭 ±" + x.vol.daily + "% 기준 적당한 보유: ");
+    res.append("하루 평소 폭 ±" + x.vol.daily + "% 기준 보유 한도: ");
     res.appendChild(el("b", "", won(fit)));
     if(h > 0){
       res.appendChild(document.createElement("br"));
       const swing = h * daily;
       res.append("지금 보유로는 하루 평소 ±" + won(swing) + " 흔들려요 → ");
       const ratio = h / fit;
-      res.appendChild(el("b", ratio > 1.2 ? "sell" : (ratio < 0.8 ? "buy" : ""),
+      res.appendChild(el("b", ratio > 1.2 ? "sell" : "",
         ratio > 1.2 ? "견딜 금액보다 " + ratio.toFixed(1) + "배 커요"
-                    : ratio < 0.8 ? "여유가 있어요 (" + Math.round(ratio * 100) + "%)" : "알맞은 편이에요"));
+                    : (ratio < 0.8 ? "부담 없는 크기예요" : "한도에 가까워요") + " (한도의 " + Math.round(ratio * 100) + "%)"));
+    }
+    if(bad){
+      const amt = h > 0 ? h : fit, line = el("div");
+      line.append(h > 0 ? "나쁜 날이면 " : "한도까지 채웠다면 나쁜 날에 ", el("b", "sell", "−" + won(amt * bad.p5 / 100)),
+        " (−" + bad.p5.toFixed(1) + "%, 20일에 하루쯤은 이만큼이거나 더 빠졌어요) · 최근 1년 최악의 날이면 ",
+        el("b", "sell", "−" + won(amt * bad.worst / 100)), " (−" + bad.worst.toFixed(1) + "%)");
+      res.appendChild(line);
     }
     // 시장 변동성이 내려가면 종목 변동성도 비슷한 비율로 줄어든다고 가정
     if(window.VK_NOW && window.VK_NOW > 30){
       const at30 = fit * window.VK_NOW / 30;
-      res.appendChild(document.createElement("br"));
+      if(!bad) res.appendChild(document.createElement("br"));
       res.append("VKOSPI가 30으로 내려오면(종목도 같은 비율로 잠잠해진다면): " + won(at30));
     }
   };
   risk.addEventListener("input", update);
   hold.addEventListener("input", update);
   update();
-  box.appendChild(el("div", "w-cap", "숫자는 이 브라우저에만 저장돼요. 하루 평소 폭은 3번 중 2번쯤 그 안에서 움직이는 크기라, 더 크게 흔들리는 날도 있어요."));
+  loadCandles(x.ticker).then(d => {
+    const r = d.c.slice(1).map((c, i) => (c / d.c[i] - 1) * 100).sort((a, b) => a - b);
+    if(r.length < 120) return;                 // 자료가 짧으면 '나쁜 날'을 말하기 어려워요
+    const p5 = -r[Math.floor(r.length * 0.05)], worst = -r[0];
+    if(p5 > 0){ bad = {p5, worst}; update(); }
+  }).catch(() => {});
+  box.appendChild(el("div", "w-cap", "한도는 채워야 하는 목표가 아니라 넘지 않는 게 좋은 선이에요. 숫자는 이 브라우저에만 저장돼요. 하루 평소 폭은 3번 중 2번쯤 그 안에서 움직이는 크기라, 더 크게 흔들리는 날도 있어요."));
   return box;
 }
 
@@ -2276,7 +2290,12 @@ const CDL_SRC = [
   ["cdn", t => ["https://cdn.jsdelivr.net/gh/oops92o/data-fetch-practice@candles-data/c/" + t + ".json"]]   // 하루쯤 늦을 수 있어요
 ];
 let CDL_OK = 0;              // 지난번에 성공한 주소부터 시도해요
-async function loadCandles(t){
+const CDL_MEMO = {};         // 차트와 비중 계산기가 같은 자료를 한 번만 받게 해요
+function loadCandles(t){
+  if(!CDL_MEMO[t]) CDL_MEMO[t] = fetchCandles(t).catch(e => { delete CDL_MEMO[t]; throw e; });
+  return CDL_MEMO[t];
+}
+async function fetchCandles(t){
   const why = [];
   for(let j = 0; j < CDL_SRC.length; j++){
     const i = (CDL_OK + j) % CDL_SRC.length, [name, make] = CDL_SRC[i];
