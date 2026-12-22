@@ -296,6 +296,14 @@
   .look-mine button.on .memo{color:var(--bg); opacity:.75;}
   .look-val{font-size:12.5px; color:var(--sub); margin:8px 0 2px; line-height:1.6;}
   .look-val b{font-variant-numeric:tabular-nums;}
+  /* 증권사 목표가 집계 */
+  .rp-sum{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 8px;}
+  .rp-bar{display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--track); margin-bottom:8px;}
+  .rp-bar i{display:block; height:100%;}
+  .rp-row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 10px; width:100%; font:inherit; font-size:14px; text-align:left;
+          padding:9px 0; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); cursor:pointer;}
+  .rp-row .r{text-align:right; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .rp-row .s{grid-column:1 / -1; font-size:12px; color:var(--sub);}
   /* 캔들차트 */
   .cdl{margin:12px 0 6px;}
   .cdl .tabs{margin:0 0 6px;}
@@ -786,6 +794,21 @@
     <p>12월 하순에는 배당·의결권을 받으려고 빌려준 주식을 회수해서 시장 전체 잔고가 계절적으로 줄어요. 이때 뜨는 숏커버 신호는 덜 믿어 주세요.</p>
     <p>빌린 주식이 모두 공매도에 쓰이지는 않아요(차익거래, ETF 헤지 등). 방향과 속도를 보는 참고 지표로만 써 주세요.</p>
     <p>종목을 누르면 최근 60거래일의 대차잔고와 주가를 겹친 그래프가 펼쳐져요. '같은 날 상관'은 대차가 늘어난 날 주가가 어떻게 움직였는지, '다음 날 상관'은 대차가 늘어난 다음 날 주가가 어떻게 움직였는지예요. −1에 가까울수록 대차가 늘 때 주가가 내렸다는 뜻이고, ±0.2 안쪽이면 거의 관계가 없다고 봐요.</p>
+  </details>
+</div>
+
+<!-- 증권사 목표가 집계: study/tp_recent.json 이 있을 때만 보여요 -->
+<div id="rpArea" hidden>
+  <h2>증권사 목표가 변화</h2>
+  <div class="tabs" id="rpTabs"></div>
+  <div class="card" id="rpCard"></div>
+  <p class="note" id="rpNote"></p>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p>같은 증권사가 직전에 낸 목표가와 견줘 1% 넘게 올리면 <b class="buy">상향</b>, 내리면 <b class="sell">하향</b>으로 세요. 종목을 누르면 위 '종목 조회'에서 캔들차트와 수급을 같이 볼 수 있어요.</p>
+    <p><b>매수·매도 신호로 보지 마세요.</b> 우리 분석(코스피 시총 상위 20종목, 한 번의 큰 상승·하락 순환)에서 상향은 대개 이미 오른 뒤, 하향은 대개 이미 많이 빠진 뒤에 나왔어요. 그래서 건수 옆에 '이미 오른 뒤'와 '뒷북'이 몇 건인지 같이 적었어요. 이 카드는 증권사들이 지금 어떤 종목을 다시 계산하고 있는지 보는 용도예요.</p>
+    <p><b>여러 증권사가 같이 움직인 종목</b>은 그 기간에 두 곳 이상이 목표가를 바꾼 종목이에요. 실적 발표철에는 건수가 한꺼번에 늘어나요.</p>
+    <p>한경 컨센서스에 올라온 리포트만 세서 모든 증권사가 들어 있진 않아요. 0이 하나 더 붙는 등 입력 실수로 보이는 목표가는 빼요. 평일 저녁에 새로 모아요.</p>
   </details>
 </div>
 
@@ -2485,7 +2508,7 @@ function tpMine(host, r, t){
       : "최근 " + r.recent_days + "일 동안 한경 컨센서스에 이 종목 리포트가 없어요(증권사가 잘 다루지 않는 종목). 규칙을 적용할 목표가 뉴스가 없어요."));
     return;
   }
-  const ev = s.ev, ups = ev.filter(e => e.k === "상향").length, dns = ev.length - ups;
+  const ev = s.ev.slice(-6), ups = ev.filter(e => e.k === "상향").length, dns = ev.length - ups;
   const last = ev[ev.length - 1];
   const d60 = (() => { const x = new Date(); x.setDate(x.getDate() - 60); return x.toISOString().slice(0, 10).replace(/-/g, ""); })();
   const nearDown = ev.filter(e => e.k === "하향" && e.fh !== null && e.fh > -15 && e.d >= d60).pop();
@@ -2511,6 +2534,90 @@ function tpMine(host, r, t){
   });
   host.appendChild(ul);
 }
+// ── 증권사 목표가 집계 카드 ──
+const RP_SPANS = [["2주", 14], ["1개월", 30], ["3개월", 90]];
+let RP_DAYS = 30, RP_MORE = false;
+function rpGo(t){          // 종목 조회로 데려가요
+  loadLook().then(() => { showLook(t); document.getElementById("lookArea").scrollIntoView({behavior: "smooth"}); }).catch(() => {});
+}
+function drawReports(r){
+  const card = document.getElementById("rpCard"), tabs = document.getElementById("rpTabs");
+  tabs.innerHTML = ""; card.innerHTML = "";
+  RP_SPANS.forEach(([name, n]) => {
+    const b = el("button", n === RP_DAYS ? "on" : "", name);
+    b.type = "button"; b.onclick = () => { RP_DAYS = n; RP_MORE = false; drawReports(r); };
+    tabs.appendChild(b);
+  });
+  const L = r.last_report, end = new Date(Date.UTC(+L.slice(0, 4), +L.slice(4, 6) - 1, +L.slice(6)));
+  end.setUTCDate(end.getUTCDate() - RP_DAYS);
+  const from = end.toISOString().slice(0, 10).replace(/-/g, "");
+  const evs = [];
+  for(const [t, s] of Object.entries(r.stocks)) s.ev.forEach(e => { if(e.d > from) evs.push(Object.assign({t, n: s.n}, e)); });
+  evs.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+  const up = evs.filter(e => e.k === "상향"), dn = evs.filter(e => e.k === "하향");
+  document.getElementById("rpNote").textContent = "한경 컨센서스 " + mdText(L) + "까지, 최근 " + RP_DAYS + "일 기준이에요.";
+  if(evs.length === 0){ card.appendChild(el("p", "note", "이 기간에는 목표가를 바꾼 리포트가 없어요.")); return; }
+
+  const uniq = a => new Set(a.map(e => e.t)).size;
+  const sum = el("div", "rp-sum");
+  const late = up.filter(e => e.pre !== null && e.pre >= 20).length, lag = dn.filter(e => e.fh !== null && e.fh <= -30).length;
+  [["상향", up, "buy", "이미 20% 이상 오른 뒤 " + late + "건"], ["하향", dn, "sell", "고점보다 30% 이상 빠진 뒤 " + lag + "건"]].forEach(([k, a, c, sub]) => {
+    const b = el("div", "idx");
+    b.append(el("div", "k", k + " · " + uniq(a) + "종목"), el("div", "v " + c, a.length + "건"), el("div", "c", sub));
+    sum.appendChild(b);
+  });
+  const bar = el("div", "rp-bar");
+  [[up.length, "--buy"], [dn.length, "--sell"]].forEach(([v, c]) => { const i = el("i"); i.style.width = v / evs.length * 100 + "%"; i.style.background = "var(" + c + ")"; bar.appendChild(i); });
+  card.append(sum, bar);
+
+  const mine = t => MINE.some(m => m.ticker === t);
+  const row = (t, name, right, c, sub) => {
+    const b = el("button", "rp-row"); b.type = "button"; b.onclick = () => rpGo(t);
+    const nm = el("span", "name", name);
+    if(mine(t)) nm.appendChild(el("span", "tag", "⭐ 내 종목"));
+    b.append(nm, el("span", "r " + c, right));
+    const s = el("span", "s"); s.append(...sub); b.appendChild(s);
+    return b;
+  };
+
+  // 고점 근처 하향: 드물어서 맨 앞에
+  const rare = dn.filter(e => e.fh !== null && e.fh > -15);
+  if(rare.length){
+    card.appendChild(el("h3", "", "⚠ 고점 근처인데 하향 (드문 경우)"));
+    rare.slice(0, 5).forEach(e => card.appendChild(row(e.t, e.n, sgn(e.chg, 1) + "%", "sell",
+      [mdText(e.d) + " " + e.b + " · " + tpWon(e.prev) + "→" + tpWon(e.tp) + " · 1년 고점 대비 " + e.fh.toFixed(0) + "%"])));
+  }
+
+  // 두 곳 이상이 목표가를 바꾼 종목
+  const g = {};
+  evs.forEach(e => { const x = g[e.t] = g[e.t] || {t: e.t, n: e.n, u: new Set(), d: new Set(), chg: []};
+    (e.k === "상향" ? x.u : x.d).add(e.b); x.chg.push(e.chg); });
+  const multi = Object.values(g).filter(x => new Set([...x.u, ...x.d]).size >= 2)
+    .sort((a, b) => Math.abs(b.u.size - b.d.size) - Math.abs(a.u.size - a.d.size) || b.chg.length - a.chg.length);
+  card.appendChild(el("h3", "", "여러 증권사가 같이 움직인 종목"));
+  if(!multi.length) card.appendChild(el("p", "note", "이 기간에는 두 곳 이상이 바꾼 종목이 없어요."));
+  multi.slice(0, 8).forEach(x => {
+    const u = x.u.size, d = x.d.size, both = u && d;
+    card.appendChild(row(x.t, x.n, [u && "상향 " + u + "곳", d && "하향 " + d + "곳"].filter(Boolean).join(" · "),
+      both ? "" : u ? "buy" : "sell",
+      [(both ? "의견이 엇갈려요 · " : "") + "목표가 변화 평균 " + sgn(x.chg.reduce((a, b) => a + b, 0) / x.chg.length, 1) + "%"]));
+  });
+  if(multi.length > 8) card.appendChild(el("p", "note", "외 " + (multi.length - 8) + "종목"));
+
+  card.appendChild(el("h3", "", "최근 바뀐 순서"));
+  evs.slice(0, RP_MORE ? 40 : 6).forEach(e => {
+    const [tag, c] = tpJudge(e);
+    card.appendChild(row(e.t, e.n, sgn(e.chg, 1) + "%", e.k === "상향" ? "buy" : "sell",
+      [mdText(e.d) + " " + e.b + " " + e.k + " · " + tpWon(e.prev) + "→" + tpWon(e.tp) + " ", el("span", "tp-tag " + c, tag)]));
+  });
+  if(!RP_MORE && evs.length > 6){
+    const m = el("button", "more", "더 보기"); m.type = "button";
+    m.onclick = () => { RP_MORE = true; drawReports(r); };
+    card.appendChild(m);
+  }
+}
+loadTPR().then(r => { if(!r || !r.stocks) return; document.getElementById("rpArea").hidden = false; drawReports(r); }).catch(() => {});
+
 function tpReminder(t){
   const box = el("div", "tp-rem");
   box.appendChild(el("div", "st-h", "🧾 매수 전 리마인드 · 목표가 뉴스"));
