@@ -1,179 +1,179 @@
 {
-  "date": "20261221",
+  "date": "20261222",
   "top_buy": [
-    {
-      "ticker": "005930",
-      "name": "삼성전자",
-      "amount_eok": 672.1,
-      "streak_days": 1
-    },
     {
       "ticker": "005380",
       "name": "현대차",
-      "amount_eok": 349.9,
+      "amount_eok": 434.0,
+      "streak_days": 3
+    },
+    {
+      "ticker": "005930",
+      "name": "삼성전자",
+      "amount_eok": 382.2,
       "streak_days": 2
+    },
+    {
+      "ticker": "000270",
+      "name": "기아",
+      "amount_eok": 239.4,
+      "streak_days": 3
     },
     {
       "ticker": "012330",
       "name": "현대모비스",
-      "amount_eok": 324.1,
-      "streak_days": 7
+      "amount_eok": 222.7,
+      "streak_days": 8
     },
     {
-      "ticker": "066570",
-      "name": "LG전자",
-      "amount_eok": 185.0,
-      "streak_days": 3
+      "ticker": "047810",
+      "name": "한국항공우주",
+      "amount_eok": 134.1,
+      "streak_days": 1
     },
     {
       "ticker": "032830",
       "name": "삼성생명",
-      "amount_eok": 151.3,
-      "streak_days": 1
-    },
-    {
-      "ticker": "402340",
-      "name": "SK스퀘어",
-      "amount_eok": 126.4,
+      "amount_eok": 96.9,
       "streak_days": 2
     },
     {
-      "ticker": "064400",
-      "name": "LG씨엔에스",
-      "amount_eok": 106.2,
-      "streak_days": 15
-    },
-    {
-      "ticker": "003550",
-      "name": "LG",
-      "amount_eok": 95.8,
-      "streak_days": 2
-    },
-    {
-      "ticker": "018260",
-      "name": "삼성에스디에스",
-      "amount_eok": 89.1,
+      "ticker": "079550",
+      "name": "LIG디펜스앤에어로스페이스",
+      "amount_eok": 96.9,
       "streak_days": 1
     },
     {
-      "ticker": "307950",
-      "name": "현대오토에버",
-      "amount_eok": 81.7,
+      "ticker": "066570",
+      "name": "LG전자",
+      "amount_eok": 83.0,
+      "streak_days": 4
+    },
+    {
+      "ticker": "272210",
+      "name": "한화시스템",
+      "amount_eok": 72.5,
+      "streak_days": 3
+    },
+    {
+      "ticker": "064350",
+      "name": "현대로템",
+      "amount_eok": 59.1,
       "streak_days": 1
     }
   ],
   "top_sell": [
     {
-      "ticker": "000660",
-      "name": "SK하이닉스",
-      "amount_eok": -756.6
-    },
-    {
       "ticker": "006400",
       "name": "삼성SDI",
-      "amount_eok": -284.8
+      "amount_eok": -451.3
     },
     {
-      "ticker": "207940",
-      "name": "삼성바이오로직스",
-      "amount_eok": -259.6
+      "ticker": "000660",
+      "name": "SK하이닉스",
+      "amount_eok": -421.8
     },
     {
-      "ticker": "068270",
-      "name": "셀트리온",
-      "amount_eok": -190.9
-    },
-    {
-      "ticker": "003670",
-      "name": "포스코퓨처엠",
-      "amount_eok": -142.3
+      "ticker": "009150",
+      "name": "삼성전기",
+      "amount_eok": -183.0
     },
     {
       "ticker": "105560",
       "name": "KB금융",
-      "amount_eok": -127.8
+      "amount_eok": -141.7
+    },
+    {
+      "ticker": "042700",
+      "name": "한미반도체",
+      "amount_eok": -116.6
+    },
+    {
+      "ticker": "003670",
+      "name": "포스코퓨처엠",
+      "amount_eok": -110.0
+    },
+    {
+      "ticker": "036930",
+      "name": "주성엔지니어링",
+      "amount_eok": -94.0
+    },
+    {
+      "ticker": "402340",
+      "name": "SK스퀘어",
+      "amount_eok": -91.2
+    },
+    {
+      "ticker": "353200",
+      "name": "대덕전자",
+      "amount_eok": -77.2
     },
     {
       "ticker": "003490",
       "name": "대한항공",
-      "amount_eok": -109.8
-    },
-    {
-      "ticker": "053800",
-      "name": "안랩",
-      "amount_eok": -86.1
-    },
-    {
-      "ticker": "128940",
-      "name": "한미약품",
-      "amount_eok": -85.3
-    },
-    {
-      "ticker": "033780",
-      "name": "KT&G",
-      "amount_eok": -82.8
+      "amount_eok": -59.1
     }
   ],
   "twin_buy": [
     {
-      "ticker": "005380",
-      "name": "현대차",
-      "pension_eok": 349.9,
-      "foreign_eok": 1013.2
+      "ticker": "012330",
+      "name": "현대모비스",
+      "pension_eok": 222.7,
+      "foreign_eok": 6.9
     },
     {
-      "ticker": "064400",
-      "name": "LG씨엔에스",
-      "pension_eok": 106.2,
-      "foreign_eok": 320.3
-    },
-    {
-      "ticker": "035420",
-      "name": "NAVER",
-      "pension_eok": 40.0,
-      "foreign_eok": 224.4
-    },
-    {
-      "ticker": "277810",
-      "name": "레인보우로보틱스",
-      "pension_eok": 14.1,
-      "foreign_eok": 181.9
+      "ticker": "0126Z0",
+      "name": "삼성에피스홀딩스",
+      "pension_eok": 42.3,
+      "foreign_eok": 170.5
     },
     {
       "ticker": "018260",
       "name": "삼성에스디에스",
-      "pension_eok": 89.1,
-      "foreign_eok": 63.5
+      "pension_eok": 55.2,
+      "foreign_eok": 74.0
     },
     {
-      "ticker": "005387",
-      "name": "현대차2우B",
-      "pension_eok": 0.3,
-      "foreign_eok": 137.2
+      "ticker": "207940",
+      "name": "삼성바이오로직스",
+      "pension_eok": 21.4,
+      "foreign_eok": 103.7
     },
     {
-      "ticker": "272210",
-      "name": "한화시스템",
-      "pension_eok": 62.6,
-      "foreign_eok": 66.3
+      "ticker": "196170",
+      "name": "알테오젠",
+      "pension_eok": 47.5,
+      "foreign_eok": 22.6
+    },
+    {
+      "ticker": "352820",
+      "name": "하이브",
+      "pension_eok": 32.0,
+      "foreign_eok": 38.0
     },
     {
       "ticker": "035720",
       "name": "카카오",
-      "pension_eok": 2.1,
-      "foreign_eok": 124.4
+      "pension_eok": 13.1,
+      "foreign_eok": 54.3
+    },
+    {
+      "ticker": "012450",
+      "name": "한화에어로스페이스",
+      "pension_eok": 25.7,
+      "foreign_eok": 37.9
     },
     {
       "ticker": "278470",
       "name": "에이피알",
-      "pension_eok": 33.2,
-      "foreign_eok": 43.7
+      "pension_eok": 21.3,
+      "foreign_eok": 33.6
     },
     {
-      "ticker": "445680",
-      "name": "큐리옥스바이오시스템즈",
-      "pension_eok": 11.7,
-      "foreign_eok": 61.2
+      "ticker": "009420",
+      "name": "한올바이오파마",
+      "pension_eok": 3.2,
+      "foreign_eok": 49.4
     }
   ]
 }
