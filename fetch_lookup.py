@@ -32,6 +32,7 @@ EOK = 1e8
 MARKETS = {"KOSPI": "코스피", "KOSDAQ": "코스닥"}
 STATUS = {3: ("sell", "파는 힘 우세"), 0: ("buy", "사는 힘 우세")}
 HEAVY_SELL_PCT = -1.0   # 외국인 20일 순매수 ÷ 시총 (%) 이 이 값 이하면 '대량 매도'
+ADJ_MIN = 0.015         # 전일가가 등락률과 이보다 더 어긋나면 액면분할·병합·무상증자 등으로 봐요
 HEAVY_SELL_MAX_POS = 1  # 그리고 5일 묶음 4개 중 순매수 묶음이 이 개수 이하
 OUT_FILE = "lookup.json"
 LOG_FILE = "signal_log.json"
@@ -111,18 +112,43 @@ def trading_days(end_day):
     return days[-(DAYS + 1):], realized_vol([float(c) for c in idx["종가"]], 20)
 
 
+def adjust_closes(days, prices, rates):
+    """액면분할·병합 등으로 가격 단위가 바뀐 종목은 예전 종가를 지금 기준에 맞춰요 (prices 를 직접 고쳐요).
+    KRX 등락률은 보정된 기준가로 계산돼 있어서, 거꾸로 구한 전일가와 실제 전일 종가의 비율이 곧 보정 비율이에요."""
+    fixed = set()
+    for t in prices[days[-1]]:
+        k = 1.0
+        for i in range(len(days) - 1, 0, -1):
+            now, prev = prices[days[i]].get(t), prices[days[i - 1]].get(t)
+            chg = rates[days[i]].get(t)
+            if now is None or prev is None:
+                if prev is not None:
+                    prices[days[i - 1]][t] = prev * k
+                continue
+            raw_now = now / k               # now 는 앞 차례에서 이미 보정됐어요
+            if chg is not None and chg > -100:
+                ratio = raw_now / (1 + chg / 100) / prev
+                if abs(ratio - 1) > ADJ_MIN:
+                    k *= ratio
+                    fixed.add(t)
+            if k != 1.0:
+                prices[days[i - 1]][t] = round(prev * k)
+    return fixed
+
+
 def fetch_prices(days):
     """{날짜: {종목코드: 종가}}, {종목코드: 시장}, {종목코드: 시가총액(억)} (마지막 날 기준)."""
     from pykrx import stock
-    prices, market_of, cap_of = {}, {}, {}
+    prices, rates, market_of, cap_of = {}, {}, {}, {}
     for d in days:
-        prices[d] = {}
+        prices[d], rates[d] = {}, {}
         for m, label in MARKETS.items():
             df = stock.get_market_ohlcv_by_ticker(d, market=m)
             last = d == days[-1]
             for t, r in df.iterrows():
                 if float(r["종가"]) > 0:
                     prices[d][t] = float(r["종가"])
+                    rates[d][t] = float(r["등락률"])
                     market_of[t] = label
                     if last and "시가총액" in df.columns and float(r["시가총액"]) > 0:
                         cap_of[t] = float(r["시가총액"]) / EOK
@@ -135,6 +161,7 @@ def fetch_prices(days):
             time.sleep(0.4)
         print(f"  시세 {d}: {len(prices[d])}종목")
     print(f"  시가총액: {len(cap_of)}종목")
+    print(f"  가격 단위가 바뀌어 보정한 종목: {len(adjust_closes(days, prices, rates))}")
     return prices, market_of, cap_of
 
 
