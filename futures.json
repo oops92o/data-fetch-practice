@@ -1,45 +1,24 @@
 {
  "version": 1,
- "date": "20261221",
+ "date": "20261222",
  "product": "코스피200 선물 (정규+야간)",
  "settings": {
   "fut_flat": 500,
   "spot_flat": 300
  },
  "summary": {
-  "quad": "fut_only",
-  "label": "현물 매도 · 선물 매수",
-  "meaning": "반등 베팅·헤지 풀기·차익거래 중 하나예요. 다음 날 현물이 따라오는지 보세요",
-  "fut_streak": 4,
-  "fut_5d": 14320.5,
-  "spot_5d": -48660.1,
+  "quad": "mixed",
+  "label": "뚜렷하지 않음",
+  "meaning": "한쪽이 중립 범위 안이라 방향을 말하기 어려워요",
+  "fut_streak": 5,
+  "fut_5d": 14834.3,
+  "spot_5d": -31821.7,
   "follow": {
-   "prev_date": "20261218",
+   "prev_date": "20261221",
    "result": "failed"
   }
  },
  "days": [
-  {
-   "date": "20261208",
-   "fut_foreign": -6238.3,
-   "fut_foreign_qty": -2917,
-   "fut_inst": 5940.2,
-   "fut_indiv": 363.2,
-   "spot_foreign": -10579.4,
-   "spot_inst": 2909.9,
-   "spot_indiv": -1522.9,
-   "spot_foreign_kq": -943.8,
-   "quad": "both_sell",
-   "label": "현물·선물 동시 매도",
-   "big": {
-    "삼성전자": -2011.3,
-    "삼성전자우": -180.1,
-    "SK하이닉스": -5150.4
-   },
-   "spot_foreign_ex": -3237.6,
-   "vkospi": 51.27,
-   "kospi_chg": 2.0
-  },
   {
    "date": "20261209",
    "fut_foreign": -1666.5,
@@ -228,25 +207,46 @@
    "spot_foreign_ex": 935.2,
    "vkospi": 42.26,
    "kospi_chg": 2.72
+  },
+  {
+   "date": "20261222",
+   "fut_foreign": 233.9,
+   "fut_foreign_qty": 128,
+   "fut_inst": -1433.6,
+   "fut_indiv": 884.6,
+   "spot_foreign": -11243.2,
+   "spot_inst": 79.8,
+   "spot_indiv": 9832.6,
+   "spot_foreign_kq": -1752.0,
+   "quad": "mixed",
+   "label": "뚜렷하지 않음",
+   "big": {
+    "삼성전자": -4377.6,
+    "삼성전자우": -2275.9,
+    "SK하이닉스": -3064.5
+   },
+   "spot_foreign_ex": -1525.2,
+   "vkospi": 41.04,
+   "kospi_chg": -2.21
   }
  ],
  "vkospi": {
-  "date": "20261221",
-  "value": 42.26,
+  "date": "20261222",
+  "value": 41.04,
   "zone": "high",
   "zone_label": "높음",
-  "chg1": -1.91,
-  "chg5": -6.12,
-  "chg20": -13.57,
+  "chg1": -1.22,
+  "chg5": -6.35,
+  "chg20": -17.41,
   "high52": 96.94,
   "low52": 25.99,
-  "pct_rank": 17,
-  "daily_range": 2.67,
-  "month_range": 12.2,
-  "kospi_chg": 2.72,
-  "kospi_in_range": false,
-  "cap_vs20": 0.47,
-  "cap_if30": 1.41,
+  "pct_rank": 16,
+  "daily_range": 2.6,
+  "month_range": 11.9,
+  "kospi_chg": -2.21,
+  "kospi_in_range": true,
+  "cap_vs20": 0.49,
+  "cap_if30": 1.37,
   "note": [
    "warn",
    "변동성은 진정 중인데 외국인은 아직 파는 중 → 한도 말고 다른 이유(업황 의심 등)를 의심해 볼 때예요"
@@ -254,8 +254,8 @@
   "turn": {
    "peak": 59.7,
    "peak_date": "20261127",
-   "drop": -29.2,
-   "days_since": 16,
+   "drop": -31.3,
+   "days_since": 17,
    "code": "calm",
    "label": "뚜렷한 진정 (고점 대비 20% 이상 하락)",
    "crosses": [
@@ -269,7 +269,7 @@
   },
   "long": {
    "base": "2016~2025",
-   "above_pct": 99.2,
+   "above_pct": 99.1,
    "median": 16.99,
    "p90": 25.27,
    "max": 69.24,
@@ -277,10 +277,6 @@
    "year_low": 25.99
   },
   "series": [
-   {
-    "date": "20260923",
-    "v": 42.98
-   },
    {
     "date": "20260928",
     "v": 44.73
@@ -516,13 +512,17 @@
    {
     "date": "20261221",
     "v": 42.26
+   },
+   {
+    "date": "20261222",
+    "v": 41.04
    }
   ]
  },
  "corr": {
   "since": "20261001",
-  "end": "20261221",
-  "level": 0.93,
+  "end": "20261222",
+  "level": 0.92,
   "daily20": {
    "r": 0.78,
    "hit": 65,
@@ -530,7 +530,7 @@
   },
   "daily60": {
    "r": 0.74,
-   "hit": 72,
+   "hit": 73,
    "n": 60
   },
   "lead": {
