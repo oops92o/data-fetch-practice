@@ -475,7 +475,7 @@
   .tp-v{font-weight:600;} .tp-v.warn{color:#d9480f;} .tp-v.bad{color:#c92a2a;} .tp-v.ok{color:#1971c2;}
   .tp-ev{font-size:12px; margin:2px 0;}
   .tp-tag{display:inline-block; padding:0 5px; border-radius:4px; background:rgba(127,127,127,.15); font-size:11.5px;}
-  .tp-tag.warn{background:rgba(217,72,15,.13); color:#d9480f;} .tp-tag.bad{background:rgba(201,42,42,.13); color:#c92a2a;} .tp-tag.ok{background:rgba(25,113,194,.13); color:#1971c2;}
+  .tp-tag.warn{border:0; margin:0; padding:0 5px; background:rgba(217,72,15,.13); color:#d9480f;} .tp-tag.bad{background:rgba(201,42,42,.13); color:#c92a2a;} .tp-tag.ok{background:rgba(25,113,194,.13); color:#1971c2;}
   .tp-rem p{margin:3px 0;} .tp-rem .st-h{font-weight:700; margin-bottom:2px;} .tp-rem .st-w{color:var(--sub); font-size:12px;}
   .tr-box{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px; line-height:1.6;}
   .tr-box p{margin:3px 0;} .tr-box .st-h{display:flex; align-items:center; gap:6px; font-weight:700;}
@@ -739,6 +739,21 @@
   <p class="note">한국 날짜 기준, 앞으로 6주예요. 옵션 만기일은 자동 계산이고, 나머지는 events.json 파일에 직접 적은 일정이에요.</p>
 </div>
 
+<!-- 증권사 목표가 집계: study/tp_recent.json 이 있을 때만 보여요 -->
+<div id="rpArea" hidden>
+  <h2>증권사 목표가 변화</h2>
+  <div class="tabs" id="rpTabs"></div>
+  <div class="card" id="rpCard"></div>
+  <p class="note" id="rpNote"></p>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p>같은 증권사가 직전에 낸 목표가와 견줘 1% 넘게 올리면 <b class="buy">상향</b>, 내리면 <b class="sell">하향</b>으로 세요. 종목을 누르면 위 '종목 조회'에서 캔들차트와 수급을 같이 볼 수 있어요.</p>
+    <p><b>매수·매도 신호로 보지 마세요.</b> 우리 분석(코스피 시총 상위 20종목, 한 번의 큰 상승·하락 순환)에서 상향은 대개 이미 오른 뒤, 하향은 대개 이미 많이 빠진 뒤에 나왔어요. 그래서 건수 아래에 '이미 오른 뒤'(발표 전 60거래일에 20% 이상 상승)와 '많이 빠진 뒤'(1년 고점보다 30% 이상 하락)가 몇 건인지 같이 적었어요. 이 카드는 증권사들이 지금 어떤 종목을 다시 계산하고 있는지 보는 용도예요.</p>
+    <p><b>여러 증권사가 같이 움직인 종목</b>은 그 기간에 두 곳 이상이 목표가를 바꾼 종목이에요. 실적 발표철에는 건수가 한꺼번에 늘어나요.</p>
+    <p>한경 컨센서스에 올라온 리포트만 세서 모든 증권사가 들어 있진 않아요. 0이 하나 더 붙는 등 입력 실수로 보이는 목표가는 빼요. 평일 저녁에 새로 모아요.</p>
+  </details>
+</div>
+
 <!-- 누구의 매매를 볼지 고르는 버튼. 아래 구역들이 모두 이 선택을 따라가요. -->
 <div class="tabs who" id="whoTabs"></div>
 
@@ -794,21 +809,6 @@
     <p>12월 하순에는 배당·의결권을 받으려고 빌려준 주식을 회수해서 시장 전체 잔고가 계절적으로 줄어요. 이때 뜨는 숏커버 신호는 덜 믿어 주세요.</p>
     <p>빌린 주식이 모두 공매도에 쓰이지는 않아요(차익거래, ETF 헤지 등). 방향과 속도를 보는 참고 지표로만 써 주세요.</p>
     <p>종목을 누르면 최근 60거래일의 대차잔고와 주가를 겹친 그래프가 펼쳐져요. '같은 날 상관'은 대차가 늘어난 날 주가가 어떻게 움직였는지, '다음 날 상관'은 대차가 늘어난 다음 날 주가가 어떻게 움직였는지예요. −1에 가까울수록 대차가 늘 때 주가가 내렸다는 뜻이고, ±0.2 안쪽이면 거의 관계가 없다고 봐요.</p>
-  </details>
-</div>
-
-<!-- 증권사 목표가 집계: study/tp_recent.json 이 있을 때만 보여요 -->
-<div id="rpArea" hidden>
-  <h2>증권사 목표가 변화</h2>
-  <div class="tabs" id="rpTabs"></div>
-  <div class="card" id="rpCard"></div>
-  <p class="note" id="rpNote"></p>
-  <details class="how">
-    <summary>읽는 법</summary>
-    <p>같은 증권사가 직전에 낸 목표가와 견줘 1% 넘게 올리면 <b class="buy">상향</b>, 내리면 <b class="sell">하향</b>으로 세요. 종목을 누르면 위 '종목 조회'에서 캔들차트와 수급을 같이 볼 수 있어요.</p>
-    <p><b>매수·매도 신호로 보지 마세요.</b> 우리 분석(코스피 시총 상위 20종목, 한 번의 큰 상승·하락 순환)에서 상향은 대개 이미 오른 뒤, 하향은 대개 이미 많이 빠진 뒤에 나왔어요. 그래서 건수 옆에 '이미 오른 뒤'와 '뒷북'이 몇 건인지 같이 적었어요. 이 카드는 증권사들이 지금 어떤 종목을 다시 계산하고 있는지 보는 용도예요.</p>
-    <p><b>여러 증권사가 같이 움직인 종목</b>은 그 기간에 두 곳 이상이 목표가를 바꾼 종목이에요. 실적 발표철에는 건수가 한꺼번에 늘어나요.</p>
-    <p>한경 컨센서스에 올라온 리포트만 세서 모든 증권사가 들어 있진 않아요. 0이 하나 더 붙는 등 입력 실수로 보이는 목표가는 빼요. 평일 저녁에 새로 모아요.</p>
   </details>
 </div>
 
@@ -2561,7 +2561,7 @@ function drawReports(r){
   const uniq = a => new Set(a.map(e => e.t)).size;
   const sum = el("div", "rp-sum");
   const late = up.filter(e => e.pre !== null && e.pre >= 20).length, lag = dn.filter(e => e.fh !== null && e.fh <= -30).length;
-  [["상향", up, "buy", "이미 20% 이상 오른 뒤 " + late + "건"], ["하향", dn, "sell", "고점보다 30% 이상 빠진 뒤 " + lag + "건"]].forEach(([k, a, c, sub]) => {
+  [["상향", up, "buy", "이미 오른 뒤 " + late + "건"], ["하향", dn, "sell", "많이 빠진 뒤 " + lag + "건"]].forEach(([k, a, c, sub]) => {
     const b = el("div", "idx");
     b.append(el("div", "k", k + " · " + uniq(a) + "종목"), el("div", "v " + c, a.length + "건"), el("div", "c", sub));
     sum.appendChild(b);
@@ -2664,6 +2664,7 @@ function showLook(t){
 
 // 검색창 아래 '내 종목' 버튼 (watchlist.json)
 function drawMine(){
+  if(!document.getElementById("rpArea").hidden) loadTPR().then(drawReports);   // 집계 카드에 ⭐ 표시
   const host = document.getElementById("lookMine");
   host.innerHTML = "";
   if(MINE.length === 0){ host.hidden = true; return; }
