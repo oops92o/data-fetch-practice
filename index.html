@@ -2275,7 +2275,7 @@ function drawCandles(L, box, d){
     d.c.forEach((c, i) => { sum += c; if(i >= k) sum -= d.c[i - k]; out.push(i >= k - 1 ? sum / k : null); });
     return out; };
   const m20 = ma(20), m60 = ma(60);
-  const eok = v => (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(Math.round(v * 10) / 10).toLocaleString("ko-KR", {maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 1}) + "억";
+  const eok = v => Math.abs(v) >= 10000 ? (v > 0 ? "+" : "−") + (Math.abs(v) / 10000).toFixed(1) + "조" : (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(Math.round(v * 10) / 10).toLocaleString("ko-KR", {maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 1}) + "억";
   const num = v => Math.round(v).toLocaleString("ko-KR");
 
   const tabs = el("div", "tabs"), lg = el("div", "cdl-lg"), host = el("div", "cdl-box"), note = el("div", "cdl-note");
@@ -2283,7 +2283,7 @@ function drawCandles(L, box, d){
 
   const chart = L.createChart(host, {
     autoSize: true,
-    layout: {background: {color: "transparent"}, attributionLogo: true, fontSize: 11, fontFamily: "inherit"},
+    layout: {background: {color: "transparent"}, attributionLogo: false, fontSize: 11, fontFamily: "inherit"},
     rightPriceScale: {borderVisible: false},
     timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true, minBarSpacing: 0.5,
                 tickMarkFormatter: (x, type) => { const [y, m, dd] = x.split("-"); return type === 0 ? y : type === 1 ? +m + "월" : +m + "/" + +dd; }},
@@ -2298,9 +2298,11 @@ function drawCandles(L, box, d){
   const l20 = chart.addSeries(L.LineSeries, Object.assign({color: "#d98a00"}, lineOpt));
   const l60 = chart.addSeries(L.LineSeries, Object.assign({color: "#7a5cd6"}, lineOpt));
   const fs = chart.addSeries(L.HistogramSeries, {priceLineVisible: false, lastValueVisible: false,
-    priceFormat: {type: "custom", formatter: v => Math.round(v).toLocaleString("ko-KR") + "억", minMove: 0.1}}, 1);
-  chart.panes()[0].setStretchFactor(3);
-  chart.panes()[1].setStretchFactor(1);
+    priceFormat: {type: "custom", formatter: v => v === 0 ? "0" : eok(v), minMove: 0.1}}, 1);
+  chart.panes()[0].setStretchFactor(5);
+  chart.panes()[1].setStretchFactor(2);
+  cs.priceScale().applyOptions({scaleMargins: {top: 0.06, bottom: 0.08}});
+  fs.priceScale().applyOptions({scaleMargins: {top: 0.16, bottom: 0.08}});
 
   const paint = () => {      // 밝은/어두운 화면 색에 맞춰요
     const up = css("--buy"), dn = css("--sell"), line = css("--line");
@@ -2321,15 +2323,19 @@ function drawCandles(L, box, d){
     const chg = i ? (d.c[i] / d.c[i - 1] - 1) * 100 : null;
     lg.innerHTML = "";
     const a = el("div"), b = el("div");
-    a.append(time[i].slice(2) + " 종가 ", el("b", chg === null ? "" : cls(chg), num(d.c[i]) + (chg === null ? "" : " (" + signed(chg) + ")")),
-             " · 고 " + num(d.h[i]) + " · 저 " + num(d.l[i]));
-    b.append("외국인 ", el("b", cls(d.f[i]), eok(d.f[i])), " · 거래량 " + num(d.v[i]));
-    if(m20[i] !== null) b.append(" · ", el("span", "cdl-ma20", "20일선"));
-    if(m60[i] !== null) b.append(" · ", el("span", "cdl-ma60", "60일선"));
+    a.append(+time[i].slice(5, 7) + "/" + +time[i].slice(8) + " 종가 ", el("b", chg === null ? "" : cls(chg), num(d.c[i]) + (chg === null ? "" : " (" + signed(chg) + ")")),
+             " · 외국인 ", el("b", cls(d.f[i]), eok(d.f[i])));
+    b.append("시 " + num(d.o[i]) + " · 고 " + num(d.h[i]) + " · 저 " + num(d.l[i]));
     lg.append(a, b);
   };
   legend(n - 1);
   const at = {}; time.forEach((x, i) => { at[x] = i; });
+  chart.subscribeClick(p => {        // 휴대폰에서 짧게 눌러도 그날 숫자가 나오게 해요
+    const i = p && at[p.time];
+    if(i === undefined) return;
+    chart.setCrosshairPosition(d.c[i], time[i], cs);
+    legend(i);
+  });
   chart.subscribeCrosshairMove(p => legend(p && p.time !== undefined && at[p.time] !== undefined ? at[p.time] : n - 1));
 
   const show = k => {
@@ -2337,8 +2343,11 @@ function drawCandles(L, box, d){
     chart.timeScale().setVisibleLogicalRange({from: from - 0.5, to: n - 0.5});
     const r = (d.c[n - 1] / base - 1) * 100, f = d.f.slice(from).reduce((x, y) => x + y, 0);
     note.innerHTML = "";
-    note.append("최근 " + m + "거래일: 주가 ", el("b", cls(r), signed(r)), " · 외국인 합계 ", el("b", cls(f), eok(f)),
-                " · 아래 막대는 외국인 하루 순매수예요");
+    note.append("최근 " + m + "거래일: 주가 ", el("b", cls(r), signed(r)), " · 외국인 합계 ", el("b", cls(f), eok(f)));
+    const k2 = el("div"), tv = el("a", "", "TradingView");
+    tv.href = "https://www.tradingview.com/"; tv.target = "_blank"; tv.rel = "noopener"; tv.style.color = "inherit";
+    k2.append(el("span", "cdl-ma20", "━ 20일선"), " ", el("span", "cdl-ma60", "━ 60일선"), " · 막대: 외국인 순매수 · 차트 ", tv);
+    note.append(k2);
     [...tabs.children].forEach(b => b.className = +b.dataset.k === k ? "on" : "");
   };
   CDL_SPANS.forEach(([name, k], i) => {

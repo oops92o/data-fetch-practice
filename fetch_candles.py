@@ -27,7 +27,7 @@ from fetch_lookup import EOK, last_closed_day, load, save
 
 KEEP = 250                                               # 보관할 거래일 수 (약 1년)
 BACKFILL_DAYS = int(os.environ.get("BACKFILL_DAYS") or 25)   # 한 번에 받을 최대 거래일 수
-BUDGET_MIN = float(os.environ.get("CANDLE_BUDGET_MIN") or 12)
+BUDGET_MIN = float(os.environ.get("CANDLE_BUDGET_MIN") or 15)
 PAUSE = 1.0                                              # 요청 사이 쉬는 시간(초)
 ADJ_MIN = 0.015                                          # 전일가가 이보다 더 어긋나면 분할 등으로 봐요
 OUT = os.environ.get("CANDLE_DIR", "candles")
