@@ -4,15 +4,17 @@ permissions: {contents: write}
 jobs:
   check:
     runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    container: mcr.microsoft.com/playwright/python:v1.49.0-noble
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q playwright && python -m playwright install --with-deps webkit chromium > /dev/null
+      - run: pip install -q --break-system-packages playwright==1.49.0; git config --global --add safe.directory '*'
       - run: |
           cat > /tmp/t.py <<'PY'
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
               for name, eng, dev in (("iphone", p.webkit, "iPhone 14"), ("pc", p.chromium, None)):
-                  b = eng.launch(); c = b.new_context(**(p.devices[dev] if dev else {"viewport": {"width": 1200, "height": 900}}))
+                  b = eng.launch(timeout=60000); c = b.new_context(**(p.devices[dev] if dev else {"viewport": {"width": 1200, "height": 900}}))
                   pg = c.new_page()
                   pg.on("console", lambda m: print("RESULT", name, "console", m.type, m.text[:200]) if m.type == "error" else None)
                   pg.on("pageerror", lambda e: print("RESULT", name, "pageerror", str(e)[:300]))
