@@ -67,3 +67,4 @@ jobs:
           git commit -q -m "캔들차트 자료 $(python -c 'import json;print(json.load(open("meta.json"))["last"])')"
           git -c http.https://github.com/.extraheader="$auth" push -q --force "$url" candles-data
           echo "올렸어요"
+# 마지막 과거 자료 받기
