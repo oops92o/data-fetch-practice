@@ -2243,15 +2243,16 @@ function fxBand(capEok){
     advice: "이 신호가 가장 뚜렷했던 구간이에요. 매수 전 한 번 더 고민해 볼 만해요."};
 }
 
-// ── 캔들차트 (TradingView Lightweight Charts, Apache-2.0 · vendor/lightweight-charts) ──
+// ── 캔들차트 (TradingView Lightweight Charts, Apache-2.0 · lib/lightweight-charts) ──
 // 자료는 candles-data 브랜치에 종목별로 있어요 (fetch_candles.py 가 매일 만들어요)
+// 차트 도구 폴더 이름은 vendor 로 하면 안 돼요. GitHub Pages 가 vendor 폴더를 사이트에 올리지 않아요.
 const CDL_URL = "https://raw.githubusercontent.com/oops92o/data-fetch-practice/candles-data/c/";
 const CDL_SPANS = [["1개월", 20], ["3개월", 60], ["6개월", 120], ["1년", 250]];
 let LWC_P = null, CDL_CHART = null;
 function loadLWC(){          // 차트 도구는 종목을 처음 볼 때 한 번만 받아요
   if(!LWC_P) LWC_P = new Promise((ok, no) => {
     const sc = document.createElement("script");
-    sc.src = "vendor/lightweight-charts/lightweight-charts.standalone.production.js";
+    sc.src = "lib/lightweight-charts/lightweight-charts.standalone.production.js";
     sc.onload = () => ok(window.LightweightCharts);
     sc.onerror = () => { LWC_P = null; no(new Error("chart")); };
     document.head.appendChild(sc);
@@ -2265,7 +2266,7 @@ function candleBox(t){
   box.appendChild(msg);
   Promise.all([loadLWC(), fetch(CDL_URL + encodeURIComponent(t) + ".json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })])
     .then(([L, d]) => { if(!box.isConnected) return; msg.remove(); drawCandles(L, box, d); })
-    .catch(() => { msg.textContent = "캔들차트 자료를 불러오지 못했어요. 아래 수급 자료는 그대로 볼 수 있어요."; });
+    .catch(e => { msg.textContent = (e.message === "chart" ? "캔들차트 도구를" : "캔들차트 자료를") + " 불러오지 못했어요. 아래 수급 자료는 그대로 볼 수 있어요."; });
   return box;
 }
 function drawCandles(L, box, d){
