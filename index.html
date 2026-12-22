@@ -308,9 +308,9 @@
   .cdl{margin:12px 0 6px;}
   .cdl .tabs{margin:0 0 6px;}
   .cdl .tabs button{padding:4px 12px; font-size:12.5px;}
-  .cdl-lg{font-size:12px; color:var(--sub); min-height:36px; line-height:1.5; font-variant-numeric:tabular-nums;}
+  .cdl-lg{font-size:12px; color:var(--sub); min-height:54px; line-height:1.5; font-variant-numeric:tabular-nums;}
   .cdl-lg b{font-weight:600;}
-  .cdl-box{height:330px; margin:2px 0 4px;}
+  .cdl-box{height:410px; margin:2px 0 4px;}
   .cdl-note{font-size:12px; color:var(--sub);}
   .cdl-ma20{color:#d98a00;} .cdl-ma60{color:#7a5cd6;}
   .look-extra{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px;}
@@ -561,7 +561,7 @@
     <p>코스피·코스닥 전 종목을 매일 저녁 미리 계산해 둔 결과예요. <b>내 종목</b> 버튼은 저장소의 <code>watchlist.json</code>에 적은 종목이에요. 더하거나 빼려면 그 파일을 고치면 되고, 아이폰과 PC에서 똑같이 보여요.</p>
     <p><b>상태</b>는 파는 힘 세 가지로 정해요: 외국인 5일 순매도, 연기금 5일 순매도, 대차잔고 5일 증가(공매도 대기). 셋 다면 <b class="sell">파는 힘 우세</b>, 하나도 없으면 <b class="buy">사는 힘 우세</b>, 그 사이는 <b>엇갈림</b>이에요.</p>
     <p><b>회복 신호</b>는 파는 힘이 풀리는지 보는 체크리스트예요. 하나씩 켜지기 시작하면 압력이 약해지는 중이고, 넷 다 켜지면 흐름이 바뀌었다고 볼 만해요.</p>
-    <p><b>캔들차트</b>는 빨강이 오른 날(시가보다 종가가 높음), 파랑이 내린 날이에요. 주황 선은 20일 평균, 보라 선은 60일 평균이에요. 아래 막대는 같은 날 외국인 순매수(억 원, 기타외국인 포함)라 주가와 위아래로 견줘 볼 수 있어요. 차트를 누르면 그날 숫자가 위에 나와요. 액면분할처럼 가격 단위가 바뀐 날은 예전 가격을 지금 기준에 맞췄어요. 저녁 수급 업데이트 뒤에 이어서 채워져요. 차트 도구: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (Copyright © TradingView, Inc.)</p>
+    <p><b>캔들차트</b>는 빨강이 오른 날(시가보다 종가가 높음), 파랑이 내린 날이에요. 주황 선은 20일 평균, 보라 선은 60일 평균이에요. 아래 회색 막대는 거래량, 빨강·파랑 막대는 외국인 순매수(억 원, 기타외국인 포함)예요. 거래량은 얼마나 많이 사고팔았는지만 알려 주고, 누가 이겼는지는 캔들 색으로 봐요. "평소의 몇 배"는 직전 20거래일 평균과 견준 값이에요. 외국인 순매수는 같은 날 주가와는 어느 정도 같이 움직이지만 다음 날을 알려 주지는 않아요. 차트를 누르면 그날 숫자가 위에 나와요. 액면분할처럼 가격 단위가 바뀐 날은 예전 가격을 지금 기준에 맞췄어요. 저녁 수급 업데이트 뒤에 이어서 채워져요. 차트 도구: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (Copyright © TradingView, Inc.)</p>
     <p>차트 아래 막대는 최근 20거래일 외국인+연기금 순매수 합계예요. 빨강은 순매수, 파랑은 순매도예요. 대차잔고는 하루 늦게 나오는 자료라 수급보다 하루 전 기준이에요.</p>
     <p><b>변동성(20일)</b>은 최근 20거래일 하루 등락으로 계산한 연간 출렁임이에요. VKOSPI와 같은 단위라 나란히 볼 수 있어요. 16으로 나누면 하루 평소 폭이에요. 마지막 날 등락이 평소 폭의 1배 안이면 '평소 범위', 2배 넘으면 '이례적'이라 뉴스나 수급 변화를 확인해 볼 만해요.</p>
     <p>수급 확정치는 저녁 6시쯤 나와서, 그 전에 돌면 오늘은 빼고 전날까지만 보여 줘요.</p>
@@ -2323,6 +2323,9 @@ function drawCandles(L, box, d){
     d.c.forEach((c, i) => { sum += c; if(i >= k) sum -= d.c[i - k]; out.push(i >= k - 1 ? sum / k : null); });
     return out; };
   const m20 = ma(20), m60 = ma(60);
+  // 그날을 뺀 직전 20거래일 평균과 견준 거래량 배수
+  const vx = d.v.map((v, i) => { if(i < 20) return null; const a = d.v.slice(i - 20, i).reduce((x, y) => x + y, 0) / 20; return a > 0 ? v / a : null; });
+  const vol = v => v >= 1e8 ? (v / 1e8).toFixed(1) + "억주" : v >= 1e4 ? Math.round(v / 1e4).toLocaleString("ko-KR") + "만주" : Math.round(v).toLocaleString("ko-KR") + "주";
   const eok = v => Math.abs(v) >= 10000 ? (v > 0 ? "+" : "−") + (Math.abs(v) / 10000).toFixed(1) + "조" : (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(Math.round(v * 10) / 10).toLocaleString("ko-KR", {maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 1}) + "억";
   const num = v => Math.round(v).toLocaleString("ko-KR");
 
@@ -2345,18 +2348,24 @@ function drawCandles(L, box, d){
   const lineOpt = {lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false};
   const l20 = chart.addSeries(L.LineSeries, Object.assign({color: "#d98a00"}, lineOpt));
   const l60 = chart.addSeries(L.LineSeries, Object.assign({color: "#7a5cd6"}, lineOpt));
+  const vs = chart.addSeries(L.HistogramSeries, {priceLineVisible: false, lastValueVisible: false,
+    priceFormat: {type: "custom", formatter: v => v <= 0 ? "0" : vol(v), minMove: 1}}, 1);
   const fs = chart.addSeries(L.HistogramSeries, {priceLineVisible: false, lastValueVisible: false,
-    priceFormat: {type: "custom", formatter: v => v === 0 ? "0" : eok(v), minMove: 0.1}}, 1);
-  chart.panes()[0].setStretchFactor(5);
-  chart.panes()[1].setStretchFactor(2);
+    priceFormat: {type: "custom", formatter: v => v === 0 ? "0" : eok(v), minMove: 0.1}}, 2);
+  [5, 2, 2].forEach((k, i) => chart.panes()[i].setStretchFactor(k));
+  const names = ["거래량(주)", "외국인 순매수(억 원)"].map((text, i) => [text, L.createTextWatermark(chart.panes()[i + 1], {horzAlign: "left", vertAlign: "top", lines: []})]);
+  vs.priceScale().applyOptions({scaleMargins: {top: 0.26, bottom: 0}});
   cs.priceScale().applyOptions({scaleMargins: {top: 0.06, bottom: 0.08}});
-  fs.priceScale().applyOptions({scaleMargins: {top: 0.16, bottom: 0.08}});
+  fs.priceScale().applyOptions({scaleMargins: {top: 0.26, bottom: 0.08}});
 
   const paint = () => {      // 밝은/어두운 화면 색에 맞춰요
     const up = css("--buy"), dn = css("--sell"), line = css("--line");
     chart.applyOptions({layout: {textColor: css("--sub"), panes: {separatorColor: line, enableResize: false}},
                         grid: {vertLines: {color: line}, horzLines: {color: line}}});
     cs.applyOptions({upColor: up, wickUpColor: up, downColor: dn, wickDownColor: dn});
+    // 거래량은 방향이 없는 숫자라 회색으로 그려요 (빨강·파랑은 외국인 막대에만)
+    vs.setData(d.v.map((v, i) => ({time: time[i], value: v, color: css("--sub") + "99"})));
+    names.forEach(([text, w]) => w.applyOptions({lines: [{text, color: css("--sub"), fontSize: 11}]}));
     fs.setData(d.f.map((v, i) => ({time: time[i], value: v, color: v >= 0 ? up : dn})));
   };
   cs.setData(time.map((x, i) => ({time: x, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i]})));
@@ -2374,7 +2383,10 @@ function drawCandles(L, box, d){
     a.append(+time[i].slice(5, 7) + "/" + +time[i].slice(8) + " 종가 ", el("b", chg === null ? "" : cls(chg), num(d.c[i]) + (chg === null ? "" : " (" + signed(chg) + ")")),
              " · 외국인 ", el("b", cls(d.f[i]), eok(d.f[i])));
     b.append("시 " + num(d.o[i]) + " · 고 " + num(d.h[i]) + " · 저 " + num(d.l[i]));
-    lg.append(a, b);
+    const c = el("div");
+    c.append("거래량 " + vol(d.v[i]));
+    if(vx[i] !== null) c.append(" · 평소의 ", el("b", "", vx[i].toFixed(1) + "배"));
+    lg.append(a, b, c);
   };
   legend(n - 1);
   const at = {}; time.forEach((x, i) => { at[x] = i; });
@@ -2394,7 +2406,7 @@ function drawCandles(L, box, d){
     note.append("최근 " + m + "거래일: 주가 ", el("b", cls(r), signed(r)), " · 외국인 합계 ", el("b", cls(f), eok(f)));
     const k2 = el("div"), tv = el("a", "", "TradingView");
     tv.href = "https://www.tradingview.com/"; tv.target = "_blank"; tv.rel = "noopener"; tv.style.color = "inherit";
-    k2.append(el("span", "cdl-ma20", "━ 20일선"), " ", el("span", "cdl-ma60", "━ 60일선"), " · 막대: 외국인 순매수 · 차트 ", tv);
+    k2.append(el("span", "cdl-ma20", "━ 20일선"), " ", el("span", "cdl-ma60", "━ 60일선"), " · 차트 ", tv);
     note.append(k2);
     [...tabs.children].forEach(b => b.className = +b.dataset.k === k ? "on" : "");
   };
