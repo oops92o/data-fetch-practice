@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-23 18:50",
- "from": "20261219",
- "to": "20261223",
- "scanned": 1360,
+ "updated": "2026-12-24 02:12",
+ "from": "20261220",
+ "to": "20261224",
+ "scanned": 1361,
  "counts": {
   "good": 136,
   "bad": 63,
@@ -896,6 +896,18 @@
    "word": "단일판매공급계약체결",
    "fix": true,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223800003"
+  },
+  {
+   "no": "20261223000794",
+   "date": "20261224",
+   "corp": "이엠앤아이",
+   "code": "083470",
+   "market": "코스닥",
+   "title": "주요사항보고서(유상증자결정)",
+   "tag": "bad",
+   "word": "유상증자결정",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000794"
   },
   {
    "no": "20261223000782",
@@ -2396,18 +2408,6 @@
    "word": "유상증자결정",
    "fix": false,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261222000001"
-  },
-  {
-   "no": "20261221900878",
-   "date": "20261221",
-   "corp": "씨씨에스",
-   "code": "066790",
-   "market": "코스닥",
-   "title": "소송등의제기ㆍ신청(경영권분쟁소송)              (직무집행정지 가처분)",
-   "tag": "bad",
-   "word": "소송등의제기",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221900878"
   }
  ]
 }
