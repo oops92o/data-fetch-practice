@@ -397,7 +397,10 @@
    "if_true": "피벗 위에서 마침",
    "q": false,
    "qkind": "streak",
-   "result": null
+   "result": "hit",
+   "actual": 5223.44,
+   "check_date": "20261223",
+   "judged_on": "20261223"
   },
   {
    "id": "s1_break",
@@ -413,7 +416,10 @@
    "if_true": "S1 5,121 아래 — 하락이 이어짐",
    "q": false,
    "qkind": "streak",
-   "result": null
+   "result": "miss",
+   "actual": 5223.44,
+   "check_date": "20261223",
+   "judged_on": "20261223"
   },
   {
    "id": "streak_break",
@@ -429,50 +435,85 @@
    "if_true": "10일 연속 매도가 끊김",
    "q": true,
    "qkind": "streak",
+   "result": "hit",
+   "actual": 206.2,
+   "check_date": "20261223",
+   "judged_on": "20261223"
+  },
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5237.9,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261223",
+   "if_true": "피벗 위에서 마침",
+   "q": true,
+   "qkind": "pivot",
+   "result": null
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5298.31,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261223",
+   "if_true": "R1 5,298 위 — 상승이 이어짐",
+   "q": false,
+   "qkind": "pivot",
    "result": null
   }
  ],
- "updated": "2026-12-23 12:17",
+ "updated": "2026-12-24 03:16",
  "last": {
-  "made_on": "20261221",
-  "check_date": "20261222",
+  "made_on": "20261222",
+  "check_date": "20261223",
   "items": [
-   {
-    "id": "ex_flip",
-    "label": "대형주 밖 외국인 방향이 바뀜",
-    "result": "hit",
-    "actual": -1525.2,
-    "value": 0,
-    "metric": "spot_foreign_ex",
-    "op": "<",
-    "q": true
-   },
    {
     "id": "pivot",
     "label": "피벗 위에서 마침",
-    "result": "miss",
-    "actual": 5173.41,
-    "value": 5250.72,
+    "result": "hit",
+    "actual": 5223.44,
+    "value": 5205.23,
     "metric": "kospi_close",
     "op": ">",
     "q": false
    },
    {
+    "id": "s1_break",
+    "label": "S1 5,121 아래 — 하락이 이어짐",
+    "result": "miss",
+    "actual": 5223.44,
+    "value": 5120.67,
+    "metric": "kospi_close",
+    "op": "<",
+    "q": false
+   },
+   {
     "id": "streak_break",
     "label": "10일 연속 매도가 끊김",
-    "result": "miss",
-    "actual": -11243.2,
+    "result": "hit",
+    "actual": 206.2,
     "value": 0,
     "metric": "spot_foreign",
     "op": ">",
-    "q": false
+    "q": true
    }
   ]
  },
  "total": {
-  "n": 20,
-  "hit": 7,
-  "rate": 35,
+  "n": 23,
+  "hit": 9,
+  "rate": 39,
   "thin": false
  },
  "theme_spike": {
@@ -538,6 +579,38 @@
    "r1": 5.64,
    "next_rel": 3.9,
    "result": "이어감",
+   "disc": false
+  },
+  "20261222|방산": {
+   "date": "20261222",
+   "theme": "방산",
+   "r1": 4.66,
+   "next_rel": 0.82,
+   "result": "지킴",
+   "disc": true
+  },
+  "20261222|바이오": {
+   "date": "20261222",
+   "theme": "바이오",
+   "r1": 4.55,
+   "next_rel": -0.74,
+   "result": "지킴",
+   "disc": false
+  },
+  "20261222|음식료": {
+   "date": "20261222",
+   "theme": "음식료",
+   "r1": 3.26,
+   "next_rel": 1.19,
+   "result": "지킴",
+   "disc": false
+  },
+  "20261222|조선": {
+   "date": "20261222",
+   "theme": "조선",
+   "r1": 3.13,
+   "next_rel": 0.25,
+   "result": "지킴",
    "disc": false
   }
  }
