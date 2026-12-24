@@ -454,7 +454,10 @@
    "if_true": "피벗 위에서 마침",
    "q": true,
    "qkind": "pivot",
-   "result": null
+   "result": "hit",
+   "actual": 5246.43,
+   "check_date": "20261224",
+   "judged_on": "20261224"
   },
   {
    "id": "r1_break",
@@ -470,50 +473,75 @@
    "if_true": "R1 5,298 위 — 상승이 이어짐",
    "q": false,
    "qkind": "pivot",
+   "result": "miss",
+   "actual": 5246.43,
+   "check_date": "20261224",
+   "judged_on": "20261224"
+  },
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5258.17,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261224",
+   "if_true": "피벗 위에서 마침",
+   "q": true,
+   "qkind": "pivot",
+   "result": null
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5285.86,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261224",
+   "if_true": "R1 5,286 위 — 상승이 이어짐",
+   "q": false,
+   "qkind": "pivot",
    "result": null
   }
  ],
- "updated": "2026-12-24 12:12",
+ "updated": "2026-12-25 02:58",
  "last": {
-  "made_on": "20261222",
-  "check_date": "20261223",
+  "made_on": "20261223",
+  "check_date": "20261224",
   "items": [
    {
     "id": "pivot",
     "label": "피벗 위에서 마침",
     "result": "hit",
-    "actual": 5223.44,
-    "value": 5205.23,
+    "actual": 5246.43,
+    "value": 5237.9,
     "metric": "kospi_close",
-    "op": ">",
-    "q": false
-   },
-   {
-    "id": "s1_break",
-    "label": "S1 5,121 아래 — 하락이 이어짐",
-    "result": "miss",
-    "actual": 5223.44,
-    "value": 5120.67,
-    "metric": "kospi_close",
-    "op": "<",
-    "q": false
-   },
-   {
-    "id": "streak_break",
-    "label": "10일 연속 매도가 끊김",
-    "result": "hit",
-    "actual": 206.2,
-    "value": 0,
-    "metric": "spot_foreign",
     "op": ">",
     "q": true
+   },
+   {
+    "id": "r1_break",
+    "label": "R1 5,298 위 — 상승이 이어짐",
+    "result": "miss",
+    "actual": 5246.43,
+    "value": 5298.31,
+    "metric": "kospi_close",
+    "op": ">",
+    "q": false
    }
   ]
  },
  "total": {
-  "n": 23,
-  "hit": 9,
-  "rate": 39,
+  "n": 25,
+  "hit": 10,
+  "rate": 40,
   "thin": false
  },
  "theme_spike": {
@@ -612,6 +640,14 @@
    "next_rel": 0.25,
    "result": "지킴",
    "disc": false
+  },
+  "20261223|원전": {
+   "date": "20261223",
+   "theme": "원전",
+   "r1": 4.77,
+   "next_rel": -1.82,
+   "result": "되돌림",
+   "disc": true
   }
  }
 }

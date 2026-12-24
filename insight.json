@@ -1,14 +1,20 @@
 {
  "base": "20261224",
- "made": "2026-12-25 02:57",
+ "made": "2026-12-25 02:58",
  "basis": "confirmed",
  "scope": "수급은 따로 적지 않으면 코스피 · KRX 정규장 · 주식(ETF 제외) · NXT 별도",
  "kospi": {
   "d1": 0.44,
   "close": 5246.43
  },
- "question": null,
- "quiet": true,
+ "question": {
+  "kind": "pivot",
+  "strength": "weak",
+  "text": "코스피가 피벗 5,258 위로 올라설까?",
+  "line": "기준선: 피벗(P) 5,258 · 오늘 종가 5,246",
+  "cond": "pivot"
+ },
+ "quiet": false,
  "who": [
   {
    "k": "외국인 현물 · 코스피",
@@ -89,7 +95,34 @@
    "d1": -2.12
   }
  ],
- "conditions": [],
+ "conditions": [
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5258.17,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261224",
+   "if_true": "피벗 위에서 마침"
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5285.86,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261224",
+   "if_true": "R1 5,286 위 — 상승이 이어짐"
+  }
+ ],
  "formula": "순수외인 = 외국인 현물 − (삼성전자 + 삼성전자우 + SK하이닉스)",
  "settings": {
   "big_move": 3.0,
