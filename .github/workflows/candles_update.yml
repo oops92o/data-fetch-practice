@@ -1,7 +1,7 @@
 name: 캔들차트 자료 업데이트
 
 on:
-  # '대차잔고 업데이트'가 끝나면 이어서 돌아요. KRX 에 동시에 로그인하지 않게 하려는 거예요.
+  # '대차잔고 업데이트'가 끝나면 이어서 돌아요. KRX 에 한꺼번에 요청이 몰리지 않게 하려는 거예요.
   # 그쪽이 하루 3번(예비 포함) 돌아서, 여기도 예비 실행이 저절로 생겨요. 받을 게 없으면 금방 끝나요.
   workflow_run:
     workflows: ["대차잔고 업데이트"]
@@ -43,8 +43,6 @@ jobs:
 
       - name: 캔들·외국인 순매수 수집
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           BACKFILL_DAYS: ${{ inputs.days || '25' }}
           PYTHONUNBUFFERED: "1"
         timeout-minutes: 20

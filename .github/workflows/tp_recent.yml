@@ -25,9 +25,6 @@ jobs:
         run: pip install pykrx requests
 
       - name: 목표가 변경 모으기 · 판정 재료
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: python fetch_tp_recent.py
 
       - name: 결과 커밋

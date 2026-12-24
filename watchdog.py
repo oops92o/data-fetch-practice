@@ -11,7 +11,7 @@ GitHub 예약 실행은 바쁠 때 늦거나 통째로 건너뛰어요(12/7 저�
   외국인 매크로 역풍 업데이트  → plan.json 마지막 답의 base_date (위 작업 결과를 쓰므로 맨 나중에)
 
 이미 돌고 있거나 대기 중인 작업은 건드리지 않아요. 다시 돌린 게 있으면 텔레그램으로 한 줄 알려요.
-필요한 것: KRX_ID / KRX_PW, GH_TOKEN(=GITHUB_TOKEN, actions: write), 선택 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID
+필요한 것: GH_TOKEN(=GITHUB_TOKEN, actions: write), 선택 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID
 DRY_RUN=1 이면 무엇을 다시 돌릴지 출력만 해요.
 """
 import json
@@ -52,7 +52,7 @@ def full_day(d):
 
 
 def last_trading_day(now):
-    """코스피가 열린 마지막 날(YYYYMMDD). KRX 로그인이 막히면 결과 파일 날짜로 대신 판단해요.
+    """코스피가 열린 마지막 날(YYYYMMDD). KRX 접속이 막히면 결과 파일 날짜로 대신 판단해요.
     (12/24 11:57 처럼 KRX 가 이상한 응답을 주면 pykrx 를 불러오는 순간 멈춰서, 지킴이 전체가 실패했어요.)"""
     try:
         return krx_last_trading_day(now)

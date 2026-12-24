@@ -13,7 +13,7 @@ KRX 는 한꺼번에 많이 요청하면 막아요. 그래서
 액면분할·무상증자 보정: KRX 등락률은 보정된 기준가로 계산돼 있어요.
 그래서 '등락률로 거꾸로 구한 전일가'와 '실제 전일 종가'가 다르면 그 비율만큼 예전 가격을 맞춰요.
 
-필요한 것: KRX_ID / KRX_PW (pykrx 로그인)
+KRX 통계는 2026-12-25부터 로그인 없이 받아요.
 """
 
 import glob
@@ -154,7 +154,7 @@ def main():
     os.makedirs(raw_dir, exist_ok=True)
     days = trading_days(last_closed_day())
     if len(days) < 100:
-        print(f"거래일이 {len(days)}일치뿐이에요. KRX 로그인을 확인하세요.")
+        print(f"거래일이 {len(days)}일치뿐이에요. KRX 접속이 되는지 확인하세요.")
         sys.exit(1)
     got = collect(days, raw_dir)
     for p in glob.glob(f"{raw_dir}/*.json"):            # 1년 지난 날은 지워요

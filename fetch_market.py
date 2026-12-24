@@ -45,7 +45,7 @@ def fetch_all():
     idx = stock.get_index_ohlcv_by_date(start, today.strftime("%Y%m%d"), "1001")
     all_days = [d.strftime("%Y%m%d") for d, v in idx["종가"].items() if v > 0]
     if len(all_days) < WEEK + 1:
-        raise RuntimeError(f"거래일이 {len(all_days)}일치뿐입니다. KRX 로그인을 확인하세요.")
+        raise RuntimeError(f"거래일이 {len(all_days)}일치뿐입니다. KRX 접속이 되는지 확인하세요.")
     days = [all_days[-1 - WEEK], all_days[-2], all_days[-1]]
 
     tables = {"KOSPI": {}, "KOSDAQ": {}}

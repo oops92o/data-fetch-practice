@@ -20,7 +20,7 @@ hedge.json 으로 저장하고, 큰 움직임이 있던 날은 텔레그램으�
 ⑤ 쌓아 둔 양: 최근 40거래일 외국인 선물 누적에서 '쌓은 구간'을 찾아, 그중 몇 %를 덜어냈는지
 
 원자료: 한국거래소 정보데이터시스템 (선물 투자자별 거래실적, 선물 전종목 시세, 공매도 통계)
-로그인: 저장소 Secrets 의 KRX_ID / KRX_PW, 텔레그램: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID (없으면 알림만 건너뜀)
+텔레그램: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID (없으면 알림만 건너뜀)
 """
 
 import json

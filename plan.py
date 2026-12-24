@@ -330,7 +330,7 @@ if __name__ == "__main__":
     now = datetime.now(KST)
     rows = fetch_rows(now)
     if len(rows) < LOW_DAYS + 1:
-        raise RuntimeError(f"코스피 시세가 {len(rows)}일치뿐입니다. KRX 로그인을 확인하세요.")
+        raise RuntimeError(f"코스피 시세가 {len(rows)}일치뿐입니다. KRX 접속이 되는지 확인하세요.")
     result = update(load("plan.json"), rows,
                     lean(load("market.json"), load("hedge.json"), load("macro.json"), base=rows[-1][0]), now,
                     long_series=kospi_longrun(rows))

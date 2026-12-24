@@ -25,9 +25,6 @@ jobs:
         run: pip install pykrx
 
       - name: 매크로 5개 + 외국인 수급 + 2년 채점
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: |
           for i in 1 2 3; do
             python fetch_macro.py && exit 0
@@ -48,9 +45,6 @@ jobs:
         # 시장 폭(19:40)·선물(20:20)·매크로 판정이 다 나온 뒤라 여기서 돌려요. 실패해도 매크로 결과는 저장해요.
         if: always()
         continue-on-error: true
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"

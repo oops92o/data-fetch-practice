@@ -23,8 +23,6 @@ jobs:
         run: pip install pykrx numpy
       - name: 분석
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           PYTHONUNBUFFERED: "1"
         run: python study_broker_skill.py
       - name: 결과 커밋
