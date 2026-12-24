@@ -52,6 +52,17 @@ def full_day(d):
 
 
 def last_trading_day(now):
+    """코스피가 열린 마지막 날(YYYYMMDD). KRX 로그인이 막히면 결과 파일 날짜로 대신 판단해요.
+    (12/24 11:57 처럼 KRX 가 이상한 응답을 주면 pykrx 를 불러오는 순간 멈춰서, 지킴이 전체가 실패했어요.)"""
+    try:
+        return krx_last_trading_day(now)
+    except Exception as e:                       # 로그인·조회 실패는 지킴이를 멈추지 않게
+        print("KRX 확인 실패, 결과 파일 중 가장 최근 날짜로 대신 판단해요:", repr(e)[:200])
+        dates = [d for d in (got() for _, _, got in JOBS) if d]
+        return max(dates) if dates else None
+
+
+def krx_last_trading_day(now):
     """코스피가 열린 마지막 날(YYYYMMDD). 오늘이 거래일이어도 READY 전이면 그 전 거래일."""
     from pykrx import stock
     end = now.strftime("%Y%m%d")
