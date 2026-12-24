@@ -38,9 +38,6 @@ jobs:
 
       - name: 20거래일 데이터 수집
         if: steps.gate.outputs.skip != '1'
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: |
           for i in 1 2 3; do
             python fetch_history.py && exit 0
@@ -51,9 +48,6 @@ jobs:
 
       - name: 공포·탐욕 지수 계산
         if: always() && steps.gate.outputs.skip != '1'   # 앞 단계가 실패해도 이 단계는 시도해요
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: |
           for i in 1 2 3; do
             python fetch_feargreed.py && exit 0
@@ -64,9 +58,6 @@ jobs:
 
       - name: 지수·업종 등락 수집
         if: always() && steps.gate.outputs.skip != '1'
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: |
           for i in 1 2 3; do
             python fetch_market.py && exit 0
@@ -77,9 +68,6 @@ jobs:
 
       - name: 테마 묶음 등락 · 고점 대비 반납
         if: always() && steps.gate.outputs.skip != '1'
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: |
           for i in 1 2 3; do
             python fetch_themes.py && exit 0

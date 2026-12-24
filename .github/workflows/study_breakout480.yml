@@ -37,8 +37,6 @@ jobs:
 
       - name: 백테스트
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           PYTHONUNBUFFERED: "1"
           SCRIPT: ${{ github.event.inputs.script || 'study_breakout480_flow.py' }}
         run: python "$SCRIPT"

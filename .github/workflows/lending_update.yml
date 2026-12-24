@@ -51,8 +51,6 @@ jobs:
       - name: 외국인 현물·선물 수집 (코스피200 선물, 정규+야간)
         if: always()            # 대차 수집이 실패해도 이 단계는 시도해요
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           PYTHONUNBUFFERED: "1"
         timeout-minutes: 15
         run: |
@@ -83,8 +81,6 @@ jobs:
       - name: 외국인 선물 판별 (새 베팅인가, 헤지 정리인가)
         if: always()
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PYTHONUNBUFFERED: "1"
@@ -108,9 +104,6 @@ jobs:
       - name: 어제 급등주, 오늘은? (종목 단위 급등 다음 날 추적)
         if: always()
         continue-on-error: true
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         timeout-minutes: 15
         run: python fetch_spikes.py
 
@@ -121,8 +114,6 @@ jobs:
       - name: 전 종목 조회 자료 (lookup.json)
         if: always()
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           PYTHONUNBUFFERED: "1"
         timeout-minutes: 20
         run: |

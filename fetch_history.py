@@ -203,7 +203,7 @@ def build(all_daily, names):
 if __name__ == "__main__":
     days = get_business_days(DAYS)
     if not days:
-        raise RuntimeError("거래일 목록을 받지 못했습니다. KRX 로그인을 확인하세요.")
+        raise RuntimeError("거래일 목록을 받지 못했습니다. KRX 접속이 되는지 확인하세요.")
     print("거래일", len(days), "개:", days[0], "~", days[-1])
 
     all_daily, names = {}, {}

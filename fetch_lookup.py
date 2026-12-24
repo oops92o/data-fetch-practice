@@ -15,7 +15,7 @@
 5일·10일 뒤 실제 주가가 어땠는지 계산해 lookup.json 의 validation 에 넣어요.
 ("이 신호가 과거에 얼마나 맞았나"를 보려는 거예요. 기록이 쌓일수록 믿을 만해져요.)
 
-필요한 것: KRX_ID / KRX_PW (pykrx 로그인), 같은 폴더의 lending.json · signals.json · market.json
+필요한 것: 같은 폴더의 lending.json · signals.json · market.json
 """
 
 import json
@@ -108,7 +108,7 @@ def trading_days(end_day):
     idx = idx[idx["종가"] > 0]
     days = [d.strftime("%Y%m%d") for d in idx.index]
     if len(days) < DAYS + 1:
-        raise RuntimeError(f"거래일이 {len(days)}일치뿐이에요. KRX 로그인을 확인하세요.")
+        raise RuntimeError(f"거래일이 {len(days)}일치뿐이에요. KRX 접속이 되는지 확인하세요.")
     return days[-(DAYS + 1):], realized_vol([float(c) for c in idx["종가"]], 20)
 
 

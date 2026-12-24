@@ -32,7 +32,7 @@ KRX 공식 업종(예: 전기전자)은 반도체·전력기기·부품이 한�
             중 RS 점수 상위 3개. 처음 주목에 오른 날부터 20거래일 동안 '편입 후 코스피 대비'를 추적하고,
             20거래일이 지나면 채점해요(코스피보다 강했나). 결과는 themes.json 의 rs 에 쌓여요.
 
-원자료: pykrx 일봉(시가·고가·저가·종가·등락률). 저장소 Secrets 의 KRX_ID / KRX_PW 를 씁니다.
+원자료: pykrx 일봉(시가·고가·저가·종가·등락률). 로그인 없이 받아요.
 """
 
 import json
@@ -80,7 +80,7 @@ def trading_days(stock):
     idx = stock.get_index_ohlcv_by_date(start, end.strftime("%Y%m%d"), "1001")
     days = [d.strftime("%Y%m%d") for d, v in idx["종가"].items() if v > 0]
     if len(days) < WEEK + 2:
-        raise RuntimeError(f"거래일이 {len(days)}일치뿐입니다. KRX 로그인을 확인하세요.")
+        raise RuntimeError(f"거래일이 {len(days)}일치뿐입니다. KRX 접속이 되는지 확인하세요.")
     return days
 
 

@@ -29,8 +29,6 @@ jobs:
 
       - name: 리포트 모으기 · 분석
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           CODES: ${{ github.event.inputs.codes }}
           YEARS: ${{ github.event.inputs.years }}
         run: python study_target_price.py
