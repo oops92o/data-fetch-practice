@@ -561,6 +561,7 @@
     <p>코스피·코스닥 전 종목을 매일 저녁 미리 계산해 둔 결과예요. <b>내 종목</b> 버튼은 저장소의 <code>watchlist.json</code>에 적은 종목이에요. 더하거나 빼려면 그 파일을 고치면 되고, 아이폰과 PC에서 똑같이 보여요.</p>
     <p><b>상태</b>는 파는 힘 세 가지로 정해요: 외국인 5일 순매도, 연기금 5일 순매도, 대차잔고 5일 증가(공매도 대기). 셋 다면 <b class="sell">파는 힘 우세</b>, 하나도 없으면 <b class="buy">사는 힘 우세</b>, 그 사이는 <b>엇갈림</b>이에요.</p>
     <p><b>회복 신호</b>는 파는 힘이 풀리는지 보는 체크리스트예요. 하나씩 켜지기 시작하면 압력이 약해지는 중이고, 넷 다 켜지면 흐름이 바뀌었다고 볼 만해요.</p>
+    <p><b>연기금 추정 평단</b>은 2024년 1월 이후 연기금 등이 사고판 물량으로 계산한 평균 단가예요. 그 전에 산 물량은 알 수 없어서 진짜 평단은 아니고, 계산 방식 두 가지의 결과를 범위로 적었어요. <b>매수 신호나 지지선으로 보지 마세요.</b> 2025~2026년 자료로 시험했을 때 평단 근처나 연기금이 물타는 종목이 60거래일 뒤 다른 종목보다 뚜렷이 낫지 않았어요. 평단보다 10% 넘게 빠졌는데 연기금이 사던 종목은 오히려 조금 못했어요. 추정 보유액이 50억보다 작으면 나오지 않아요.</p>
     <p><b>캔들차트</b>는 빨강이 오른 날(시가보다 종가가 높음), 파랑이 내린 날이에요. 주황 선은 20일 평균, 보라 선은 60일 평균이에요. 아래 회색 막대는 거래량, 빨강·파랑 막대는 외국인 순매수(억 원, 기타외국인 포함)예요. 거래량은 얼마나 많이 사고팔았는지만 알려 주고, 누가 이겼는지는 캔들 색으로 봐요. "평소의 몇 배"는 직전 20거래일 평균과 견준 값이에요. 외국인 순매수는 같은 날 주가와는 어느 정도 같이 움직이지만 다음 날을 알려 주지는 않아요. 차트를 누르면 그날 숫자가 위에 나와요. 액면분할처럼 가격 단위가 바뀐 날은 예전 가격을 지금 기준에 맞췄어요. 저녁 수급 업데이트 뒤에 이어서 채워져요. 차트 도구: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (Copyright © TradingView, Inc.)</p>
     <p>차트 아래 막대는 최근 20거래일 외국인+연기금 순매수 합계예요. 빨강은 순매수, 파랑은 순매도예요. 대차잔고는 하루 늦게 나오는 자료라 수급보다 하루 전 기준이에요.</p>
     <p><b>변동성(20일)</b>은 최근 20거래일 하루 등락으로 계산한 연간 출렁임이에요. VKOSPI와 같은 단위라 나란히 볼 수 있어요. 16으로 나누면 하루 평소 폭이에요. 마지막 날 등락이 평소 폭의 1배 안이면 '평소 범위', 2배 넘으면 '이례적'이라 뉴스나 수급 변화를 확인해 볼 만해요.</p>
@@ -2464,6 +2465,12 @@ function lookExtra(t, s){
     box.appendChild(el("div", "row", "외국인 20일 순매수: 시총의 " + (s.fw > 0 ? "+" : "−") + Math.abs(s.fw).toFixed(1) + "% (대량 매도 기준 −1%)"));
   }
 
+  // 연기금 추정 평단: 참고용 한 줄 (fetch_pension_cost.py)
+  const pc = el("div", "row");
+  pc.hidden = true;
+  box.appendChild(pc);
+  loadPC().then(d => fillPension(pc, d.s[t], s.c[s.c.length - 1])).catch(() => {});
+
   if(s.sec && MARKET){
     const sec = MARKET.sectors.find(x => x.name === s.sec);
     if(sec){
@@ -2506,6 +2513,23 @@ function lookExtra(t, s){
   };
   box.append(btn, hist);
   return box;
+}
+
+// ── 연기금 추정 평단 ──
+let PC_P = null;
+const loadPC = () => (PC_P = PC_P || getJSON("pension_cost.json"));
+function fillPension(row, r, price){
+  // r = [상계 수량, 상계 금액, 총액 수량, 총액 금액, 종가]. 추정 보유액이 50억보다 작으면 뜻이 없어 안 보여요.
+  if(!r || !price || Math.min(r[0], r[2]) * price < 50e8) return;
+  const a = [r[1] / r[0], r[3] / r[2]].sort((x, y) => x - y);
+  const won = v => v >= 100000 ? (v / 10000).toFixed(1) + "만" : Math.round(v).toLocaleString("ko-KR");
+  const same = a[1] / a[0] < 1.01, hi = (price / a[0] - 1) * 100, lo = (price / a[1] - 1) * 100;
+  row.append("연기금 추정 평단 ", el("b", "", same ? "약 " + won(a[0]) + "원" : won(a[0]) + "~" + won(a[1]) + "원"), " · 지금 주가는 ");
+  if(lo > 0) row.append("이보다 ", el("b", "buy", "위"), " (" + (same ? sgn(lo, 1) : sgn(lo, 1) + "~" + sgn(hi, 1)) + "%)");
+  else if(hi < 0) row.append("이보다 ", el("b", "sell", "아래"), " (" + (same ? sgn(hi, 1) : sgn(lo, 1) + "~" + sgn(hi, 1)) + "%)");
+  else row.append("이 범위 안");
+  row.append(el("span", "note", " · 2024년 이후 매매로 추정, 참고용"));
+  row.hidden = false;
 }
 
 // ── 매수 전 리마인드: 목표가 뉴스 읽는 법 (study/target_price.json — 목표주가 후행성 분석 결과) ──
