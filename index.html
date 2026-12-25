@@ -313,6 +313,7 @@
   .cdl-box{height:410px; margin:2px 0 4px;}
   .cdl-note{font-size:12px; color:var(--sub);}
   .cdl-ma20{color:#d98a00;} .cdl-ma60{color:#7a5cd6;}
+  .pc-line{font-size:13px; line-height:1.5; margin:6px 0 10px;}
   .look-extra{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px;}
   .look-extra .row{margin:4px 0;}
   .look-extra a{color:inherit;}
@@ -2465,12 +2466,6 @@ function lookExtra(t, s){
     box.appendChild(el("div", "row", "외국인 20일 순매수: 시총의 " + (s.fw > 0 ? "+" : "−") + Math.abs(s.fw).toFixed(1) + "% (대량 매도 기준 −1%)"));
   }
 
-  // 연기금 추정 평단: 참고용 한 줄 (fetch_pension_cost.py)
-  const pc = el("div", "row");
-  pc.hidden = true;
-  box.appendChild(pc);
-  loadPC().then(d => fillPension(pc, d.s[t], s.c[s.c.length - 1])).catch(() => {});
-
   if(s.sec && MARKET){
     const sec = MARKET.sectors.find(x => x.name === s.sec);
     if(sec){
@@ -2707,7 +2702,13 @@ function showLook(t){
   const host = document.getElementById("lookResult");
   host.innerHTML = "";
   const card = drawWatch(lookExpand(t, s));
-  card.insertBefore(candleBox(t), card.querySelector(".w-bars"));
+  const bars = card.querySelector(".w-bars");
+  card.insertBefore(candleBox(t), bars);
+  // 연기금 추정 평단: 차트 바로 아래 참고용 한 줄 (fetch_pension_cost.py)
+  const pc = el("div", "pc-line");
+  pc.hidden = true;
+  card.insertBefore(pc, bars);
+  loadPC().then(d => fillPension(pc, d.s[t], s.c[s.c.length - 1])).catch(() => {});
   card.appendChild(lookExtra(t, s));
   card.appendChild(tpReminder(t));
   host.appendChild(card);
