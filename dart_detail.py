@@ -9,7 +9,8 @@ import urllib.request
 import zipfile
 
 DOC_URL = "https://opendart.fss.or.kr/api/document.xml"
-FIELDS = [("name", r"체결계약명"), ("amount", r"계약금액\s*(?:총액)?\s*\(원\)"), ("ratio", r"매출액\s*대비\s*\(%\)"),
+# 코스피는 '체결계약명', 코스닥은 '판매ㆍ공급계약 내용' 칸에 계약 이름이 있어요
+FIELDS = [("name", r"체결계약명|판매\s*[ㆍ·]?\s*공급계약\s*내용"), ("amount", r"계약금액\s*(?:총액)?\s*\(원\)"), ("ratio", r"매출액\s*대비\s*\(%\)"),
           ("party", r"계약상대(?:방)?"), ("region", r"판매\s*[ㆍ·]?\s*공급지역"), ("start", r"시작일"), ("end", r"종료일")]
 
 
@@ -25,7 +26,7 @@ def parse(raw):
     cells, out = to_cells(raw), {}
     for key, pat in FIELDS:
         for i, c in enumerate(cells[:-1]):
-            if re.fullmatch(r"[-\d.\s]*" + pat, c):
+            if re.fullmatch(r"[-\d.\s]*(?:" + pat + ")", c):
                 v = cells[i + 1]
                 if v not in ("-", "") and len(v) < 200:
                     out[key] = v        # 정정 공시는 정정 전·후가 같이 나와서, 뒤에 나오는 본문 값을 써요

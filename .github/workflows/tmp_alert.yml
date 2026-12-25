@@ -18,3 +18,4 @@ jobs:
           for x in c:
               print("----"); print(n.format_mine(x, m.get(x["code"], m["034020"]), dart_detail.fetch(os.environ["DART_API_KEY"], x["no"])))
           PY
+# 2
