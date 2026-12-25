@@ -126,7 +126,17 @@ def pick(rows):
         })
     # 접수번호는 날짜+순번이라, 큰 것이 더 최근 공시입니다.
     items.sort(key=lambda x: x["no"], reverse=True)
-    return items[:MAX_ITEMS]
+    # 공시가 몰리는 날 200건에서 잘려도 내 종목(watchlist.json) 공시는 빠지지 않게 해요
+    mine = my_codes()
+    return [x for i, x in enumerate(items) if i < MAX_ITEMS or x["code"] in mine]
+
+
+def my_codes():
+    try:
+        with open("watchlist.json", encoding="utf-8") as f:
+            return {s["ticker"] for s in json.load(f)["stocks"]}
+    except (OSError, ValueError, KeyError):
+        return set()
 
 
 def build(rows, bgn, end, now):

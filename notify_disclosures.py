@@ -14,6 +14,8 @@ import os
 import urllib.parse
 import urllib.request
 
+import dart_detail
+
 # ── 내 입맛대로 바꾸는 설정 ─────────────────────────────────────────
 # 이 단어로 분류된 공시만 알립니다. fetch_disclosures.py 의 RULES 에 적힌 글자 그대로 쓰세요.
 # 비워 두면([]) 호재성·악재성·실적 전부를 알립니다 (하루 수백 건이 될 수 있어요).
@@ -23,6 +25,8 @@ SKIP_FIX = True            # [기재정정] 같은 정정 공시는 건너뛸지
 PER_MESSAGE = 15           # 메시지 하나에 공시를 몇 건까지 묶을지
 MAX_PER_RUN = 60           # 한 번 실행에 최대 몇 건까지 보낼지 (폭주 방지)
 
+# 내 종목(watchlist.json)은 위 설정과 상관없이 분류에 걸린 공시(계약·실적·악재 등)를 모두, 한 건씩 따로 보내요.
+# 정정 공시도 보내요. 계약 금액이나 기간이 바뀌는 일이 중요해서예요.
 SENT_FILE = "notified.json"
 TAG_MARK = {"good": "🔴 호재성", "bad": "🔵 악재성", "earn": "⚪ 실적", "watch": "⭐ 관심"}
 
@@ -34,6 +38,47 @@ def wanted(item):
     if item.get("tag") == "watch":
         return ALERT_WATCHLIST
     return not ALERT_WORDS or item.get("word") in ALERT_WORDS
+
+
+def load_mine():
+    """watchlist.json 의 내 종목 {코드: 항목}. 파일이 깨져 있어도 다른 알림은 나가게 해요."""
+    try:
+        with open("watchlist.json", encoding="utf-8") as f:
+            return {s["ticker"]: s for s in json.load(f)["stocks"]}
+    except (OSError, ValueError, KeyError) as e:
+        print("watchlist.json 을 못 읽었어요:", type(e).__name__)
+        return {}
+
+
+def won(text):
+    """'619,500,000,000' → '6,195억 원'"""
+    digits = text.replace(",", "")
+    if not digits.isdigit():
+        return text
+    v = int(digits)
+    return f"{v / 1e8:,.0f}억 원" if v >= 1e8 else f"{v:,}원"
+
+
+def format_mine(x, stock, d):
+    """내 종목 공시 한 건. d 는 공급계약 원문에서 뽑은 내용(없으면 빈 dict)."""
+    e = html.escape
+    out = [f'⭐ <b>내 종목 · {e(x["corp"])}</b>  {TAG_MARK.get(x["tag"], x["tag"])}',
+           f'<a href="{x["url"]}">{e(x["title"])}</a>']
+    if d.get("name"):
+        out.append(f'계약: <b>{e(d["name"])}</b>')
+    if d.get("amount"):
+        out.append(f'금액: {e(won(d["amount"]))}' + (f' (매출의 {e(d["ratio"])}%)' if d.get("ratio") else ""))
+    if d.get("party"):
+        out.append(f'상대: {e(d["party"])}' + (f' · {e(d["region"])}' if d.get("region") else ""))
+    if d.get("start") or d.get("end"):
+        out.append(f'기간: {e(d.get("start", "?"))} ~ {e(d.get("end", "?"))}')
+    words = stock.get("words", [])
+    if d.get("name") and words:
+        text = (d["name"] + " " + d.get("party", "") + " " + x["title"]).lower()
+        hit = [w for w in words if w.lower() in text]
+        out.append("👀 기다리던 분야: " + e(", ".join(hit)) if hit
+                   else "기다리던 분야(" + e(", ".join(words[:3])) + " 등) 단어는 없어요.")
+    return "\n".join(out)
 
 
 def pick_new(items, sent):
@@ -102,12 +147,21 @@ def main():
         print("첫 실행: 기준점만 저장했습니다.")
         return
 
-    fresh = pick_new(items, sent)
+    mine = load_mine()
+    my_new = sorted((x for x in items if x["code"] in mine and x["no"] not in sent), key=lambda x: x["no"])
+    for x in my_new:
+        contract = "단일판매" in x["title"] and os.getenv("DART_API_KEY")
+        detail = dart_detail.fetch(os.environ["DART_API_KEY"], x["no"]) if contract else {}
+        send(token, chat_id, format_mine(x, mine[x["code"]], detail))
+        sent.add(x["no"])
+        save_sent(sent)              # 중간에 실패해도 이미 보낸 것은 다시 보내지 않게
+
+    fresh = pick_new([x for x in items if x["code"] not in mine], sent)
     for text in format_messages(fresh):
         send(token, chat_id, text)
     # 알리지 않기로 한 공시도 '본 것'으로 적어 두어 목록이 계속 커지지 않게 합니다.
     save_sent(sent | {x["no"] for x in items})
-    print("알림", len(fresh), "건 보냄")
+    print("알림", len(fresh), "건, 내 종목", len(my_new), "건 보냄")
 
 
 if __name__ == "__main__":
