@@ -395,7 +395,42 @@ def update_history(snap, days, known=()):
           + (f" (비어 있는 {gap}일은 다음에)" if gap else ""))
 
 
+def last_market_day():
+    """어제까지 중 마지막으로 장이 열린 날. 거래소(KRX) 지수로 확인해요. 모르면 None."""
+    try:
+        from pykrx import stock
+        now = datetime.now(KST)
+        idx = stock.get_index_ohlcv_by_date((now - timedelta(days=20)).strftime("%Y%m%d"),
+                                            (now - timedelta(days=1)).strftime("%Y%m%d"), "1001")
+        return max(d.strftime("%Y%m%d") for d in idx[idx["종가"] > 0].index)
+    except Exception as e:
+        print("  장이 열린 날을 확인하지 못해 평소처럼 진행해요:", type(e).__name__)
+        return None
+
+
+def nothing_new():
+    """받을 새 자료가 없으면 True. 휴장일 자료를 찾다가 서버가 막혀 '실패'로 끝나는 일을 막아요.
+    대차 자료는 빨라야 다음 날 올라와서, 어제까지의 마지막 거래일이 이미 있으면 더 받을 게 없어요."""
+    try:
+        with open("lending.json", encoding="utf-8") as f:
+            have = json.load(f)["date"]
+        with open(HIST_FILE, encoding="utf-8") as f:
+            h = json.load(f)
+        full = h["dates"] == h["trading_days"] and h["dates"][-1] == have
+    except (OSError, ValueError, KeyError, IndexError):
+        return False
+    if not full:                 # 비어 있는 날이 있으면 채우러 가야 해요
+        return False
+    last = last_market_day()
+    if last and have >= last:
+        print(f"마지막 거래일({last}) 자료가 이미 있어요. 새로 받을 게 없어 건너뛰어요.")
+        return True
+    return False
+
+
 def main():
+    if nothing_new():
+        return
     cache = load_days()
     known = known_days()
     print("자료가 있는 거래일 찾는 중...")

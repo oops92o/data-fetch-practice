@@ -1,0 +1,23 @@
+name: 시험
+on: {push: {branches: [lending-skip-holiday]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q requests pykrx
+      - name: 새 자료 없을 때
+        run: python fetch_lending.py; git status --short
+      - name: 서버 직접 확인
+        if: always()
+        env: {DATA_GO_KEY: "${{ secrets.DATA_GO_KEY }}"}
+        run: |
+          python - <<'P'
+          import fetch_lending as f
+          for d in ("20261224","20261225"):
+              try: print(d, "건수", f.call(d,"코스피",1)[1])
+              except Exception as e: print(d, "실패", type(e).__name__)
+          P
