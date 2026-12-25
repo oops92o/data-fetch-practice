@@ -2527,7 +2527,7 @@ function fillPension(row, r, price){
   row.append("연기금 추정 평단 ", el("b", "", same ? "약 " + won(a[0]) + "원" : won(a[0]) + "~" + won(a[1]) + "원"), " · 지금 주가는 ");
   if(lo > 0) row.append("이보다 ", el("b", "buy", "위"), " (" + (same ? sgn(lo, 1) : sgn(lo, 1) + "~" + sgn(hi, 1)) + "%)");
   else if(hi < 0) row.append("이보다 ", el("b", "sell", "아래"), " (" + (same ? sgn(hi, 1) : sgn(lo, 1) + "~" + sgn(hi, 1)) + "%)");
-  else row.append("그 근처");
+  else row.append("이 범위 안");
   row.append(el("span", "note", " · 2024년 이후 매매로 추정, 참고용"));
   row.hidden = false;
 }
