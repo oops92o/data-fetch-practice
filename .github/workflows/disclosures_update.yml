@@ -30,6 +30,7 @@ jobs:
 
       - name: 텔레그램 알림
         env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 내 종목 공급계약의 원문(금액·상대방)을 읽을 때 써요
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python notify_disclosures.py
