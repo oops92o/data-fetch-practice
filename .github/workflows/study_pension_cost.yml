@@ -1,0 +1,16 @@
+name: 연기금 평단 연구 (임시)
+on: {push: {branches: [study-pension-cost], paths: [study_pension_cost_fetch.py]}}
+permissions: {contents: write}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pykrx
+      - run: python -u study_pension_cost_fetch.py
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git add pension_blocks.json.gz && git commit -qm "연구 자료" && git push -q
