@@ -1,0 +1,12 @@
+name: 1월 효과 시험
+on: {push: {branches: [study-january]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pykrx
+      - run: python -u study_january.py
