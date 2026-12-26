@@ -1,0 +1,12 @@
+name: ETF 자금 흐름 시험
+on: {push: {branches: [study-etf-flow]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pykrx
+      - run: python -u study_etf_flow.py
