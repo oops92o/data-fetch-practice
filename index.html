@@ -741,6 +741,22 @@
   <p class="note">한국 날짜 기준, 앞으로 6주예요. 옵션 만기일은 자동 계산이고, 나머지는 events.json 파일에 직접 적은 일정이에요.</p>
 </div>
 
+<!-- 테마 ETF 자금 흐름: etf_flow.json 이 있을 때만 보여요 -->
+<div id="efArea" hidden>
+  <h2>테마 ETF 자금 흐름</h2>
+  <div class="tabs" id="efTabs"></div>
+  <div class="card" id="efList"></div>
+  <p class="note" id="efNote"></p>
+  <details class="how">
+    <summary>읽는 법</summary>
+    <p>테마마다 국내 주식형 ETF에 <b class="buy">들어온 돈</b>과 <b class="sell">빠져나간 돈</b>이에요. 상장좌수가 늘어난 만큼에 순자산가치를 곱해 계산해요. 이름 아래 '가격'은 같은 기간 그 ETF들이 평균 몇 % 움직였는지예요.</p>
+    <p><b>매수·매도 신호로 보지 마세요.</b> 2024~2026년 10개 테마로 시험해 보니, 돈은 대개 <b>주가가 오른 뒤에</b> 몰렸어요(관계 0.31). 돈이 들어온 뒤 4주 동안 더 오르는 관계는 거의 없었어요(0.05).</p>
+    <p><span class="fw">4주간 크게 몰림</span>은 최근 4주 유입이 2024년 이후 상위 5%에 들 때예요. 2026년 5월 반도체와 전력기기에 돈이 가장 많이 몰린 뒤, 12주 동안 각각 18%와 33% 내렸어요. 더 오른 테마도 있었으니 '새로 사는 건 한 번 더 생각하기'로 읽어 주세요.</p>
+    <p><b>4주간 크게 빠짐</b>은 하위 5%에 들 때예요. 팔라는 뜻이 아니에요. 돈이 많이 빠진 축(하위 20%)도 그 뒤 4주에 57%는 올랐어요.</p>
+    <p>ETF 이름으로 테마를 나눠서 증권사 자료와 금액이 조금 다를 수 있어요. 해외·채권·레버리지 ETF와 새로 상장한 첫 주는 빼요.</p>
+  </details>
+</div>
+
 <!-- 증권사 목표가 집계: study/tp_recent.json 이 있을 때만 보여요 -->
 <div id="rpArea" hidden>
   <h2>증권사 목표가 변화</h2>
@@ -4043,6 +4059,64 @@ fetch("disclosures.json?t=" + Date.now())
     document.getElementById("discArea").hidden = false;
   })
   .catch(() => { /* disclosures.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
+// ───────────────────────── 테마 ETF 자금 흐름 ─────────────────────────
+let EF = null;           // etf_flow.json 전체
+let efWeeks = 4;         // 지금 고른 기간 (1주 또는 4주)
+
+function renderEF(){
+  const host = document.getElementById("efList");
+  host.innerHTML = "";
+  [...document.getElementById("efTabs").children]
+    .forEach(b => b.className = (+b.dataset.key === efWeeks ? "on" : ""));
+  const w = EF.w, last = w.length - 1;
+  const sum = (i, end, n) => { let s = 0; for(let k = end - n + 1; k <= end; k++) s += w[k].f[i]; return s; };
+
+  const rows = EF.themes.map((name, i) => {
+    let p = 1;
+    for(let k = last - efWeeks + 1; k <= last; k++) p *= 1 + w[k].r[i] / 100;
+    // 최근 4주 유입이 지난 기록에서 몇 % 자리인지
+    const past = [];
+    for(let e = 3; e < last; e++) past.push(sum(i, e, 4));
+    const now4 = sum(i, last, 4);
+    const pos = past.filter(v => v < now4).length / past.length;
+    return {name, flow: sum(i, last, efWeeks), price: (p - 1) * 100,
+            mark: pos >= 0.95 && now4 > 0 ? "hot" : pos <= 0.05 && now4 < 0 ? "cold" : ""};
+  }).sort((a, b) => b.flow - a.flow);
+
+  const max = Math.max(...rows.map(x => Math.abs(x.flow)), 1);
+  rows.forEach((x, k) => {
+    const row = el("div", "item");
+    row.appendChild(el("div", "rank", k + 1));
+    const name = el("div", "", x.name);
+    const sub = el("div", "meta");
+    sub.append("가격 ", el("span", cls(x.price), (x.price > 0 ? "+" : "") + x.price.toFixed(1) + "%"));
+    if(x.mark === "hot") sub.append(" · ", el("span", "fw", "4주간 크게 몰림"));
+    if(x.mark === "cold") sub.append(" · 4주간 크게 빠짐");
+    name.appendChild(sub);
+    row.appendChild(name);
+    const track = el("div", "track");
+    const fill = el("div", "fill");
+    fill.style.width = Math.max(2, Math.abs(x.flow) / max * 100) + "%";
+    fill.style.background = x.flow >= 0 ? "var(--buy)" : "var(--sell)";
+    track.appendChild(fill);
+    row.appendChild(track);
+    row.appendChild(el("div", "amt " + cls(x.flow), fmt(x.flow)));
+    host.appendChild(row);
+  });
+}
+
+fetch("etf_flow.json?t=" + Date.now())
+  .then(res => { if(!res.ok) throw new Error(res.status); return res.json(); })
+  .then(d => {
+    if(!d.w || d.w.length < 30) return;
+    EF = d;
+    makeTabs("efTabs", [{key:"4", label:"최근 4주"}, {key:"1", label:"이번 주"}], key => { efWeeks = +key; renderEF(); });
+    document.getElementById("efNote").textContent = prettyDate(d.date) +
+      "까지, 단위 억 원. 이번 주는 진행 중이면 그날까지만 더한 값이에요. 돈은 대개 오른 뒤에 몰려서, 살 신호가 아니라 과열을 확인하는 용도예요.";
+    renderEF();
+    document.getElementById("efArea").hidden = false;
+  })
+  .catch(() => { /* etf_flow.json이 아직 없으면 이 구역은 숨겨 둬요 */ });
 </script>
 </body>
 </html>
