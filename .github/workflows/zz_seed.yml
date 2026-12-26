@@ -1,0 +1,28 @@
+name: ETF 첫 자료
+on: {push: {branches: [etf-flow]}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q requests pykrx
+      - run: python -u fetch_etf_flow.py
+      - name: 이어서 계산해도 같은지
+        run: |
+          cp etf_flow.json a.json
+          python -u fetch_etf_flow.py
+          python - <<'P'
+          import json
+          d=json.load(open('a.json')); full=json.dumps(d['w'])
+          d['w']=d['w'][:-1]; d['date']=d['w'][-1]['d']; json.dump(d,open('etf_flow.json','w'))
+          import fetch_etf_flow as f; f.main()
+          print('이어받기 같음', json.dumps(json.load(open('etf_flow.json'))['w'])==full)
+          P
+      - run: |
+          rm a.json
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add etf_flow.json; git commit -m "ETF 자금 흐름 첫 자료"; git push
