@@ -492,7 +492,10 @@
    "if_true": "피벗 위에서 마침",
    "q": true,
    "qkind": "pivot",
-   "result": null
+   "result": "miss",
+   "actual": 5139.09,
+   "check_date": "20261228",
+   "judged_on": "20261228"
   },
   {
    "id": "r1_break",
@@ -508,30 +511,33 @@
    "if_true": "R1 5,286 위 — 상승이 이어짐",
    "q": false,
    "qkind": "pivot",
-   "result": null
+   "result": "miss",
+   "actual": 5139.09,
+   "check_date": "20261228",
+   "judged_on": "20261228"
   }
  ],
- "updated": "2026-12-28 11:48",
+ "updated": "2026-12-28 21:37",
  "last": {
-  "made_on": "20261223",
-  "check_date": "20261224",
+  "made_on": "20261224",
+  "check_date": "20261228",
   "items": [
    {
     "id": "pivot",
     "label": "피벗 위에서 마침",
-    "result": "hit",
-    "actual": 5246.43,
-    "value": 5237.9,
+    "result": "miss",
+    "actual": 5139.09,
+    "value": 5258.17,
     "metric": "kospi_close",
     "op": ">",
     "q": true
    },
    {
     "id": "r1_break",
-    "label": "R1 5,298 위 — 상승이 이어짐",
+    "label": "R1 5,286 위 — 상승이 이어짐",
     "result": "miss",
-    "actual": 5246.43,
-    "value": 5298.31,
+    "actual": 5139.09,
+    "value": 5285.86,
     "metric": "kospi_close",
     "op": ">",
     "q": false
@@ -539,9 +545,9 @@
   ]
  },
  "total": {
-  "n": 25,
+  "n": 27,
   "hit": 10,
-  "rate": 40,
+  "rate": 37,
   "thin": false
  },
  "theme_spike": {

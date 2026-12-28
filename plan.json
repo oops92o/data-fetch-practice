@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28 11:48",
+ "updated": "2026-12-28 21:36",
  "plans": [
   {
    "base_date": "20261204",
@@ -965,17 +965,59 @@
    "answer": "pass",
    "base_d1": 0.44,
    "made": "2026-12-25 04:41",
-   "lock_at": "2026-12-25 09:00"
+   "lock_at": "2026-12-25 09:00",
+   "result": {
+    "date": "20261228",
+    "close": 5139.09,
+    "high": 5234.55,
+    "low": 5125.49,
+    "d1": -2.05,
+    "went": "down",
+    "mark": "pass",
+    "events": [
+     "S1 이탈 후 마감도 아래"
+    ]
+   }
+  },
+  {
+   "base_date": "20261228",
+   "base_close": 5139.09,
+   "levels": {
+    "p": 5166.38,
+    "r1": 5207.26,
+    "s1": 5098.2,
+    "low20": 5010.04
+   },
+   "lean": {
+    "up": 0,
+    "down": 2,
+    "side": -1,
+    "reasons": [
+     {
+      "side": -1,
+      "pts": 2,
+      "src": "매크로",
+      "text": "매크로 역풍 6/10점 (높음)"
+     }
+    ],
+    "skipped": [
+     "선물·공매도: 자료가 20261224 기준이라 뺐어요"
+    ]
+   },
+   "answer": "down",
+   "base_d1": -2.05,
+   "made": "2026-12-28 21:36",
+   "lock_at": "2026-12-29 09:00"
   }
  ],
  "score": {
-  "scored": 14,
+  "scored": 15,
   "called": 7,
   "hit": 5,
   "rate": 71,
-  "passed": 7,
-  "always_up": 57,
-  "follow": 21
+  "passed": 8,
+  "always_up": 53,
+  "follow": 20
  },
  "levels_stat": {
   "days": 120,

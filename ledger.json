@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-28 11:48",
+ "updated": "2026-12-28 21:37",
  "min_n": 10,
  "rows": [
   {
    "group": "판단이 바뀌는 조건",
    "label": "전체",
-   "n": 25,
+   "n": 27,
    "hit": 10,
-   "rate": 40,
+   "rate": 37,
    "thin": false,
    "detail": [
     {
@@ -22,20 +22,20 @@
     {
      "key": "pivot",
      "label": "피벗 위 마감",
-     "n": 7,
+     "n": 8,
      "hit": 5,
-     "rate": 71,
+     "rate": 62,
      "thin": true,
-     "pending": 1
+     "pending": 0
     },
     {
      "key": "r1_break",
      "label": "R1 위 마감(상승 이어짐)",
-     "n": 4,
+     "n": 5,
      "hit": 1,
-     "rate": 25,
+     "rate": 20,
      "thin": true,
-     "pending": 1
+     "pending": 0
     },
     {
      "key": "ex_calm",
@@ -75,10 +75,10 @@
     }
    ],
    "question": {
-    "n": 9,
+    "n": 10,
     "hit": 4,
-    "rate": 44,
-    "thin": true
+    "rate": 40,
+    "thin": false
    },
    "note": "다음 거래일 저녁 확정치로 판정"
   },
@@ -89,7 +89,7 @@
    "hit": 5,
    "rate": 71,
    "thin": true,
-   "note": "보류 7번 · 비교: 늘 상승 57% · 오늘 방향 따라가기 21%"
+   "note": "보류 8번 · 비교: 늘 상승 53% · 오늘 방향 따라가기 20%"
   },
   {
    "group": "동시만기 차익 프로그램",

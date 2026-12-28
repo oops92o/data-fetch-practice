@@ -1,20 +1,14 @@
 {
  "base": "20261224",
- "made": "2026-12-28 11:48",
+ "made": "2026-12-28 21:37",
  "basis": "confirmed",
  "scope": "수급은 따로 적지 않으면 코스피 · KRX 정규장 · 주식(ETF 제외) · NXT 별도",
  "kospi": {
   "d1": 0.44,
-  "close": 5246.43
+  "close": null
  },
- "question": {
-  "kind": "pivot",
-  "strength": "weak",
-  "text": "코스피가 피벗 5,258 위로 올라설까?",
-  "line": "기준선: 피벗(P) 5,258 · 오늘 종가 5,246",
-  "cond": "pivot"
- },
- "quiet": false,
+ "question": null,
+ "quiet": true,
  "who": [
   {
    "k": "외국인 현물 · 코스피",
@@ -63,66 +57,10 @@
   }
  ],
  "hand": "누른 손: 개인 −1조 2,012억",
- "split": [
-  "지수 +0.47% 중 삼전·닉스 몫 +0.41%p. 두 종목을 빼면 +0.11% → 나머지는 조용함",
-  "오른 종목 368 / 내린 종목 490 (오른 비율 41%)"
- ],
- "strong": [
-  {
-   "name": "인터넷·IT서비스",
-   "d1": 5.34
-  },
-  {
-   "name": "자동차",
-   "d1": 2.41
-  },
-  {
-   "name": "메모리",
-   "d1": 0.84
-  }
- ],
- "weak": [
-  {
-   "name": "2차전지",
-   "d1": -2.7
-  },
-  {
-   "name": "화장품",
-   "d1": -2.13
-  },
-  {
-   "name": "바이오",
-   "d1": -2.12
-  }
- ],
- "conditions": [
-  {
-   "id": "pivot",
-   "metric": "kospi_close",
-   "op": ">",
-   "value": 5258.17,
-   "unit": "pt",
-   "source": "market.json",
-   "path": "indices[코스피].close",
-   "basis": "confirmed",
-   "check": "next_trading_day",
-   "made_on": "20261224",
-   "if_true": "피벗 위에서 마침"
-  },
-  {
-   "id": "r1_break",
-   "metric": "kospi_close",
-   "op": ">",
-   "value": 5285.86,
-   "unit": "pt",
-   "source": "market.json",
-   "path": "indices[코스피].close",
-   "basis": "confirmed",
-   "check": "next_trading_day",
-   "made_on": "20261224",
-   "if_true": "R1 5,286 위 — 상승이 이어짐"
-  }
- ],
+ "split": [],
+ "strong": [],
+ "weak": [],
+ "conditions": [],
  "formula": "순수외인 = 외국인 현물 − (삼성전자 + 삼성전자우 + SK하이닉스)",
  "settings": {
   "big_move": 3.0,
