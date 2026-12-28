@@ -515,9 +515,41 @@
    "actual": 5139.09,
    "check_date": "20261228",
    "judged_on": "20261228"
+  },
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5166.38,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261228",
+   "if_true": "피벗 위에서 마침",
+   "q": true,
+   "qkind": "pivot",
+   "result": null
+  },
+  {
+   "id": "s1_break",
+   "metric": "kospi_close",
+   "op": "<",
+   "value": 5098.2,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261228",
+   "if_true": "S1 5,098 아래 — 하락이 이어짐",
+   "q": false,
+   "qkind": "pivot",
+   "result": null
   }
  ],
- "updated": "2026-12-28 21:37",
+ "updated": "2026-12-29 06:43",
  "last": {
   "made_on": "20261224",
   "check_date": "20261228",
