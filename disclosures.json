@@ -1,14 +1,110 @@
 {
- "updated": "2026-12-28 01:03",
+ "updated": "2026-12-28 11:05",
  "from": "20261224",
  "to": "20261228",
- "scanned": 485,
+ "scanned": 524,
  "counts": {
-  "good": 74,
-  "bad": 21,
-  "earn": 3
+  "earn": 5,
+  "good": 80,
+  "bad": 21
  },
  "items": [
+  {
+   "no": "20261228900090",
+   "date": "20261228",
+   "corp": "에이치브이엠",
+   "code": "295310",
+   "market": "코스닥",
+   "title": "[기재정정]영업실적등에대한전망(공정공시)",
+   "tag": "earn",
+   "word": "영업실적등에대한전망",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228900090"
+  },
+  {
+   "no": "20261228900043",
+   "date": "20261228",
+   "corp": "ISC",
+   "code": "095340",
+   "market": "코스닥",
+   "title": "[기재정정]연결재무제표기준영업실적등에대한전망(공정공시)",
+   "tag": "earn",
+   "word": "영업실적등에대한전망",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228900043"
+  },
+  {
+   "no": "20261228800128",
+   "date": "20261228",
+   "corp": "씨케이솔루션",
+   "code": "480370",
+   "market": "코스피",
+   "title": "[기재정정]단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228800128"
+  },
+  {
+   "no": "20261228800117",
+   "date": "20261228",
+   "corp": "차AI헬스케어",
+   "code": "025620",
+   "market": "코스피",
+   "title": "[기재정정]단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228800117"
+  },
+  {
+   "no": "20261228800116",
+   "date": "20261228",
+   "corp": "디아이",
+   "code": "003160",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결(자율공시)",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228800116"
+  },
+  {
+   "no": "20261228800041",
+   "date": "20261228",
+   "corp": "SNT홀딩스",
+   "code": "036530",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결(자회사의 주요경영사항)",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228800041"
+  },
+  {
+   "no": "20261228800037",
+   "date": "20261228",
+   "corp": "SNT에너지",
+   "code": "100840",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228800037"
+  },
+  {
+   "no": "20261228800027",
+   "date": "20261228",
+   "corp": "현대로템",
+   "code": "064350",
+   "market": "코스피",
+   "title": "단일판매ㆍ공급계약체결",
+   "tag": "good",
+   "word": "단일판매공급계약체결",
+   "fix": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228800027"
+  },
   {
    "no": "20261224900918",
    "date": "20261224",
