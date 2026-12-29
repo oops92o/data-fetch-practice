@@ -1,6 +1,6 @@
 {
  "base": "20261229",
- "made": "2026-12-30 04:00",
+ "made": "2026-12-30 04:15",
  "basis": "confirmed",
  "scope": "수급은 따로 적지 않으면 코스피 · KRX 정규장 · 주식(ETF 제외) · NXT 별도",
  "kospi": {
@@ -103,6 +103,32 @@
    "check": "next_trading_day",
    "made_on": "20261229",
    "if_true": "대형주 밖 외국인 방향이 바뀜"
+  },
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5216.78,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261229",
+   "if_true": "피벗 위에서 마침"
+  },
+  {
+   "id": "r1_break",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5261.43,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261229",
+   "if_true": "R1 5,261 위 — 상승이 이어짐"
   }
  ],
  "formula": "순수외인 = 외국인 현물 − (삼성전자 + 삼성전자우 + SK하이닉스)",

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29 13:38",
+ "updated": "2026-12-30 04:15",
  "plans": [
   {
    "base_date": "20261204",
@@ -1029,25 +1029,89 @@
    "answer": "pass",
    "base_d1": -2.05,
    "made": "2026-12-29 08:32",
-   "lock_at": "2026-12-29 09:00"
+   "lock_at": "2026-12-29 09:00",
+   "result": {
+    "date": "20261229",
+    "close": 5238.44,
+    "high": 5239.77,
+    "low": 5172.13,
+    "d1": 1.93,
+    "went": "up",
+    "mark": "pass",
+    "events": [
+     "R1 돌파 후 마감 유지"
+    ]
+   }
+  },
+  {
+   "base_date": "20261229",
+   "base_close": 5238.44,
+   "levels": {
+    "p": 5216.78,
+    "r1": 5261.43,
+    "s1": 5193.79,
+    "low20": 5010.04
+   },
+   "lean": {
+    "up": 3,
+    "down": 4,
+    "side": 0,
+    "reasons": [
+     {
+      "side": 1,
+      "pts": 2,
+      "src": "선물·공매도",
+      "text": "대차잔고 1.6조 감소 (12/28)"
+     },
+     {
+      "side": 1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "외국인 공매도 거래대금 4,699억, 평소의 64% (12/29)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "외국인 현물 4,180억 순매도 (12/29)"
+     },
+     {
+      "side": -1,
+      "pts": 1,
+      "src": "선물·공매도",
+      "text": "공매도 잔고 1,006억 증가 (12/24)"
+     },
+     {
+      "side": -1,
+      "pts": 2,
+      "src": "매크로",
+      "text": "매크로 역풍 6/10점 (높음)"
+     }
+    ],
+    "skipped": []
+   },
+   "answer": "pass",
+   "base_d1": 1.93,
+   "made": "2026-12-30 04:15",
+   "lock_at": "2026-12-30 09:00"
   }
  ],
  "score": {
-  "scored": 15,
+  "scored": 16,
   "called": 7,
   "hit": 5,
   "rate": 71,
-  "passed": 8,
-  "always_up": 53,
-  "follow": 20
+  "passed": 9,
+  "always_up": 56,
+  "follow": 19
  },
  "levels_stat": {
   "days": 120,
   "inside": 42,
   "touch_r1": 48,
-  "touch_s1": 50,
+  "touch_s1": 49,
   "r1_fail": 47,
-  "s1_save": 33
+  "s1_save": 32
  },
  "big_move": null,
  "settings": {
