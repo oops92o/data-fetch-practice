@@ -1,0 +1,12 @@
+name: DART 형식 확인
+on: {push: {branches: [probe-dart]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -u probe_dart.py
+        env: {DART_API_KEY: "${{ secrets.DART_API_KEY }}"}
