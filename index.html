@@ -477,6 +477,9 @@
   .tp-ev{font-size:12px; margin:2px 0;}
   .tp-tag{display:inline-block; padding:0 5px; border-radius:4px; background:rgba(127,127,127,.15); font-size:11.5px;}
   .tp-tag.warn{border:0; margin:0; padding:0 5px; background:rgba(217,72,15,.13); color:#d9480f;} .tp-tag.bad{background:rgba(201,42,42,.13); color:#c92a2a;} .tp-tag.ok{background:rgba(25,113,194,.13); color:#1971c2;}
+  .bc{border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:10px 0; font-size:13px; line-height:1.55;}
+  .bc-h{font-weight:700; margin-bottom:4px;} .bc-row{display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:4px 0; border-top:1px dashed var(--line);}
+  .bc-row b{font-weight:700;} .bc-sub{color:var(--sub); font-size:12px;} .bc-q{margin:6px 0 0; padding-top:6px; border-top:1px solid var(--line);}
   .tp-rem p{margin:3px 0;} .tp-rem .st-h{font-weight:700; margin-bottom:2px;} .tp-rem .st-w{color:var(--sub); font-size:12px;}
   .tr-box{border-top:1px solid var(--line); margin-top:10px; padding-top:8px; font-size:13px; line-height:1.6;}
   .tr-box p{margin:3px 0;} .tr-box .st-h{display:flex; align-items:center; gap:6px; font-weight:700;}
@@ -2709,6 +2712,94 @@ function tpReminder(t){
   return box;
 }
 
+// ── 사기 전 점검표: 검색한 종목을 사기 전에 확인할 여섯 가지 (check.json · insider.json · tp_recent · disclosures) ──
+const BC_P = {};
+const bcLoad = name => (BC_P[name] = BC_P[name] || getJSON(name).catch(() => { delete BC_P[name]; return null; }));
+const eokWon = v => Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + "조" : Math.round(v).toLocaleString() + "억";
+function bcRows(t, s, chk, ins, tp, dis, cdl){
+  const out = [], add = (m, title, text, sub) => out.push({m, title, text, sub});
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const days = d => Math.round((Date.parse(prettyDate(d)) - Date.parse(today)) / 86400e3);
+  const c = chk && chk.s[t];
+
+  // 1. 실적 발표
+  if(c && c.n){
+    const n = days(c.n);
+    if(n >= 0) add(n <= 14 ? "warn" : "ok", "실적 발표", mdText(c.n) + "쯤 예상 (" + n + "일 뒤)",
+      n <= 14 ? "발표가 가까워요. 결과를 보고 사도 늦지 않아요." : "작년 발표일로 어림한 날짜예요.");
+    else add("none", "실적 발표", "발표 예상일이 지났어요", "공시를 확인해 주세요.");
+  } else add("none", "실적 발표", chk && chk.due ? "늦어도 " + mdText(chk.due) + "까지 보고서 제출" : "예상일을 몰라요", "미리 어림할 만한 작년 잠정실적 기록이 없어요. 그 전에 나올 수 있어요.");
+
+  // 2. 이익
+  const o = c && c.o ? c.o.map((v, i) => v && {v, p: chk.p[i]}).filter(Boolean) : [];
+  if(o.length){
+    const say = ([a, b]) => a < 0 ? (b < 0 ? "적자 계속" : "적자로 바뀜") : b <= 0 ? "흑자로 바뀜" : "1년 전보다 " + sgn((a / b - 1) * 100) + "%";
+    const good = ([a, b]) => a > 0 && a > b;
+    const [x, y] = o;
+    add(x.v[0] < 0 || x.v[0] < x.v[1] ? "warn" : !y || good(y.v) ? "ok" : "none", "영업이익",
+      x.p + " " + eokWon(x.v[0]) + " · " + say(x.v),
+      y ? "그 앞 " + y.p + " " + eokWon(y.v[0]) + " · " + say(y.v) : "");
+  } else add("none", "영업이익", "자료가 없어요", "은행·보험이나 새로 상장한 회사는 빠질 수 있어요.");
+
+  // 3. 증권사 목표가
+  const ev = tp && tp.stocks && tp.stocks[t] ? tp.stocks[t].ev.filter(e => days(e.d) >= -90) : [];
+  const who = k => new Set(ev.filter(e => e.k === k).map(e => e.b)).size, up = who("상향"), dn = who("하향");
+  if(!tp) add("none", "증권사 전망", "자료를 못 불러왔어요", "");
+  else if(!up && !dn) add("none", "증권사 전망", "최근 90일 목표가 변경 없음", "");
+  else add(dn > up ? "warn" : up >= 2 && !dn ? "ok" : "none", "증권사 전망", "최근 90일 목표가 상향 " + up + "곳 · 하향 " + dn + "곳",
+    up >= 2 && !dn ? "여러 곳이 같은 방향이에요. 그래도 이미 오른 뒤인지 아래 가격을 보세요." : "한 곳만 바꿨거나 의견이 갈리면 근거로 약해요.");
+
+  // 4. 공시
+  const it = dis ? dis.items.filter(x => x.code === t) : [];
+  const bad = it.filter(x => x.tag === "bad"), good = it.filter(x => x.tag === "good");
+  const names = a => a.slice(0, 2).map(x => mdText(x.date) + " " + x.title.replace(/\s+/g, " ").trim()).join(" / ");
+  if(!dis) add("none", "최근 공시", "자료를 못 불러왔어요", "");
+  else add(bad.length ? "warn" : good.length ? "ok" : "none", "최근 공시", bad.length ? names(bad) : good.length ? names(good) : "최근 며칠 눈에 띄는 공시 없음",
+    it.length ? "제목만 보고 나눈 거예요. 원문을 꼭 읽어 보세요." : "기대만 있고 공시로 확인된 건 아직 없다는 뜻일 수 있어요.");
+
+  // 5. 임원·대주주
+  const rows = ins ? ins.s[t] || [] : [];
+  if(!ins) add("none", "임원·대주주", "자료를 못 불러왔어요", "");
+  else if(!rows.length) add("none", "임원·대주주", mdText(ins.from) + " 이후 시장에서 사고판 기록 없음", "");
+  else {
+    const b = rows.filter(x => x[2] > 0), q = rows.filter(x => x[2] < 0), amt = a => eokWon2(a.reduce((k, x) => k + Math.abs(x[3]), 0));
+    const net = rows.reduce((k, x) => k + x[3], 0), top = rows.slice().sort((a, b) => Math.abs(b[3]) - Math.abs(a[3]))[0];
+    add(net > 0 ? "ok" : "warn", "임원·대주주", "산 보고 " + b.length + "건 " + amt(b) + " · 판 보고 " + q.length + "건 " + amt(q),
+      "가장 큰 건: " + mdText(top[4]) + " " + top[1] + " " + eokWon2(Math.abs(top[3])) + (top[2] > 0 ? " 매수" : " 매도") + ". 세금이나 대출 때문에 팔기도 해요.");
+  }
+
+  // 6. 가격 위치
+  if(cdl && cdl.c.length > 60){
+    const p = cdl.c, z = p[p.length - 1], hi = Math.max(...cdl.h), r20 = (z / p[p.length - 21] - 1) * 100;
+    const m60 = p.slice(-60).reduce((k, v) => k + v, 0) / 60;
+    add(r20 >= 20 || z < m60 ? "warn" : "ok", "가격 위치", "20일 " + sgn(r20) + "% · 1년 고점 대비 " + sgn((z / hi - 1) * 100) + "% · 60일선 " + (z >= m60 ? "위" : "아래"),
+      r20 >= 20 ? "이미 많이 올랐어요. 따라 사기 쉬운 순간이에요." : z < m60 ? "아직 내림세 안에 있어요. 물타기인지 확인해 보세요." : "");
+  } else add("none", "가격 위치", "차트 자료를 못 불러왔어요", "");
+  return out;
+}
+const eokWon2 = m => m >= 100 ? (m / 100).toFixed(m >= 1000 ? 0 : 1).replace(/\.0$/, "") + "억" : m >= 1 ? Math.round(m * 100).toLocaleString() + "만" : "소액";
+function buyCheck(t, s){
+  const box = el("div", "bc");
+  box.appendChild(el("div", "bc-h", "🛒 사기 전 점검표"));
+  const body = el("div", "", "확인하는 중…");
+  box.appendChild(body);
+  Promise.all([bcLoad("check.json"), bcLoad("insider.json"), loadTPR().catch(() => null), bcLoad("disclosures.json"), loadCandles(t).catch(() => null)]).then(a => {
+    const rows = bcRows(t, s, ...a);
+    body.innerHTML = "";
+    const n = k => rows.filter(r => r.m === k).length;
+    body.appendChild(el("div", "bc-sub", "괜찮음 " + n("ok") + " · 살펴볼 것 " + n("warn") + " · 모름 " + n("none") + " — 개수가 많다고 사도 된다는 뜻은 아니에요."));
+    rows.forEach(r => {
+      const row = el("div", "bc-row"), d = el("div");
+      row.append(el("span", "", {ok: "✅", warn: "⚠️", none: "➖"}[r.m]), d);
+      d.append(el("b", "", r.title + " "), r.text);
+      if(r.sub) d.appendChild(el("div", "bc-sub", r.sub));
+      body.appendChild(row);
+    });
+    body.appendChild(el("p", "bc-q", "✍️ 사기 전에 답해 보기: ① 사는 이유 한 줄 ② 이 이유가 깨지는 조건 ③ 최대 비중 ④ 이미 가진 종목과 겹치는지. 하나라도 비면 하루 미루기."));
+  }).catch(() => { body.textContent = "점검표를 만들지 못했어요. 아래 자료를 봐 주세요."; });
+  return box;
+}
+
 function showLook(t){
   const s = LOOK && LOOK.stocks[t];
   if(!s) return;
@@ -2719,6 +2810,7 @@ function showLook(t){
   host.innerHTML = "";
   const card = drawWatch(lookExpand(t, s));
   const bars = card.querySelector(".w-bars");
+  card.insertBefore(buyCheck(t, s), bars);
   card.insertBefore(candleBox(t), bars);
   // 연기금 추정 평단: 차트 바로 아래 참고용 한 줄 (fetch_pension_cost.py)
   const pc = el("div", "pc-line");

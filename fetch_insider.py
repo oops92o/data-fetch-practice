@@ -89,6 +89,20 @@ def parse(cells):
     return (name[:24], int(shares), amount, last) if last and shares else None
 
 
+def sane(shares, amount, close):
+    """보고서 단가 칸에 총액을 적거나 비워 둔 경우가 있어요. 지금 주가와 3배 넘게 다르면 지금 주가로 어림해요."""
+    px = amount / shares if shares else 0
+    return amount if not close or close / 3 <= px <= close * 3 else shares * close
+
+
+def closes():
+    try:
+        with open("lookup.json", encoding="utf-8") as f:
+            return {c: s["c"][-1] for c, s in json.load(f)["stocks"].items() if s.get("c")}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def document(no):
     z = zipfile.ZipFile(io.BytesIO(dart("document.xml", rcept_no=no)))
     raw = z.read(z.namelist()[0])
@@ -115,6 +129,7 @@ def main():
             and "임원" in r["report_nm"] and r["rcept_no"] not in done]
     print("새 보고서", len(rows), "건", start, "부터")
     hit = bad = 0
+    px = closes()
     for r in sorted(rows, key=lambda r: r["rcept_no"]):
         try:
             p = parse(to_cells(document(r["rcept_no"])))
@@ -125,6 +140,7 @@ def main():
         if p:
             hit += 1
             who, sh, amt, day = p
+            amt = sane(sh, amt, px.get(r["stock_code"]))
             st["s"].setdefault(r["stock_code"], []).append([r["rcept_no"], who, sh, round(amt / 1e6), day])
         time.sleep(0.1)
     if rows and bad > len(rows) / 2:
