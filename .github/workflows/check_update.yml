@@ -4,8 +4,6 @@ on:
     - cron: "37 10 * * 1-5"    # 19:37 KST. DART 접수가 끝난 뒤
     - cron: "19 22 * * 1-5"    # 다음 날 07:19 KST 예비. 받은 데서부터 이어 받아요
   workflow_dispatch:
-  push:
-    branches: [buy-check]      # 시험용
 permissions:
   contents: write
 concurrency:

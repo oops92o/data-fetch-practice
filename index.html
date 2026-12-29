@@ -2733,7 +2733,7 @@ function bcRows(t, s, chk, ins, tp, dis, cdl){
   // 2. 이익
   const o = c && c.o ? c.o.map((v, i) => v && {v, p: chk.p[i]}).filter(Boolean) : [];
   if(o.length){
-    const say = ([a, b]) => a < 0 ? (b < 0 ? "적자 계속" : "적자로 바뀜") : b <= 0 ? "흑자로 바뀜" : "1년 전보다 " + sgn((a / b - 1) * 100) + "%";
+    const say = ([a, b]) => a < 0 ? (b < 0 ? "적자 계속" : "적자로 바뀜") : b <= 0 ? "흑자로 바뀜" : a / b >= 10 ? "1년 전의 " + Math.round(a / b) + "배 (작년이 적었어요)" : "1년 전보다 " + sgn((a / b - 1) * 100) + "%";
     const good = ([a, b]) => a > 0 && a > b;
     const [x, y] = o;
     add(x.v[0] < 0 || x.v[0] < x.v[1] ? "warn" : !y || good(y.v) ? "ok" : "none", "영업이익",
@@ -2747,7 +2747,7 @@ function bcRows(t, s, chk, ins, tp, dis, cdl){
   if(!tp) add("none", "증권사 전망", "자료를 못 불러왔어요", "");
   else if(!up && !dn) add("none", "증권사 전망", "최근 90일 목표가 변경 없음", "");
   else add(dn > up ? "warn" : up >= 2 && !dn ? "ok" : "none", "증권사 전망", "최근 90일 목표가 상향 " + up + "곳 · 하향 " + dn + "곳",
-    up >= 2 && !dn ? "여러 곳이 같은 방향이에요. 그래도 이미 오른 뒤인지 아래 가격을 보세요." : "한 곳만 바꿨거나 의견이 갈리면 근거로 약해요.");
+    dn > up ? "내리는 곳이 더 많아요. 이미 빠진 뒤의 하향인지 아래에서 확인해 보세요." : up >= 2 && !dn ? "여러 곳이 같은 방향이에요. 그래도 이미 오른 뒤인지 아래 가격을 보세요." : "한 곳만 바꿨거나 의견이 갈리면 근거로 약해요.");
 
   // 4. 공시
   const it = dis ? dis.items.filter(x => x.code === t) : [];
@@ -2764,8 +2764,10 @@ function bcRows(t, s, chk, ins, tp, dis, cdl){
   else {
     const b = rows.filter(x => x[2] > 0), q = rows.filter(x => x[2] < 0), amt = a => eokWon2(a.reduce((k, x) => k + Math.abs(x[3]), 0));
     const net = rows.reduce((k, x) => k + x[3], 0), top = rows.slice().sort((a, b) => Math.abs(b[3]) - Math.abs(a[3]))[0];
-    add(net > 0 ? "ok" : "warn", "임원·대주주", "산 보고 " + b.length + "건 " + amt(b) + " · 판 보고 " + q.length + "건 " + amt(q),
-      "가장 큰 건: " + mdText(top[4]) + " " + top[1] + " " + eokWon2(Math.abs(top[3])) + (top[2] > 0 ? " 매수" : " 매도") + ". 세금이나 대출 때문에 팔기도 해요.");
+    const part = (k, a) => a.length ? k + " 보고 " + a.length + "건 " + amt(a) : k + " 보고 없음";
+    // 1억 원이 안 되는 차이는 뜻을 두지 않아요
+    add(net >= 100 ? "ok" : net <= -100 ? "warn" : "none", "임원·대주주", part("산", b) + " · " + part("판", q),
+      "가장 큰 건: " + mdText(top[4]) + " " + top[1] + " " + eokWon2(Math.abs(top[3])) + (top[2] > 0 ? " 매수" : " 매도") + "." + (q.length ? " 세금이나 대출 때문에 팔기도 해요." : ""));
   }
 
   // 6. 가격 위치
