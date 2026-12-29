@@ -26,12 +26,22 @@ FIRST_DAYS = 30          # 처음에는 최근 30일만 받아요 (하루 100건
 KEY = os.getenv("DART_API_KEY", "")
 
 
+START = time.time()
+LIMIT = None             # 정해 두면 이 시간(초)이 지난 뒤에는 DART 를 더 부르지 않아요
+
+
+class Slow(RuntimeError):
+    """DART 가 느려서 정해 둔 시간 안에 못 받은 경우"""
+
+
 def dart(path, **q):
     """DART 를 한 번 불러요. 주소에 인증키가 들어 있어 오류는 종류만 적어요."""
     url = f"https://opendart.fss.or.kr/api/{path}?" + urllib.parse.urlencode({"crtfc_key": KEY, **q})
     for i in range(3):
+        if LIMIT and time.time() - START > LIMIT:
+            raise Slow(f"{LIMIT // 60}분을 넘겼어요")
         try:
-            with urllib.request.urlopen(url, timeout=40) as r:
+            with urllib.request.urlopen(url, timeout=25 if LIMIT else 40) as r:
                 return r.read()
         except Exception as e:
             err = type(e).__name__

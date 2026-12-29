@@ -14,7 +14,8 @@ import time
 import zipfile
 from datetime import datetime, timedelta
 
-from fetch_insider import KEY, KST, dart, listing
+import fetch_insider
+from fetch_insider import KEY, KST, Slow, dart, listing
 
 PATH = "check.json"
 REPORTS = [("11013", "1분기", 5, 16), ("11012", "2분기", 8, 15), ("11014", "3분기", 11, 15), ("11011", "연간", 3, 31)]
@@ -94,7 +95,31 @@ def deadline(now):
     return min(x for x in ds if x >= now).strftime("%Y%m%d")
 
 
+def age_hours(now):
+    """지금 있는 check.json 이 몇 시간 전 것인지. 없으면 None."""
+    try:
+        with open(PATH, encoding="utf-8") as f:
+            return (now - datetime.strptime(json.load(f)["updated"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def main():
+    """분기에 몇 번만 바뀌는 자료라, 오늘 받은 것이 있으면 건너뛰고 DART 가 느리면 있던 자료를 그대로 써요."""
+    old = age_hours(datetime.now(KST))
+    if old is not None and old < 18 and "--force" not in sys.argv:
+        print(f"{old:.0f}시간 전에 받은 자료가 있어 건너뛰어요.")
+        return
+    fetch_insider.LIMIT = 10 * 60
+    try:
+        collect()
+    except (Slow, RuntimeError) as e:
+        if old is None or old > 24 * 7:
+            raise
+        print(f"::warning::DART 가 느리거나 응답이 없어 {old / 24:.1f}일 전 자료를 그대로 써요. ({e})")
+
+
+def collect():
     if not KEY:
         sys.exit("DART_API_KEY 가 없어요")
     now = datetime.now(KST)
