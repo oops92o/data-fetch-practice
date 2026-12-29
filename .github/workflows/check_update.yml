@@ -1,0 +1,42 @@
+name: 사기 전 점검표 자료
+on:
+  schedule:
+    - cron: "37 10 * * 1-5"    # 19:37 KST. DART 접수가 끝난 뒤
+    - cron: "19 22 * * 1-5"    # 다음 날 07:19 KST 예비. 받은 데서부터 이어 받아요
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: check-update
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 임원·대주주 매매
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -u fetch_insider.py
+      - name: 분기 이익과 발표 예상일
+        if: always()
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -u fetch_check.py
+      - name: 결과 커밋
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          for f in insider.json check.json; do [ -f "$f" ] && git add "$f"; done
+          git diff --cached --quiet && exit 0
+          git commit -m "사기 전 점검표 자료 업데이트"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 10
+          done
+          exit 1

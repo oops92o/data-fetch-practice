@@ -1,0 +1,122 @@
+"""
+사기 전 점검표 자료: 종목마다 최근 두 분기 영업이익(1년 전과 비교)과 다음 실적 발표 예상일.
+
+- 영업이익: DART 다중회사 주요계정. 연결을 먼저 쓰고 없으면 별도. 사업보고서는 연간 숫자예요.
+- 발표 예상일: 지난 13개월 '영업(잠정)실적' 공시 날짜에 1년을 더한 값. 확정된 날짜가 아니에요.
+
+check.json: {"updated", "p": ["2026년 3분기", "2026년 2분기"], "s": {코드: {"o": [[이번 억, 1년 전 억], [..]], "n": "20270107"}}}
+"""
+import io
+import json
+import re
+import sys
+import time
+import zipfile
+from datetime import datetime, timedelta
+
+from fetch_insider import KEY, KST, dart, listing
+
+PATH = "check.json"
+REPORTS = [("11013", "1분기", 5, 16), ("11012", "2분기", 8, 15), ("11014", "3분기", 11, 15), ("11011", "연간", 3, 31)]
+
+
+def periods(now):
+    """보고서 마감이 지난 것부터 최신 순서로. (사업연도, 보고서 코드, 이름)"""
+    out = []
+    for y in (now.year, now.year - 1):
+        for code, name, m, d in REPORTS:
+            due = datetime(y + (code == "11011"), m, d, tzinfo=KST)
+            if due <= now:
+                out.append((due, y, code, f"{y}년 {name}"))
+    return [x[1:] for x in sorted(out, reverse=True)][:2]
+
+
+def corp_codes():
+    z = zipfile.ZipFile(io.BytesIO(dart("corpCode.xml")))
+    x = z.read(z.namelist()[0]).decode("utf-8")
+    out = {}
+    for b in re.findall(r"<list>(.*?)</list>", x, re.S):
+        s, c = re.search(r"<stock_code>\s*(\w{6})\s*</stock_code>", b), re.search(r"<corp_code>(\d+)</corp_code>", b)
+        if s and c:
+            out[s[1]] = c[1]
+    return out
+
+
+def eok(v):
+    v = (v or "").replace(",", "").strip()
+    return round(int(v) / 1e8, 1) if re.fullmatch(r"-?\d+", v) else None
+
+
+def profits(corps, year, code):
+    got = {}
+    items = list(corps.items())
+    for i in range(0, len(items), 100):
+        d = json.loads(dart("fnlttMultiAcnt.json", corp_code=",".join(c for _, c in items[i:i + 100]), bsns_year=year, reprt_code=code))
+        if d.get("status") not in ("000", "013"):
+            raise RuntimeError(f"DART 오류 {d.get('status')}: {d.get('message')}")
+        for r in d.get("list", []):
+            if r["account_nm"].replace(" ", "") not in ("영업이익", "영업이익(손실)"):
+                continue
+            a, b = eok(r.get("thstrm_amount")), eok(r.get("frmtrm_amount"))
+            if a is not None and b is not None and (r["fs_div"] == "CFS" or r["stock_code"] not in got):
+                got[r["stock_code"]] = [a, b]
+        time.sleep(0.2)
+    return got
+
+
+def next_dates(now):
+    """{종목코드: 다음 발표 예상일}. 매달 매출을 공시하는 회사는 분기 실적과 섞여서 빼요."""
+    today, seen = now.strftime("%Y%m%d"), {}
+    end = now
+    while end > now - timedelta(days=372):
+        bgn = max(end - timedelta(days=85), now - timedelta(days=372))
+        for r in listing(bgn_de=bgn.strftime("%Y%m%d"), end_de=end.strftime("%Y%m%d"), pblntf_detail_ty="I002"):
+            c = r.get("stock_code", "").strip()
+            if c and "(잠정)실적" in r["report_nm"] and not r["report_nm"].startswith("["):
+                seen.setdefault(c, set()).add(r["rcept_dt"])
+        end = bgn - timedelta(days=1)
+    out = {}
+    for c, ds in seen.items():
+        if len({d[:6] for d in ds}) > 8:
+            continue
+        nx = [(datetime.strptime(d, "%Y%m%d") + timedelta(days=364)).strftime("%Y%m%d") for d in ds]   # 같은 요일
+        nx = [d for d in nx if d >= today]
+        if nx:
+            out[c] = min(nx)
+    for c in ("004170", "000720", "034020", "005930"):
+        print("  확인", c, sorted(seen.get(c, [])), "→", out.get(c))
+    return out
+
+
+def deadline(now):
+    """다음에 나올 정기보고서의 마감일 (12월 결산 기준)"""
+    ds = [datetime(now.year + k, m, d, tzinfo=KST) for k in (0, 1) for _, _, m, d in REPORTS]
+    return min(x for x in ds if x >= now).strftime("%Y%m%d")
+
+
+def main():
+    if not KEY:
+        sys.exit("DART_API_KEY 가 없어요")
+    now = datetime.now(KST)
+    with open("lookup.json", encoding="utf-8") as f:
+        want = json.load(f)["stocks"]
+    corps = {s: c for s, c in corp_codes().items() if s in want}
+    ps = periods(now)
+    got = [profits(corps, y, c) for y, c, _ in ps]
+    nxt, due = next_dates(now), deadline(now)
+    if len(got[0]) + len(got[1]) < 1000:
+        sys.exit("영업이익을 너무 적게 받아 저장하지 않아요")
+    out = {}
+    for s in want:
+        x = {"o": [g.get(s) for g in got]}
+        if s in nxt and nxt[s] <= due:      # 마감일보다 늦게 나오면 그 앞 분기 기록이 빠진 거예요
+            x["n"] = nxt[s]
+        if any(x["o"]) or "n" in x:
+            out[s] = x
+    with open(PATH, "w", encoding="utf-8") as f:
+        json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "p": [p[2] for p in ps], "due": due, "s": out}, f, ensure_ascii=False, separators=(",", ":"))
+    print("저장", len(out), "종목 | 이익", [len(g) for g in got], "| 발표일", len(nxt), "|", [p[2] for p in ps])
+
+
+if __name__ == "__main__":
+    main()
