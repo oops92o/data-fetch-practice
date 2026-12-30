@@ -1,0 +1,20 @@
+name: 코스닥 시험
+on:
+  push:
+    branches: [study-kosdaq]
+permissions:
+  contents: read
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q pykrx yfinance pandas numpy setuptools
+      - run: python -u study_kosdaq.py
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
