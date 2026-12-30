@@ -568,7 +568,10 @@
    "if_true": "대형주 밖 외국인 방향이 바뀜",
    "q": true,
    "qkind": "split",
-   "result": null
+   "result": "miss",
+   "actual": 697.5,
+   "check_date": "20261230",
+   "judged_on": "20261230"
   },
   {
    "id": "pivot",
@@ -584,7 +587,10 @@
    "if_true": "피벗 위에서 마침",
    "q": false,
    "qkind": "split",
-   "result": null
+   "result": "miss",
+   "actual": 5177.8,
+   "check_date": "20261230",
+   "judged_on": "20261230"
   },
   {
    "id": "r1_break",
@@ -600,40 +606,101 @@
    "if_true": "R1 5,261 위 — 상승이 이어짐",
    "q": false,
    "qkind": "split",
+   "result": "miss",
+   "actual": 5177.8,
+   "check_date": "20261230",
+   "judged_on": "20261230"
+  },
+  {
+   "id": "ex_flip",
+   "metric": "spot_foreign_ex",
+   "op": "<",
+   "value": 0,
+   "unit": "억",
+   "source": "futures.json",
+   "path": "days[date].spot_foreign_ex",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261230",
+   "if_true": "대형주 밖 외국인 방향이 바뀜",
+   "q": true,
+   "qkind": "split",
+   "result": null
+  },
+  {
+   "id": "pivot",
+   "metric": "kospi_close",
+   "op": ">",
+   "value": 5168.04,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261230",
+   "if_true": "피벗 위에서 마침",
+   "q": false,
+   "qkind": "split",
+   "result": null
+  },
+  {
+   "id": "s1_break",
+   "metric": "kospi_close",
+   "op": "<",
+   "value": 5147.62,
+   "unit": "pt",
+   "source": "market.json",
+   "path": "indices[코스피].close",
+   "basis": "confirmed",
+   "check": "next_trading_day",
+   "made_on": "20261230",
+   "if_true": "S1 5,148 아래 — 하락이 이어짐",
+   "q": false,
+   "qkind": "split",
    "result": null
   }
  ],
- "updated": "2026-12-30 12:29",
+ "updated": "2026-12-31 03:46",
  "last": {
-  "made_on": "20261228",
-  "check_date": "20261229",
+  "made_on": "20261229",
+  "check_date": "20261230",
   "items": [
    {
-    "id": "pivot",
-    "label": "피벗 위에서 마침",
-    "result": "hit",
-    "actual": 5238.44,
-    "value": 5166.38,
-    "metric": "kospi_close",
-    "op": ">",
+    "id": "ex_flip",
+    "label": "대형주 밖 외국인 방향이 바뀜",
+    "result": "miss",
+    "actual": 697.5,
+    "value": 0,
+    "metric": "spot_foreign_ex",
+    "op": "<",
     "q": true
    },
    {
-    "id": "s1_break",
-    "label": "S1 5,098 아래 — 하락이 이어짐",
+    "id": "pivot",
+    "label": "피벗 위에서 마침",
     "result": "miss",
-    "actual": 5238.44,
-    "value": 5098.2,
+    "actual": 5177.8,
+    "value": 5216.78,
     "metric": "kospi_close",
-    "op": "<",
+    "op": ">",
+    "q": false
+   },
+   {
+    "id": "r1_break",
+    "label": "R1 5,261 위 — 상승이 이어짐",
+    "result": "miss",
+    "actual": 5177.8,
+    "value": 5261.43,
+    "metric": "kospi_close",
+    "op": ">",
     "q": false
    }
   ]
  },
  "total": {
-  "n": 29,
+  "n": 32,
   "hit": 11,
-  "rate": 38,
+  "rate": 34,
   "thin": false
  },
  "theme_spike": {
@@ -746,6 +813,30 @@
    "theme": "바이오",
    "r1": 4.71,
    "next_rel": -0.34,
+   "result": "지킴",
+   "disc": false
+  },
+  "20261229|2차전지": {
+   "date": "20261229",
+   "theme": "2차전지",
+   "r1": 5.79,
+   "next_rel": 4.65,
+   "result": "이어감",
+   "disc": true
+  },
+  "20261229|방산": {
+   "date": "20261229",
+   "theme": "방산",
+   "r1": 4.4,
+   "next_rel": -0.74,
+   "result": "지킴",
+   "disc": true
+  },
+  "20261229|전력기기": {
+   "date": "20261229",
+   "theme": "전력기기",
+   "r1": 3.55,
+   "next_rel": 0.32,
    "result": "지킴",
    "disc": false
   }
