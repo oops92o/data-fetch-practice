@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-30 19:36",
- "from": "20261226",
- "to": "20261230",
- "scanned": 1772,
+ "updated": "2026-12-31 03:24",
+ "from": "20261227",
+ "to": "20261231",
+ "scanned": 1774,
  "counts": {
-  "bad": 49,
+  "bad": 50,
   "earn": 6,
-  "good": 145
+  "good": 144
  },
  "items": [
   {
@@ -1726,6 +1726,18 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261230800002"
   },
   {
+   "no": "20261230001055",
+   "date": "20261231",
+   "corp": "SKAI",
+   "code": "357880",
+   "market": "코스닥",
+   "title": "[기재정정]주요사항보고서(전환사채권발행결정)",
+   "tag": "bad",
+   "word": "전환사채권발행결정",
+   "fix": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261230001055"
+  },
+  {
    "no": "20261230001038",
    "date": "20261230",
    "corp": "에이에프더블류",
@@ -2396,18 +2408,6 @@
    "word": "단일판매공급계약체결",
    "fix": true,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261229900295"
-  },
-  {
-   "no": "20261229900283",
-   "date": "20261229",
-   "corp": "에스오에스랩",
-   "code": "464080",
-   "market": "코스닥",
-   "title": "단일판매ㆍ공급계약체결",
-   "tag": "good",
-   "word": "단일판매공급계약체결",
-   "fix": false,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261229900283"
   }
  ]
 }
