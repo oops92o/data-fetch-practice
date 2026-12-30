@@ -2734,15 +2734,15 @@ function bcRows(t, s, chk, ins, tp, dis, cdl){
   const pick = k => c && c[k] ? c[k].map((v, i) => v && {v, p: chk.p[i]}).filter(Boolean) : [];
   const o = pick("o"), e = pick("e");
   const say = ([a, b]) => a < 0 ? (b < 0 ? "적자 계속" : "적자로 바뀜") : b <= 0 ? "흑자로 바뀜" : a / b >= 10 ? "1년 전의 " + Math.round(a / b) + "배 (그때가 적었어요)" : "1년 전보다 " + sgn((a / b - 1) * 100) + "%";
-  const good = ([a, b]) => a > 0 && a > b;
+  const grew = ([a, b]) => a > 0 && a > b;
   if(o.length){
     const [x, y] = o;
-    add(x.v[0] < 0 || x.v[0] < x.v[1] ? "warn" : !y || good(y.v) ? "ok" : "none", "영업이익",
+    add(x.v[0] < 0 || x.v[0] < x.v[1] ? "warn" : !y || grew(y.v) ? "ok" : "none", "영업이익",
       x.p + " " + eokWon(x.v[0]) + " · " + say(x.v),
       y ? "그 앞 " + y.p + " " + eokWon(y.v[0]) + " · " + say(y.v) : "");
   } else add("none", "영업이익", "자료가 없어요", "은행·보험이나 새로 상장한 회사는 빠질 수 있어요.");
   if(e.length){
-    const [x, y] = e, w = o.find(k => k.p === x.p), up = good(x.v), opUp = w && good(w.v);
+    const [x, y] = e, w = o.find(k => k.p === x.p), up = grew(x.v), opUp = w && grew(w.v);
     // 영업이익과 순이익이 다르게 움직이면 본업 밖의 이유(환율·이자·한 번뿐인 손익)가 있어요
     const why = opUp && !up ? "영업이익은 늘었는데 순이익은 줄었어요. 환율 손실·이자·한 번뿐인 비용 때문인지 확인해 보세요."
       : w && !opUp && up ? "영업이익은 늘지 않았는데 순이익만 늘었어요. 한 번뿐인 이익일 수 있어요."

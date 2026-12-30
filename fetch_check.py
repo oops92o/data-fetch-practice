@@ -92,6 +92,14 @@ def next_dates(now):
     return out
 
 
+def old_dates(now):
+    try:
+        with open(PATH, encoding="utf-8") as f:
+            return {c: x["n"] for c, x in json.load(f)["s"].items() if x.get("n", "") >= now.strftime("%Y%m%d")}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def deadline(now):
     """다음에 나올 정기보고서의 마감일 (12월 결산 기준)"""
     ds = [datetime(now.year + k, m, d, tzinfo=KST) for k in (0, 1) for _, _, m, d in REPORTS]
@@ -136,8 +144,16 @@ def collect():
         want = json.load(f)["stocks"]
     corps = {s: c for s, c in corp_codes().items() if s in want}
     ps = periods(now)
+    print("회사 번호", len(corps), f"{time.time() - fetch_insider.START:.0f}초")
     got = [profits(corps, y, c) for y, c, _ in ps]
-    nxt, due = next_dates(now), deadline(now)
+    print("이익", f"{time.time() - fetch_insider.START:.0f}초")
+    due = deadline(now)
+    try:
+        nxt = next_dates(now)
+    except (Slow, RuntimeError) as e:       # 이익은 받았으니 발표 예상일만 있던 것을 써요
+        nxt = old_dates(now)
+        print(f"::warning::발표 예상일은 있던 자료 {len(nxt)}개를 그대로 써요. ({e})")
+    print("발표일", f"{time.time() - fetch_insider.START:.0f}초")
     if any(len(got[0][k]) + len(got[1][k]) < 1000 for k in "oe"):
         sys.exit("이익을 너무 적게 받아 저장하지 않아요")
     out = {}
