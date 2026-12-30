@@ -1,10 +1,10 @@
 """
-사기 전 점검표 자료: 종목마다 최근 두 분기 영업이익(1년 전과 비교)과 다음 실적 발표 예상일.
+사기 전 점검표 자료: 종목마다 최근 두 분기 영업이익·순이익(1년 전과 비교)과 다음 실적 발표 예상일.
 
-- 영업이익: DART 다중회사 주요계정. 연결을 먼저 쓰고 없으면 별도. 사업보고서는 연간 숫자예요.
+- 이익: DART 다중회사 주요계정. 연결을 먼저 쓰고 없으면 별도. 사업보고서는 연간 숫자예요.
 - 발표 예상일: 지난 13개월 '영업(잠정)실적' 공시 날짜에 1년을 더한 값. 확정된 날짜가 아니에요.
 
-check.json: {"updated", "p": ["2026년 3분기", "2026년 2분기"], "s": {코드: {"o": [[이번 억, 1년 전 억], [..]], "n": "20270107"}}}
+check.json: {"updated", "p": ["2026년 3분기", "2026년 2분기"], "s": {코드: {"o": [[이번 억, 1년 전 억], [..]], "e": 순이익(o 와 같은 모양), "n": "20270107"}}}
 """
 import io
 import json
@@ -18,6 +18,7 @@ import fetch_insider
 from fetch_insider import KEY, KST, Slow, dart, listing
 
 PATH = "check.json"
+NAMES = {"영업이익": "o", "영업이익(손실)": "o", "당기순이익": "e", "당기순이익(손실)": "e"}
 REPORTS = [("11013", "1분기", 5, 16), ("11012", "2분기", 8, 15), ("11014", "3분기", 11, 15), ("11011", "연간", 3, 31)]
 
 
@@ -49,18 +50,20 @@ def eok(v):
 
 
 def profits(corps, year, code):
-    got = {}
+    """{"o": {종목: [이번 영업이익, 1년 전]}, "e": {종목: [이번 순이익, 1년 전]}}"""
+    got = {"o": {}, "e": {}}
     items = list(corps.items())
     for i in range(0, len(items), 100):
         d = json.loads(dart("fnlttMultiAcnt.json", corp_code=",".join(c for _, c in items[i:i + 100]), bsns_year=year, reprt_code=code))
         if d.get("status") not in ("000", "013"):
             raise RuntimeError(f"DART 오류 {d.get('status')}: {d.get('message')}")
         for r in d.get("list", []):
-            if r["account_nm"].replace(" ", "") not in ("영업이익", "영업이익(손실)"):
+            k = NAMES.get(r["account_nm"].replace(" ", ""))
+            if not k:
                 continue
             a, b = eok(r.get("thstrm_amount")), eok(r.get("frmtrm_amount"))
-            if a is not None and b is not None and (r["fs_div"] == "CFS" or r["stock_code"] not in got):
-                got[r["stock_code"]] = [a, b]
+            if a is not None and b is not None and (r["fs_div"] == "CFS" or r["stock_code"] not in got[k]):
+                got[k][r["stock_code"]] = [a, b]
         time.sleep(0.2)
     return got
 
@@ -104,10 +107,16 @@ def age_hours(now):
         return None
 
 
+def has_net():
+    """순이익까지 들어 있는 파일인지"""
+    with open(PATH, encoding="utf-8") as f:
+        return any("e" in x for x in json.load(f)["s"].values())
+
+
 def main():
     """분기에 몇 번만 바뀌는 자료라, 오늘 받은 것이 있으면 건너뛰고 DART 가 느리면 있던 자료를 그대로 써요."""
     old = age_hours(datetime.now(KST))
-    if old is not None and old < 18 and "--force" not in sys.argv:
+    if old is not None and old < 18 and has_net() and "--force" not in sys.argv:
         print(f"{old:.0f}시간 전에 받은 자료가 있어 건너뛰어요.")
         return
     fetch_insider.LIMIT = 10 * 60
@@ -129,18 +138,18 @@ def collect():
     ps = periods(now)
     got = [profits(corps, y, c) for y, c, _ in ps]
     nxt, due = next_dates(now), deadline(now)
-    if len(got[0]) + len(got[1]) < 1000:
-        sys.exit("영업이익을 너무 적게 받아 저장하지 않아요")
+    if any(len(got[0][k]) + len(got[1][k]) < 1000 for k in "oe"):
+        sys.exit("이익을 너무 적게 받아 저장하지 않아요")
     out = {}
     for s in want:
-        x = {"o": [g.get(s) for g in got]}
+        x = {k: [g[k].get(s) for g in got] for k in "oe"}
         if s in nxt and nxt[s] <= due:      # 마감일보다 늦게 나오면 그 앞 분기 기록이 빠진 거예요
             x["n"] = nxt[s]
-        if any(x["o"]) or "n" in x:
+        if any(x["o"]) or any(x["e"]) or "n" in x:
             out[s] = x
     with open(PATH, "w", encoding="utf-8") as f:
         json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "p": [p[2] for p in ps], "due": due, "s": out}, f, ensure_ascii=False, separators=(",", ":"))
-    print("저장", len(out), "종목 | 이익", [len(g) for g in got], "| 발표일", len(nxt), "|", [p[2] for p in ps])
+    print("저장", len(out), "종목 | 이익", [(len(g["o"]), len(g["e"])) for g in got], "| 발표일", len(nxt), "|", [p[2] for p in ps])
 
 
 if __name__ == "__main__":

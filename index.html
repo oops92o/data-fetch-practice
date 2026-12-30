@@ -2712,7 +2712,7 @@ function tpReminder(t){
   return box;
 }
 
-// ── 사기 전 점검표: 검색한 종목을 사기 전에 확인할 여섯 가지 (check.json · insider.json · tp_recent · disclosures) ──
+// ── 사기 전 점검표: 검색한 종목을 사기 전에 확인할 일곱 가지 (check.json · insider.json · tp_recent · disclosures) ──
 const BC_P = {};
 const bcLoad = name => (BC_P[name] = BC_P[name] || getJSON(name).catch(() => { delete BC_P[name]; return null; }));
 const eokWon = v => Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + "조" : Math.round(v).toLocaleString() + "억";
@@ -2730,16 +2730,26 @@ function bcRows(t, s, chk, ins, tp, dis, cdl){
     else add("none", "실적 발표", "발표 예상일이 지났어요", "공시를 확인해 주세요.");
   } else add("none", "실적 발표", chk && chk.due ? "늦어도 " + mdText(chk.due) + "까지 보고서 제출" : "예상일을 몰라요", "미리 어림할 만한 작년 잠정실적 기록이 없어요. 그 전에 나올 수 있어요.");
 
-  // 2. 이익
-  const o = c && c.o ? c.o.map((v, i) => v && {v, p: chk.p[i]}).filter(Boolean) : [];
+  // 2. 영업이익과 순이익
+  const pick = k => c && c[k] ? c[k].map((v, i) => v && {v, p: chk.p[i]}).filter(Boolean) : [];
+  const o = pick("o"), e = pick("e");
+  const say = ([a, b]) => a < 0 ? (b < 0 ? "적자 계속" : "적자로 바뀜") : b <= 0 ? "흑자로 바뀜" : a / b >= 10 ? "1년 전의 " + Math.round(a / b) + "배 (그때가 적었어요)" : "1년 전보다 " + sgn((a / b - 1) * 100) + "%";
+  const good = ([a, b]) => a > 0 && a > b;
   if(o.length){
-    const say = ([a, b]) => a < 0 ? (b < 0 ? "적자 계속" : "적자로 바뀜") : b <= 0 ? "흑자로 바뀜" : a / b >= 10 ? "1년 전의 " + Math.round(a / b) + "배 (작년이 적었어요)" : "1년 전보다 " + sgn((a / b - 1) * 100) + "%";
-    const good = ([a, b]) => a > 0 && a > b;
     const [x, y] = o;
     add(x.v[0] < 0 || x.v[0] < x.v[1] ? "warn" : !y || good(y.v) ? "ok" : "none", "영업이익",
       x.p + " " + eokWon(x.v[0]) + " · " + say(x.v),
       y ? "그 앞 " + y.p + " " + eokWon(y.v[0]) + " · " + say(y.v) : "");
   } else add("none", "영업이익", "자료가 없어요", "은행·보험이나 새로 상장한 회사는 빠질 수 있어요.");
+  if(e.length){
+    const [x, y] = e, w = o.find(k => k.p === x.p), up = good(x.v), opUp = w && good(w.v);
+    // 영업이익과 순이익이 다르게 움직이면 본업 밖의 이유(환율·이자·한 번뿐인 손익)가 있어요
+    const why = opUp && !up ? "영업이익은 늘었는데 순이익은 줄었어요. 환율 손실·이자·한 번뿐인 비용 때문인지 확인해 보세요."
+      : w && !opUp && up ? "영업이익은 늘지 않았는데 순이익만 늘었어요. 한 번뿐인 이익일 수 있어요."
+      : w && w.v[0] > 0 && x.v[0] > w.v[0] * 1.5 ? "순이익이 영업이익보다 훨씬 커요. 한 번뿐인 이익이 들어 있을 수 있어요." : "";
+    add(!up || (why && !opUp) ? "warn" : why ? "none" : "ok", "순이익", x.p + " " + eokWon(x.v[0]) + " · " + say(x.v),
+      why || (y ? "그 앞 " + y.p + " " + eokWon(y.v[0]) + " · " + say(y.v) : ""));
+  }
 
   // 3. 증권사 목표가
   const ev = tp && tp.stocks && tp.stocks[t] ? tp.stocks[t].ev.filter(e => days(e.d) >= -90) : [];
