@@ -24,8 +24,8 @@ if pc not in F["KOSDAQ"]: pc = [c for c in F["KOSDAQ"].columns if "연기금" in
 G = {m: pd.DataFrame({"f": f[[c for c in f.columns if c.startswith("외국인")]].sum(axis=1), "p": f[pc], "i": f["개인"]}) for m, f in F.items()}
 print("\n== 최근 순매수(억)")
 for m, g in G.items():
-    print(m, {n: g.tail(n).sum().round().to_dict() for n in (5, 10, 20, 60, 120)}, "올해", g["2026"].sum().round().to_dict())
-    print("  월별 외국인", g.f["2026"].resample("ME").sum().round().astype(int).tolist(), "\n  월별 연기금", g.p["2026"].resample("ME").sum().round().astype(int).tolist())
+    print(m, {n: g.tail(n).sum().round().to_dict() for n in (5, 10, 20, 60, 120)}, "올해", g.loc["2026"].sum().round().to_dict())
+    print("  월별 외국인", g.f.loc["2026"].resample("ME").sum().round().astype(int).tolist(), "\n  월별 연기금", g.p.loc["2026"].resample("ME").sum().round().astype(int).tolist())
 print(G["KOSDAQ"].tail(22).round().astype(int).to_string())
 R = P.KOSDAQ / P.KOSPI
 print("\n== 가격"); q = P.KOSDAQ
@@ -34,7 +34,7 @@ print("1년 고점 대비", round((q.iloc[-1] / q.tail(250).max() - 1) * 100, 1)
 r = P.pct_change()
 print("최근 1년 최악의 날", r.KOSDAQ.tail(250).nsmallest(4).mul(100).round(1).to_dict(), "변동성 연%", (r.tail(250).std() * 252 ** .5 * 100).round(1).to_dict(), "상관(1년)", round(r.tail(250).corr().iloc[0, 1], 2))
 for s in ("2001", "2005", "2010", "2015", "2020"):
-    x = P[s:]; y = (x.index[-1] - x.index[0]).days / 365.25
+    x = P.loc[s:]; y = (x.index[-1] - x.index[0]).days / 365.25
     print(s, "~ 연수익률 %", ((x.iloc[-1] / x.iloc[0]) ** (1 / y) - 1).mul(100).round(1).to_dict(), "최대 하락", (x / x.cummax() - 1).min().mul(100).round(1).to_dict())
 A = P.resample("YE").last().pct_change().dropna(); print("해마다 코스닥이 코스피를 이긴 해", int((A.KOSDAQ > A.KOSPI).sum()), "/", len(A)); print(A.mul(100).round(1).to_string())
 print("\n== 신호 시험 (다음 20·60일, 코스닥 / 코스피 대비)")
